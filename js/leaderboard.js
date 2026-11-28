@@ -66,7 +66,7 @@ import {
   groupRowsByBand,
   rememberBoardPosition,
   improvementLine
-} from '../shared/leaderboardBands.js';
+} from './friendlyBands.js';
 
 const SCOPE_STORAGE_KEY = 'trendz_leaderboard_scope_v1';
 const STATE_STORAGE_KEY = 'trendz_leaderboard_state_v2';

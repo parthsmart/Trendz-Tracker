@@ -9,7 +9,7 @@
  */
 
 import { fetchLeaderboard, fetchGlobalLeaderboardEnabled, fetchLeaderboardGroupSize, formatLeaderboardValue } from './leaderboardData.js';
-import { boardUsesBands, toFriendlyBand, bandSentence, rememberBoardPosition, improvementLine } from '../shared/leaderboardBands.js';
+import { boardUsesBands, toFriendlyBand, bandSentence, rememberBoardPosition, improvementLine } from './friendlyBands.js';
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';

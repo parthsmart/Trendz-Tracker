@@ -83,8 +83,27 @@ export function friendlyBandsEnabled(flags) {
  * @param {{ level?: string }|null} [rowProfile] - whose row it is (omit for "the viewer's own row")
  * @param {{ enabled?: boolean, flags?: object }} [options]
  */
+// The browser registers the live owner switch here (js/friendlyBands.js); Node and api/ pass flags.
+let switchResolver = null;
+
+/** Registers `(viewer) => boolean` that says whether the switch shows bands to this viewer. */
+export function setFriendlyBandsSwitch(resolver) {
+  switchResolver = typeof resolver === 'function' ? resolver : null;
+}
+
+function switchAllows(viewerProfile, options) {
+  if (options.enabled !== undefined) return Boolean(options.enabled);
+  if (options.flags !== undefined) return friendlyBandsEnabled(options.flags);
+  if (!switchResolver) return true;
+  try {
+    return switchResolver(viewerProfile) !== false;
+  } catch {
+    return true;
+  }
+}
+
 export function shouldUseBands(viewerProfile, rowProfile = null, options = {}) {
-  const enabled = options.enabled ?? friendlyBandsEnabled(options.flags);
+  const enabled = switchAllows(viewerProfile, options);
   if (!enabled) return false;
   if (isStaffViewer(viewerProfile)) return false;
   if (isYoungLevel(viewerProfile?.level)) return true;

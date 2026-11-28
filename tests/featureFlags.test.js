@@ -32,6 +32,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIG_DIR = path.join(ROOT, 'supabase/migrations');
 const MIGRATION = fs.readdirSync(MIG_DIR).find((f) => /^\d+_feature_flags\.sql$/.test(f));
 const SQL = fs.readFileSync(path.join(MIG_DIR, MIGRATION), 'utf8');
+// Later migrations register their own keys (docs/feature-flags.md, step 1). Their
+// INSERT INTO public.feature_flags blocks run too, so the registry check covers them.
+const LATER_FLAG_SQL = fs.readdirSync(MIG_DIR)
+  .filter((f) => /^\d+_.*\.sql$/.test(f) && parseInt(f, 10) > parseInt(MIGRATION, 10))
+  .sort((x, y) => parseInt(x, 10) - parseInt(y, 10))
+  .flatMap((f) => fs.readFileSync(path.join(MIG_DIR, f), 'utf8').match(/INSERT INTO public\.feature_flags[\s\S]*?;/g) || [])
+  .join(String.fromCharCode(10));
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const DIRECTOR = '22222222-2222-4222-8222-222222222222';
@@ -73,6 +80,7 @@ async function makeDb() {
       ('aaaaaaaa-0000-4000-8000-000000000003', 'tournament', NULL);
   `);
   await db.exec(SQL);
+  if (LATER_FLAG_SQL) await db.exec(LATER_FLAG_SQL);
   return db;
 }
 

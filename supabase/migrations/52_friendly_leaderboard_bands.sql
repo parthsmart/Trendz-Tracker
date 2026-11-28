@@ -42,3 +42,11 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.leaderboard_group_size(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.leaderboard_group_size(text) TO authenticated;
+
+-- Feature switch (docs/feature-flags.md). 'off' or 'owner_only' shows exact ranks to KA
+-- students again; staff always see exact ranks.
+INSERT INTO public.feature_flags (key, label, group_name, description, state, sort_order)
+VALUES ('friendly_bands_young_levels', 'Friendly leaderboard bands (KA)', 'Comfort',
+        'KA-1 to KA-3 see bands such as "Top 25%" instead of exact leaderboard places.', 'everyone', 61)
+ON CONFLICT (key) DO UPDATE SET label = EXCLUDED.label, group_name = EXCLUDED.group_name,
+  description = EXCLUDED.description, sort_order = EXCLUDED.sort_order;
