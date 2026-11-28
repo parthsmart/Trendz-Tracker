@@ -4056,6 +4056,13 @@ export const DemoDB = {
     };
   },
 
+  /** Demo stand-in for leaderboard_group_size(): students in the caller's level / centre. */
+  mockLeaderboardGroupSize(scope = 'level', callerProfile = null) {
+    const level = callerProfile?.level || 'Level 3';
+    if (scope === 'global') return 60;
+    return level === 'KA-2' ? 18 : 24;
+  },
+
   mockGlobalLeaderboardEnabled() {
     initDemoStorage();
     const list = this.getCompetitionSettings();
@@ -4108,7 +4115,20 @@ export const DemoDB = {
           { student_id: 'usr-105', name_initial: 'Rohan M.', code: 'STU105', level: 'Level 2', value: 60 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 104 },
           { student_id: 'usr-110', name_initial: 'Meera R.', code: 'STU110', level: 'Level 4', value: 90 },
-          { student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 120 }
+          { student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 120 },
+          // KA-2 (friendly bands demo: sign in as usr-401 with level KA-2)
+          { student_id: 'usr-411', name_initial: 'Anvi D.', code: 'STU411', level: 'KA-2', value: 90 },
+          { student_id: 'usr-412', name_initial: 'Vivaan P.', code: 'STU412', level: 'KA-2', value: 84 },
+          { student_id: 'usr-413', name_initial: 'Zara M.', code: 'STU413', level: 'KA-2', value: 77 },
+          { student_id: 'usr-414', name_initial: 'Ayaan R.', code: 'STU414', level: 'KA-2', value: 70 },
+          { student_id: 'usr-415', name_initial: 'Myra T.', code: 'STU415', level: 'KA-2', value: 66 },
+          { student_id: 'usr-416', name_initial: 'Kian B.', code: 'STU416', level: 'KA-2', value: 61 },
+          { student_id: 'usr-401', name_initial: 'Anaya K.', code: 'STU401', level: 'KA-2', value: 58 },
+          { student_id: 'usr-417', name_initial: 'Ira S.', code: 'STU417', level: 'KA-2', value: 50 },
+          { student_id: 'usr-418', name_initial: 'Reyan G.', code: 'STU418', level: 'KA-2', value: 44 },
+          { student_id: 'usr-419', name_initial: 'Siya V.', code: 'STU419', level: 'KA-2', value: 38 },
+          { student_id: 'usr-420', name_initial: 'Dev A.', code: 'STU420', level: 'KA-2', value: 30 },
+          { student_id: 'usr-421', name_initial: 'Nia J.', code: 'STU421', level: 'KA-2', value: 22 }
         ],
         month: [
           { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 380 },

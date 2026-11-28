@@ -504,3 +504,34 @@ export function getLeaderboardEmptyMessage(
   }
   return 'No entries on this board yet.';
 }
+
+/**
+ * Calls RPC `leaderboard_group_size(p_scope)`: how many students are in the caller's group
+ * (their centre and level, or every level for 'global'). Used only to turn a rank into a
+ * friendly band for KA levels (shared/leaderboardBands.js), never shown as a number.
+ * Returns null when it is not known (older database, demo, error), and the bands then fall
+ * back to "Top 3" / "Growing".
+ *
+ * @param {'level'|'global'} [scope='level']
+ * @param {Object|null} [callerProfile=null]
+ * @returns {Promise<number|null>}
+ */
+export async function fetchLeaderboardGroupSize(scope = 'level', callerProfile = null) {
+  const cleanScope = scope === 'global' ? 'global' : 'level';
+  try {
+    if (!isSupabaseConfigured()) {
+      if (!isDemoAllowedHost()) return null;
+      return typeof DemoDB.mockLeaderboardGroupSize === 'function'
+        ? DemoDB.mockLeaderboardGroupSize(cleanScope, callerProfile)
+        : null;
+    }
+    const supabase = await getSupabase();
+    if (!supabase) return null;
+    const { data, error } = await supabase.rpc('leaderboard_group_size', { p_scope: cleanScope });
+    if (error) return null;
+    const n = Number(data);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
