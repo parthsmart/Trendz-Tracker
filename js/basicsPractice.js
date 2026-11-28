@@ -38,6 +38,10 @@ import {
 } from './practiceStats.js';
 import { getScoreFeedback } from './scoreColors.js';
 import { DemoDB, getSupabase } from './supabaseClient.js';
+import { createAnswerClock, logSkillAnswers } from './skillData.js';
+
+/** Per-question timer for skill tracking (js/skillData.js). */
+const answerClock = createAnswerClock();
 import { formatSecondsToMMSS } from './timeUtils.js';
 import { showToast } from './toast.js';
 import { showFairPlayNotice } from './fairPlayNotice.js';
@@ -672,6 +676,7 @@ function handleManualFinishClick() {
 function renderCurrentPlayerQuestion() {
   if (!activePlayer) return;
   const state = activePlayer.getState();
+  answerClock.start();
 
   const answeredLabelEl = document.getElementById('player-answered-label');
   if (answeredLabelEl) {
@@ -837,6 +842,7 @@ async function startPracticeSession() {
     if (retryBox) retryBox.style.display = 'none';
     if (answerForm) answerForm.style.display = 'flex';
 
+    answerClock.reset();
     activePlayer = createDrillPlayer(payload.questions || [], {
       mode: activeMode,
       revisitSkipped: false,
@@ -1216,6 +1222,13 @@ async function renderResultsScreen(resultData) {
     }
   }
 
+  if (Array.isArray(resultData.detail)) {
+    const laps = answerClock.laps.slice();
+    logSkillAnswers(isTestMode ? 'weekly' : 'basics', resultData.detail.map((d, i) => ({
+      question: d.question, correct: !!d.correct, ms: d.given === null || d.given === undefined ? null : laps[i],
+    })));
+  }
+  answerClock.reset();
   const rawDetails = Array.isArray(resultData.detail) ? resultData.detail.slice(0, 100) : [];
   currentReviewItems = rawDetails.map((item, idx) => ({
     ...item,
@@ -1254,6 +1267,7 @@ async function initBasicsPracticePage() {
     if (!activePlayer || isSubmitting || roundEnded) return;
     const inputEl = document.getElementById('player-answer-input');
     const val = inputEl ? inputEl.value : '';
+    answerClock.lap();
     activePlayer.answer(val);
     renderCurrentPlayerQuestion();
   });
@@ -1261,6 +1275,7 @@ async function initBasicsPracticePage() {
   // Skip button
   document.getElementById('btn-skip-question')?.addEventListener('click', () => {
     if (!activePlayer || isSubmitting || roundEnded) return;
+    answerClock.lap();
     activePlayer.skip();
     renderCurrentPlayerQuestion();
   });
@@ -1524,6 +1539,7 @@ async function startWeeklyTestBasicsSection() {
     const finishBtn = document.getElementById('btn-finish-round');
     if (finishBtn) finishBtn.textContent = 'Finish / Exit';
 
+    answerClock.reset();
     activePlayer = createDrillPlayer(payload.questions || [], {
       mode: 'timed',
       revisitSkipped: false,
