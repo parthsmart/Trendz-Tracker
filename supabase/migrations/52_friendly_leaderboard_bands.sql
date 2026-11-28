@@ -1,4 +1,4 @@
--- Phase 48: friendly leaderboard bands for young levels (KA-1 to KA-3).
+-- Phase 52: friendly leaderboard bands for young levels (KA-1 to KA-3).
 --
 --   * Children in KA levels see "You're in the 🚀 Top 25%!" instead of "#214".
 --     The bands are worked out in shared/leaderboardBands.js from a rank and the size

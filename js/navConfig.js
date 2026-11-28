@@ -12,6 +12,7 @@
 
 import { isOralRoundsAllowed } from './oralRounds.js';
 import { isSimplePracticeAllowed } from './simplePractice.js';
+import { isHrefHiddenForStudent } from '../shared/featureFlags.js';
 
 export const NAV_MOBILE_BREAKPOINT_PX = 1024;
 
@@ -48,6 +49,7 @@ export const NAV_STAGE_AND_PUBLIC_ALLOWLIST = Object.freeze([
   '/pages/network.html',
   '/pages/centre.html',
   '/pages/fair-play.html', // linked from Review and the centre panel
+  '/pages/feature-switches.html', // owner only, from the admin rail
   ...SETTINGS_SUBPAGE_PATHS,
 ]);
 
@@ -200,6 +202,14 @@ export const NAV_CONFIG = Object.freeze({
       desktopPlacement: 'menu-only',
     }),
     Object.freeze({
+      id: 'student-journey',
+      label: 'Journey',
+      href: '/pages/journey.html',
+      group: 'Account',
+      inline: false,
+      desktopPlacement: 'menu-only',
+    }),
+    Object.freeze({
       id: 'student-account',
       label: 'Account',
       href: '/pages/account.html',
@@ -288,6 +298,15 @@ export const NAV_CONFIG = Object.freeze({
       inline: true,
       desktopPlacement: 'inline',
       isHub: true,
+    }),
+
+    Object.freeze({
+      id: 'admin-journey',
+      label: 'Journey & Seasons',
+      href: '/pages/journey.html',
+      group: 'Account',
+      inline: false,
+      desktopPlacement: 'menu-only',
     }),
 
     // Account & Sign out
@@ -415,6 +434,14 @@ export const NAV_CONFIG = Object.freeze({
       desktopPlacement: 'content-dropdown',
       permission: 'can_manage_resources',
     }),
+    Object.freeze({
+      id: 'teacher-journey',
+      label: 'Level-up checks',
+      href: '/pages/journey.html',
+      group: 'Account',
+      inline: false,
+      desktopPlacement: 'menu-only',
+    }),
 
     // Account & Sign out
     Object.freeze({
@@ -470,6 +497,8 @@ export function getRoleNavItems(role, permissions = null, studentAccess = null) 
   if (role === 'student') {
     const access = studentAccess || permissions?.studentAccess || permissions?.practice_access || null;
     const hidden = new Set();
+    // Pages the owner has switched off or kept owner-only (shared/featureFlags.js).
+    for (const item of items) if (isHrefHiddenForStudent(item.href)) hidden.add(item.id);
     if (access?.flash && access.flash.allowed === false) hidden.add('student-flash');
     if (access?.oral_rounds && !isOralRoundsAllowed(access.oral_rounds)) hidden.add('student-oral-rounds');
     if (access?.simple_practice && !isSimplePracticeAllowed(access.simple_practice)) hidden.add('student-simple');

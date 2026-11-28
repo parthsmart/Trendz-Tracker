@@ -1,0 +1,152 @@
+/**
+ * Feature switches: registry and pure decisions (shared by the site and tests).
+ *
+ * The owner sets each key to one of:
+ *   'everyone'   shown to everybody who could see it before
+ *   'owner_only' shown only to the owner, with a "Preview" tag
+ *   'off'        hidden from everybody
+ *
+ * The database (public.feature_flags, migration NN_feature_flags.sql) holds the live
+ * state. FEATURE_REGISTRY holds the defaults used before the switches have loaded, or
+ * if they cannot load, plus the pages each key guards. To add a feature, see
+ * docs/feature-flags.md.
+ */
+
+export const FEATURE_STATES = Object.freeze(['everyone', 'owner_only', 'off']);
+
+/**
+ * key: same as the database row. paths: pages that show "Coming soon" when the
+ * feature is hidden. Blocks inside pages use data-feature="key" in their markup.
+ */
+export const FEATURE_REGISTRY = Object.freeze([
+  { key: 'live_duels', label: 'Live duels', group: 'Play', default: 'everyone', paths: ['/pages/live-duel.html'] },
+  { key: 'ghost_race', label: 'Ghost race', group: 'Play', default: 'everyone', paths: [] },
+  { key: 'battle_royale', label: 'Battle royale', group: 'Play', default: 'everyone', paths: [] },
+  { key: 'tournaments', label: 'Tournaments', group: 'Play', default: 'everyone', paths: [] },
+  { key: 'duels', label: 'Challenge duels', group: 'Play', default: 'everyone', paths: ['/pages/duels.html'] },
+  { key: 'leagues', label: 'Leagues', group: 'Play', default: 'everyone', paths: ['/pages/arena.html'] },
+  { key: 'avatar_store', label: 'Avatar store and chests', group: 'Rewards', default: 'everyone', paths: ['/pages/store.html'] },
+  { key: 'collectible_cards', label: 'Collectible cards', group: 'Rewards', default: 'everyone', paths: [] },
+  { key: 'friends_feed', label: 'Friends and class feed', group: 'Social', default: 'everyone', paths: ['/pages/friends.html'] },
+  { key: 'journey_map', label: 'Journey and mascot', group: 'World', default: 'everyone', paths: ['/pages/journey.html'] },
+  { key: 'seasons', label: 'Seasons', group: 'World', default: 'everyone', paths: [] },
+  { key: 'memoriad', label: 'Memoriad', group: 'Practice', default: 'everyone', paths: ['/pages/memoriad.html', '/pages/memoriad-play.html'] },
+  { key: 'excel_main_round', label: 'Excel-style main round', group: 'Practice', default: 'everyone', paths: [] },
+  { key: 'oral_rounds', label: 'Oral rounds', group: 'Practice', default: 'everyone', paths: ['/pages/oral-rounds.html'] },
+  { key: 'weekly_test_practice', label: 'Weekly-test practice', group: 'Practice', default: 'everyone', paths: [] },
+  { key: 'progress', label: 'Progress', group: 'Practice', default: 'everyone', paths: ['/pages/progress.html'] },
+  { key: 'sound_music', label: 'Sound and music', group: 'Comfort', default: 'everyone', paths: [] },
+  { key: 'dash_live_duels', label: 'Live duels card', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'dash_my_xp', label: 'My XP', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'dash_my_day', label: 'My Day', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'dash_class_card', label: 'Class card', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'dash_daily_challenge', label: 'Daily challenge', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'dash_stars', label: 'Stars of the month', group: 'Home blocks', default: 'everyone', paths: [] },
+  // Being built now: only the owner sees them until switched to everyone.
+  { key: 'weak_spot_drills', label: 'Weak-spot drills', group: 'Coming soon', default: 'owner_only', paths: [] },
+  { key: 'skill_heatmap', label: 'Skill heatmap', group: 'Coming soon', default: 'owner_only', paths: [] },
+  { key: 'exam_readiness', label: 'Exam readiness', group: 'Coming soon', default: 'owner_only', paths: [] },
+  { key: 'rush_mode', label: 'Rush mode', group: 'Coming soon', default: 'owner_only', paths: [] },
+  { key: 'virtual_abacus', label: 'Virtual abacus', group: 'Coming soon', default: 'owner_only', paths: [] },
+]);
+
+const BY_KEY = new Map(FEATURE_REGISTRY.map((f) => [f.key, f]));
+
+export function featureInfo(key) {
+  return BY_KEY.get(key) || null;
+}
+
+export function isValidState(state) {
+  return FEATURE_STATES.includes(state);
+}
+
+/** Registry defaults as { key: state }. */
+export function defaultFlags() {
+  const out = {};
+  for (const f of FEATURE_REGISTRY) out[f.key] = f.default;
+  return out;
+}
+
+/**
+ * Turns feature_flags_list() rows (or a { key: state } object) into { key: state },
+ * starting from the registry defaults. Bad states are ignored.
+ */
+export function normalizeFlags(input) {
+  const out = defaultFlags();
+  if (Array.isArray(input)) {
+    for (const row of input) {
+      if (row && typeof row.key === 'string' && isValidState(row.state)) out[row.key] = row.state;
+    }
+  } else if (input && typeof input === 'object') {
+    for (const [k, v] of Object.entries(input)) if (isValidState(v)) out[k] = v;
+  }
+  return out;
+}
+
+/** Owner = role owner, or legacy admin, before or after normalizeProfileRole(). */
+export function isOwnerProfile(profile) {
+  if (!profile) return false;
+  const real = profile.network_role || profile.role;
+  return real === 'owner' || real === 'admin';
+}
+
+/** State of a key; unknown keys are 'everyone' so unregistered pages keep working. */
+export function featureState(flags, key) {
+  const s = flags && flags[key];
+  if (isValidState(s)) return s;
+  return featureInfo(key)?.default || 'everyone';
+}
+
+/** May this profile see the feature? */
+export function isVisibleFor(key, profile, flags) {
+  const state = featureState(flags, key);
+  if (state === 'everyone') return true;
+  if (state === 'owner_only') return isOwnerProfile(profile);
+  return false;
+}
+
+/** True when the owner sees this only because it is owner_only (show "Preview"). */
+export function isPreviewFor(key, profile, flags) {
+  return featureState(flags, key) === 'owner_only' && isOwnerProfile(profile);
+}
+
+function cleanPath(pathname) {
+  let p = String(pathname || '').split('?')[0].split('#')[0];
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  if (/^\/pages\/[^/.]+$/.test(p)) p += '.html'; // clean URLs (/pages/store)
+  return p;
+}
+
+/** The feature that guards a page, or null. */
+export function featureForPath(pathname) {
+  const p = cleanPath(pathname);
+  for (const f of FEATURE_REGISTRY) if (f.paths.some((x) => p.endsWith(x))) return f.key;
+  return null;
+}
+
+/** Keys hidden from this profile. */
+export function hiddenKeys(profile, flags) {
+  const keys = new Set([...FEATURE_REGISTRY.map((f) => f.key), ...Object.keys(flags || {})]);
+  return [...keys].filter((k) => !isVisibleFor(k, profile, flags));
+}
+
+/* --------------------------------------------------------------------------
+ * Snapshot for synchronous readers (navigation, tiles). Set by js/featureFlags.js
+ * once the switches are known; while it is null nothing is filtered.
+ * ------------------------------------------------------------------------ */
+let snapshot = null;
+
+export function setFeatureSnapshot(flags) {
+  snapshot = flags ? normalizeFlags(flags) : null;
+}
+
+export function getFeatureSnapshot() {
+  return snapshot;
+}
+
+/** Is a link hidden from a student by the current snapshot? (Students are never owners.) */
+export function isHrefHiddenForStudent(href) {
+  if (!snapshot || !href) return false;
+  const key = featureForPath(href);
+  return Boolean(key) && featureState(snapshot, key) !== 'everyone';
+}

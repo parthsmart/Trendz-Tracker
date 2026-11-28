@@ -162,7 +162,7 @@ function chestSectionHtml(d) {
     </div>`;
   }).join('');
   return `
-  <section class="card pf-card px-card" aria-labelledby="px-chests-h">
+  <section class="card pf-card px-card" data-feature="avatar_store" aria-labelledby="px-chests-h">
     <div class="ac-card-h"><h2 id="px-chests-h">🎁 Chests</h2><span class="ac-sub">🪙 <b class="num" id="px-coins">${fmt(d.coins?.balance)}</b> coins</span></div>
     <p class="pf-dim px-note">You earn 1 coin for every 10 XP from practice, and chests open after real practice. Coins are only for avatar items. They can never be bought.</p>
     <div class="px-reveal" id="px-reveal" hidden aria-live="polite"></div>
@@ -194,7 +194,7 @@ function collectionHtml(d) {
   const cards = d.cards || [];
   const have = cards.filter((c) => c.copies > 0).length;
   return `
-  <section class="card pf-card px-card" aria-labelledby="px-book-h">
+  <section class="card pf-card px-card" data-feature="collectible_cards" aria-labelledby="px-book-h">
     <div class="ac-card-h"><h2 id="px-book-h">📚 Collection book</h2><span class="ac-sub"><b class="num">${have}</b> of ${cards.length} cards</span></div>
     <p class="pf-dim px-note">Famous mathematicians and abacus heroes. Each card has a true fact to learn.</p>
     <div class="px-book">${cards.map((c) => cardHtml(c)).join('')}</div>

@@ -79,13 +79,13 @@
           </section>
 
           <!-- My XP: tier, season and week XP, ranks and streak (filled by js/xpRewards.js) -->
-          <section class="xp-progress-card" id="xp-progress-card" aria-live="polite" hidden></section>
+          <section class="xp-progress-card" id="xp-progress-card" data-feature="dash_my_xp" aria-live="polite" hidden></section>
 
           <!-- Daily challenge (filled by js/homeGamify.js) -->
-          <section class="gm-card gm-challenge" id="daily-challenge" aria-live="polite" hidden></section>
+          <section class="gm-card gm-challenge" id="daily-challenge" data-feature="dash_daily_challenge" aria-live="polite" hidden></section>
 
           <!-- My Day: today's tasks on the left, the selected task on the right -->
-          <section aria-labelledby="todo-heading">
+          <section aria-labelledby="todo-heading" data-feature="dash_my_day">
             <div class="sh-sec-h">
               <h2 id="todo-heading">My Day <small id="todo-progress-count">Loading...</small></h2>
               <button type="button" class="sh-link" id="btn-toggle-full-plan" aria-expanded="false" aria-controls="sh-full-plan">View full plan &rsaquo;</button>
@@ -100,7 +100,7 @@
           </section>
 
           <!-- Full plan: the complete to-do list and homework card (with history), unchanged -->
-          <div id="sh-full-plan" hidden>
+          <div id="sh-full-plan" data-feature="dash_my_day" hidden>
             <section class="card" id="todays-plan-card" style="margin-bottom: var(--space-5);" aria-labelledby="full-plan-heading">
               <div class="card-header" style="padding: var(--space-4) var(--space-5);">
                 <h2 id="full-plan-heading" class="card-title" style="font-size: var(--text-base);">Today's plan · all tasks</h2>
@@ -129,7 +129,7 @@
           </div>
 
           <!-- Stars (filled by js/homeGamify.js) -->
-          <section class="gm-card gm-stars" id="stars-card" aria-live="polite" hidden></section>
+          <section class="gm-card gm-stars" id="stars-card" data-feature="dash_stars" aria-live="polite" hidden></section>
 
           </div> <!-- /sh-top-main -->
 
@@ -140,9 +140,9 @@
               <nav class="sh-tiles" id="sh-tiles" aria-label="Practice and more"></nav>
             </section>
             <!-- Live duels: who is online now, with a play button (filled by js/liveDuelHome.js) -->
-            <section class="ldh" id="live-duel-home" aria-labelledby="ldh-title" hidden></section>
+            <section class="ldh" id="live-duel-home" data-feature="dash_live_duels live_duels" aria-labelledby="ldh-title" hidden></section>
             <!-- My class: positive moments at my level + friend requests (js/myClassCard.js) -->
-            <section class="sc-card" id="my-class-card" aria-labelledby="my-class-title" hidden></section>
+            <section class="sc-card" id="my-class-card" data-feature="dash_class_card" aria-labelledby="my-class-title" hidden></section>
 
             <!-- Today's live class (Webinar.gg) -->
             <div id="student-live-class-card-container"></div>
