@@ -33,6 +33,9 @@ import {
   LIVE_DUEL_GRACE_SECONDS,
   LIVE_DUEL_MIN_MS_PER_ANSWER,
   LIVE_DUEL_EMOTES,
+  LIVE_DUEL_RESYNC_MS,
+  answerRefusalMessage,
+  raceInputState,
   secondsLeft,
   timelineProgress,
 } from '../shared/liveDuel.js';
@@ -414,23 +417,41 @@ function startRace() {
   renderLanes();
   renderQuestion();
 
-  st.tick = setInterval(async () => {
+  // Everything on this screen comes from the server times on each tick, so a page
+  // that opens late, misses a broadcast or wakes from the background still plays.
+  const duelId = d.id;
+  let started = false;
+  st.tick = setInterval(() => {
+    if (st.duel?.id !== duelId) return;
     const now = serverNow();
-    if (now < startMs) {
+    const qs = st.duel.questions;
+    const view = raceInputState({
+      nowMs: now,
+      startMs,
+      endMs,
+      hasQuestions: Array.isArray(qs),
+      index: st.index,
+      total: Array.isArray(qs) ? qs.length : 0,
+    });
+    const input = $('ld-answer');
+    if (view.phase === 'countdown') {
       $('ld-countdown').hidden = false;
-      const left = String(Math.ceil((startMs - now) / 1000));
+      const left = String(Math.max(1, Math.ceil((startMs - now) / 1000)));
       if ($('ld-countdown').textContent !== left) cue('tick');
       $('ld-countdown').textContent = left;
       $('ld-timer').textContent = String(d.seconds || 60);
-      $('ld-answer').disabled = true;
+      input.disabled = true;
       return;
     }
-    if (!$('ld-countdown').hidden) {
-      $('ld-countdown').hidden = true;
+    $('ld-countdown').hidden = true;
+    if (view.phase === 'play' && !started) {
+      started = true;
       practiceStarted('test');
-      await ensureQuestions();
-      $('ld-answer').disabled = false;
-      $('ld-answer').focus();
+    }
+    if (view.resync && now - startMs >= LIVE_DUEL_RESYNC_MS) resyncState();
+    if (input.disabled !== !view.enabled) {
+      input.disabled = !view.enabled;
+      if (view.enabled) input.focus();
     }
     if (d.other?.ghost) {
       st.theirs = timelineProgress(st.duel.other.timeline, now - startMs).correct;
@@ -439,12 +460,12 @@ function startRace() {
     const left = secondsLeft(endMs, now);
     $('ld-timer').textContent = String(left);
     $('ld-timer').classList.toggle('is-low', left <= 10);
-    if (now >= endMs) {
-      $('ld-answer').disabled = true;
+    if (view.phase === 'over') {
       clearInterval(st.tick);
       settle();
     }
   }, 100);
+  if (serverNow() >= startMs && !Array.isArray(d.questions)) resyncState();
 
   // Polling fallback: keeps the other lane moving if the socket is down.
   st.poll = setInterval(async () => {
@@ -456,14 +477,35 @@ function startRace() {
   }, 2500);
 }
 
-async function ensureQuestions() {
-  if (Array.isArray(st.duel?.questions)) return;
-  for (let i = 0; i < 5 && !Array.isArray(st.duel?.questions); i += 1) {
-    const s = await fetchState(st.duel.id);
-    if (s) st.duel = { ...s };
-    if (!Array.isArray(st.duel?.questions)) await new Promise((r) => setTimeout(r, 300));
-  }
-  renderQuestion();
+/**
+ * Fetches live_duel_state again (at most every ~1 s) and takes the server's word for
+ * the questions, my next question and both scores. Used when the questions have not
+ * arrived shortly after the start, and when the page comes back online or into view.
+ */
+let resyncing = null;
+let lastResync = 0;
+function resyncState() {
+  const id = st.duel?.id;
+  if (!id || resyncing || Date.now() - lastResync < 1000) return resyncing;
+  lastResync = Date.now();
+  resyncing = (async () => {
+    try {
+      const s = await fetchState(id);
+      if (!s || st.duel?.id !== id) return;
+      const hadQuestions = Array.isArray(st.duel.questions);
+      st.duel = { ...st.duel, ...s };
+      const attempted = Number(s.me?.attempted) || 0;
+      if (attempted > st.index) st.index = attempted;
+      st.mine = Math.max(st.mine, Number(s.me?.correct) || 0);
+      st.theirs = Number(s.other?.correct) || st.theirs;
+      renderLanes();
+      if (!hadQuestions || attempted >= st.index) renderQuestion();
+      if (s.status === 'done' || s.status === 'expired') settle();
+    } finally {
+      resyncing = null;
+    }
+  })();
+  return resyncing;
 }
 
 function renderQuestion() {
@@ -499,8 +541,19 @@ function submitAnswer() {
     const earliest = startMs + (index + 1) * LIVE_DUEL_MIN_MS_PER_ANSWER + 30;
     const wait = earliest - serverNow();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const { data } = await rpc('live_duel_answer', { p_duel: d.id, p_index: index, p_answer: value });
-    if (!data) return;
+    const { data, error } = await rpc('live_duel_answer', { p_duel: d.id, p_index: index, p_answer: value });
+    if (st.duel?.id !== d.id) return;
+    if (!data || error) {
+      // Never fail silently: say so and take the server's word for where we are.
+      showToast('error', error || answerRefusalMessage(null));
+      await resyncState();
+      return;
+    }
+    const refusal = data.ok ? null : answerRefusalMessage(data.code);
+    if (refusal) {
+      showToast('error', refusal);
+      await resyncState();
+    }
     if (data.ok) {
       st.mine = Number(data.my_correct) || 0;
       flash(data.correct);
@@ -752,6 +805,12 @@ async function initLiveDuelPage() {
   window.addEventListener('pagehide', () => {
     if (st.searching) rpc('live_duel_leave_queue');
   });
+  // Back online or back in view during a race: catch up with the server at once.
+  const catchUp = () => {
+    if (st.duel?.status === 'live' && document.visibilityState !== 'hidden') resyncState();
+  };
+  window.addEventListener('online', catchUp);
+  document.addEventListener('visibilitychange', catchUp);
 }
 
 if (typeof document !== 'undefined') {

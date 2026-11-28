@@ -165,6 +165,15 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'xp_season_results',
   'xp_seasons',
   'xp_awards',
+  // World layer: mascots, journey islands and themed seasons.
+  'student_mascots',
+  'world_mascot_items',
+  'themed_seasons',
+  'season_podiums',
+  'journey_stages',
+  'journey_level_starts',
+  'journey_sessions',
+  'journey_levelup_flags',
 ]);
 
 /** Tables whose rows are sensitive beyond normal student data (flagged in README). */
