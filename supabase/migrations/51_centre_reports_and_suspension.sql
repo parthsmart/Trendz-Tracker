@@ -16,7 +16,7 @@
 --     rights in the database too (my_role() already did this for heads).
 --
 -- Nothing is deleted. With one active centre (production today) nobody loses access.
--- Rollback: supabase/rollbacks/49_centre_reports_and_suspension_rollback.sql
+-- Rollback: supabase/rollbacks/51_centre_reports_and_suspension_rollback.sql
 
 -- 1. Centre status -----------------------------------------------------------------------
 

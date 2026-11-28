@@ -16,6 +16,7 @@ import { initFeedback } from './feedback.js';
 import { formatShortFirstName } from './navConfig.js';
 import { readProfileCache } from './profileCache.js';
 import { markPerf, reportPagePerf } from './perf.js';
+import { applyFeatureSwitches, loadFeatureFlags } from './featureFlags.js';
 
 /**
  * Enforces production configuration lock:
@@ -67,6 +68,9 @@ export async function requireAuth(allowedRoles = ['student', 'teacher', 'admin']
     (allowedRoles.includes('admin') || allowedRoles.includes('teacher')) &&
     !allowedRoles.includes('student');
   const allowCached = !requiresPrivilegedOnly && earlyCachedProfile?.role === 'student';
+
+  // Fetch the owner's feature switches while the profile loads.
+  loadFeatureFlags();
 
   const profile = await getCurrentProfile({
     allowCached,
@@ -125,9 +129,14 @@ export async function requireAuth(allowedRoles = ['student', 'teacher', 'admin']
     return null;
   }
 
+  // Owner feature switches: hide switched-off blocks and links, and show "Coming soon"
+  // instead of a page whose feature is hidden for this person.
+  const pageAllowed = await applyFeatureSwitches(profile);
+
   // Mount Phase 14e header & mobile three-dot menu and populate user details
   setupHeaderNavigation(profile);
   setupHeaderUserUI(profile);
+  if (!pageAllowed) return null;
   renderConfigBanner();
   // Sound, theme and other comfort settings follow the person across devices.
   syncPrefsForProfile(profile);

@@ -2,7 +2,7 @@
  * Multi-centre step 5e: each centre's weekly email goes to its heads, and people of a
  * suspended or archived centre can't work in the app.
  *
- *  - migration 49 on PGlite after migrations 30, 32 and 33, centres BRN (default) and KTA:
+ *  - migration 51 on PGlite after migrations 30, 32 and 33, centres BRN (default) and KTA:
  *    weekly_report_data_for_centre() only counts the centre's students; the recipients
  *    list has only active heads and vice heads of active centres with a saved address;
  *    only heads and vice heads can save an address, and only their own;
@@ -31,8 +31,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const MIGRATION_30 = read('supabase/migrations/30_multi_centre_schema.sql');
 const MIGRATION_32 = read('supabase/migrations/32_multi_centre_data.sql');
 const MIGRATION_33 = read('supabase/migrations/33_centres_guard.sql');
-const MIGRATION_49 = read('supabase/migrations/49_centre_reports_and_suspension.sql');
-const ROLLBACK_49 = read('supabase/rollbacks/49_centre_reports_and_suspension_rollback.sql');
+const MIGRATION_51 = read('supabase/migrations/51_centre_reports_and_suspension.sql');
+const ROLLBACK_51 = read('supabase/rollbacks/51_centre_reports_and_suspension_rollback.sql');
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const P = {
@@ -172,7 +172,7 @@ const one = async (p) => {
   return r.rows[0];
 };
 
-async function freshDb({ with49 = true } = {}) {
+async function freshDb({ with51 = true } = {}) {
   const db = new PGlite();
   await db.exec(BASE);
   await db.exec(MIGRATION_30);
@@ -204,11 +204,11 @@ async function freshDb({ with49 = true } = {}) {
   const every = tests.find((t) => t.title === 'Every centre').id;
   await rows(db, `INSERT INTO public.weekly_test_scores (test_id, student_id) VALUES
     ('${every}', '${P.STU_B1}'), ('${every}', '${P.STU_K}')`);
-  if (with49) await db.exec(MIGRATION_49);
+  if (with51) await db.exec(MIGRATION_51);
   return { db, brn, kta };
 }
 
-describe('migration 49: each centre has its own weekly report', () => {
+describe('migration 51: each centre has its own weekly report', () => {
   it('a centre report counts only its own students, sessions and tests', async () => {
     const { db, kta } = await freshDb();
     const { r: data } = await one(service(db, 'SELECT public.weekly_report_data_for_centre($1) AS r', [kta]));
@@ -284,7 +284,7 @@ describe('migration 49: each centre has its own weekly report', () => {
   });
 });
 
-describe('migration 49: suspended and archived centres', () => {
+describe('migration 51: suspended and archived centres', () => {
   it('a suspended centre’s teacher is no longer a teacher, and the status says why', async () => {
     const { db, kta } = await freshDb();
     const status = async (uid) => (await one(q(db, uid, 'SELECT public.my_centre_status() AS s'))).s;
@@ -312,7 +312,7 @@ describe('migration 49: suspended and archived centres', () => {
     await one(q(db, P.HEAD_K, "SELECT public.set_my_report_email('head@kota.example')"));
     await one(service(db,
       "INSERT INTO public.report_log (week_start, kind, status, centre_id) VALUES (current_date, 'cron', 'sent', $1)", [kta]));
-    await db.exec(ROLLBACK_49);
+    await db.exec(ROLLBACK_51);
     await rows(db, "UPDATE public.centres SET status = 'suspended' WHERE id = $1", [kta]);
     assert.equal((await one(q(db, P.TCH_K, 'SELECT public.is_teacher() AS t'))).t, true, 'old behaviour');
     for (const fn of ['weekly_report_recipients()', 'my_centre_status()', 'my_report_email()']) {

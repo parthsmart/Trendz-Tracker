@@ -386,11 +386,11 @@ Step 5 is split into smaller parts. Each part has its own migration and PR, so t
 - Production dry run (2026-11-28, rolled back): all 21 active non-network people see exactly the same rows and function results after the migration; all content backfilled to BAR; rollback restores every policy and the 7 function bodies byte for byte.
 - Rollback: `supabase/rollbacks/48_centre_content_rollback.sql` (restores the policies and pre-48 functions, drops the triggers and helpers; keeps the new columns and their data).
 
-### Step 5e implementation notes (migration 49, centre weekly reports and suspended centres)
+### Step 5e implementation notes (migration 51, centre weekly reports and suspended centres)
 
 - Weekly report per centre. The Sunday cron still sends the network report to the owner address set in Vercel. After it, each active centre whose heads or vice heads saved an inbox gets its own report (`weekly_report_data_for_centre`): only that centre's students, attendance, milestones and test scores, and no backup attachment.
 - Where the address comes from. Heads and vice heads set "My weekly report email" on the centre page (`set_my_report_email`). Sign-in addresses (`@trendz.local`) are refused, and leaving it empty stops the email. Addresses live in `staff_report_emails`, which only the server can read. Nobody gets a centre email until they save an address.
 - One send per centre per week. `report_log.centre_id` is new, and the cron uniqueness index now covers `(week_start, centre)`, so a retry never sends a centre twice. One centre failing does not stop the others.
 - Suspended or archived centres. Staff of such a centre are blocked in the database (`my_role` already, and now `is_teacher`), by the API (`verifyStaffCaller` and `verifyStudentCaller` return 403), and at sign-in. Students are blocked at sign-in and by the API, but not by table RLS, which checks `auth.uid()` directly. Owners, directors and admins are never blocked.
 - Verified in a production dry run (rolled back). With one centre, the centre report equals the network report, both teachers keep access, and there are no recipients yet.
-- Rollback: `supabase/rollbacks/49_centre_reports_and_suspension_rollback.sql`. It keeps the table and the column, so no data is dropped.
+- Rollback: `supabase/rollbacks/51_centre_reports_and_suspension_rollback.sql`. It keeps the table and the column, so no data is dropped.

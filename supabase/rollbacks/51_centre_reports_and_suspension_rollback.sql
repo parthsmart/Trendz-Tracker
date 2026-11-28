@@ -1,4 +1,4 @@
--- Rollback for migration 49 (centre reports and suspended centres).
+-- Rollback for migration 51 (centre reports and suspended centres).
 -- Restores is_teacher() and the one-per-week cron index, and removes the new functions.
 -- Kept (no data is dropped): staff_report_emails and report_log.centre_id. They are
 -- unused once the functions are gone; drop them by hand only if you are sure.
