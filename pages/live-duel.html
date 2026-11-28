@@ -67,18 +67,18 @@
           <section id="ld-lobby" hidden>
             <nav class="ld-modes" role="tablist" aria-label="Live duel modes">
               <button type="button" role="tab" class="ld-mode active" aria-selected="true" data-ld-mode="duel">⚡ Duel</button>
-              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="ghost">👻 Ghost race</button>
-              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="royale">👑 Battle royale</button>
-              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="tourney">🏆 Tournaments</button>
+              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="ghost" data-feature="ghost_race">👻 Ghost race</button>
+              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="royale" data-feature="battle_royale">👑 Battle royale</button>
+              <button type="button" role="tab" class="ld-mode" aria-selected="false" data-ld-mode="tourney" data-feature="tournaments">🏆 Tournaments</button>
             </nav>
-            <section class="ld-mode-pane" id="ld-mode-ghost" data-ld-pane="ghost" hidden>
+            <section class="ld-mode-pane" id="ld-mode-ghost" data-ld-pane="ghost" data-feature="ghost_race" hidden>
               <div class="ld-panel-head"><h2>👻 Ghost race</h2></div>
               <div id="ld-ghost"><p class="ar-dim">Loading…</p></div>
             </section>
-            <section class="ld-mode-pane" id="ld-mode-royale" data-ld-pane="royale" hidden>
+            <section class="ld-mode-pane" id="ld-mode-royale" data-ld-pane="royale" data-feature="battle_royale" hidden>
               <div id="ld-royale"><p class="ar-dim">Loading…</p></div>
             </section>
-            <section class="ld-mode-pane" id="ld-mode-tourney" data-ld-pane="tourney" hidden>
+            <section class="ld-mode-pane" id="ld-mode-tourney" data-ld-pane="tourney" data-feature="tournaments" hidden>
               <div id="ld-tourney"><p class="ar-dim">Loading…</p></div>
             </section>
             <div id="ld-lobby-body" class="ld-mode-pane" data-ld-pane="duel">
@@ -142,7 +142,7 @@
             <div class="ld-emotes" id="ld-emotes"></div>
           </section>
 
-          <section class="card ar-panel br-game" id="ld-royale-game" hidden>
+          <section class="card ar-panel br-game" id="ld-royale-game" data-feature="battle_royale" hidden>
             <div class="ld-race-head" id="br-head"></div>
             <div id="br-strip"></div>
             <div id="br-play" hidden>

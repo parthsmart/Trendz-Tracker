@@ -39,6 +39,7 @@
  */
 
 import { getDrillServerClient, verifyStudentCaller } from './_supabaseAdmin.js';
+import { refuseIfFeatureOff } from './_featureFlags.js';
 import { resolveAndValidateDailyTask } from './_dailyTasks.js';
 import { resolveAndValidateHomework } from './_homework.js';
 import {
@@ -156,6 +157,9 @@ export default async function handler(req, res) {
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const action = String(body.action || '').trim();
+
+  // Owner feature switches: refuse duel actions for features that are off.
+  if (await refuseIfFeatureOff({ action, db: adminSupabase, userId: student.id, res })) return;
 
   if (action === 'start') {
     if (String(body.kind || '').trim() === 'basics') {
