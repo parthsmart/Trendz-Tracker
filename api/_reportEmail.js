@@ -170,7 +170,14 @@ function compareStudentsByLevelAndName(a, b) {
 export function buildWeeklyEmail(data = {}) {
   const safeData = data && typeof data === 'object' ? data : {};
   const rangeStr = formatWeekRangeIST(safeData.week_start, safeData.week_end);
-  const subject = `Trendz Tracker weekly report: ${rangeStr}`;
+  // A centre's own report (sent to its heads) names the centre and leaves out the
+  // network-wide backup section.
+  const centre = safeData.centre && typeof safeData.centre === 'object' ? safeData.centre : null;
+  const centreName = centre ? String(centre.name || centre.code || '').trim() : '';
+  const isCentreReport = Boolean(centre);
+  const subject = centreName
+    ? `Trendz Tracker weekly report, ${centreName}: ${rangeStr}`
+    : `Trendz Tracker weekly report: ${rangeStr}`;
 
   const summary = safeData.summary && typeof safeData.summary === 'object' ? safeData.summary : {};
   const practisedCount = Number(summary.students_with_entries ?? 0);
@@ -348,6 +355,7 @@ export function buildWeeklyEmail(data = {}) {
     }
   }
 
+  const backupTextStart = textLines.length;
   textLines.push('BACKUP');
   if (!lastGoogleAt && !lastExportAt) {
     textLines.push('- Warning: Backup is not set up yet (no Google Sheet backup or manual ZIP export recorded).');
@@ -375,6 +383,10 @@ export function buildWeeklyEmail(data = {}) {
     daysSinceMirrorBuilt > 3
   ) {
     textLines.push(`- Warning: Score-sheet mirror last built ${daysSinceMirrorBuilt} days ago.`);
+  }
+
+  if (isCentreReport) {
+    textLines.splice(backupTextStart);
   }
 
   const text = textLines.join('\n');
@@ -622,7 +634,7 @@ export function buildWeeklyEmail(data = {}) {
       ${upcomingWeeklyTestsHtml}
     </div>
 
-    <!-- 7. Backup -->
+    ${isCentreReport ? '' : `<!-- 7. Backup -->
     <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">Backup</h2>
     <div>
       ${
@@ -639,7 +651,7 @@ export function buildWeeklyEmail(data = {}) {
             </p>`
       }
       ${mirrorHtmlBlock}
-    </div>
+    </div>`}
   </div>
 </body>
 </html>`;
