@@ -86,7 +86,7 @@ export function readDemoFlags() {
 async function fetchRows() {
   if (!isSupabaseConfigured()) {
     const demo = readDemoFlags();
-    return FEATURE_REGISTRY.map((f) => ({ key: f.key, label: f.label, group_name: f.group, description: '', state: demo[f.key] || f.default }));
+    return FEATURE_REGISTRY.map((f, i) => ({ key: f.key, label: f.label, group_name: f.group, description: '', sort_order: i, state: demo[f.key] || f.default }));
   }
   const { getSupabase } = await import('./supabaseClient.js');
   const supabase = await getSupabase();

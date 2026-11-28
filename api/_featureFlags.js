@@ -17,6 +17,8 @@ export const DRILL_ACTION_FEATURES = Object.freeze({
   live_rematch: 'live_duels',
   live_ghost: 'ghost_race',
   ghost_options: 'ghost_race',
+  royale_join: 'battle_royale',
+  tournament_check_in: 'tournaments',
 });
 
 export const FEATURE_OFF_MESSAGE = 'This feature is switched off for now.';

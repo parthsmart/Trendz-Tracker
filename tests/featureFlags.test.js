@@ -62,11 +62,15 @@ async function makeDb() {
     CREATE TABLE public.social_reactions (reactor_id uuid, reaction text);
     CREATE TABLE public.live_duels (id uuid PRIMARY KEY, kind text, ghost jsonb);
     CREATE TABLE public.live_duel_answers (duel_id uuid, student_id uuid, q_index int);
+    CREATE TABLE public.royale_answers (game_id uuid, student_id uuid);
+    CREATE TABLE public.tournament_entries (tournament_id uuid, student_id uuid);
+    GRANT ALL ON public.royale_answers, public.tournament_entries TO authenticated;
     GRANT ALL ON public.student_avatar_items, public.chest_claims, public.friend_requests,
       public.social_reactions, public.live_duel_answers TO authenticated;
     INSERT INTO public.live_duels VALUES
       ('aaaaaaaa-0000-4000-8000-000000000001', 'quick', NULL),
-      ('aaaaaaaa-0000-4000-8000-000000000002', 'ghost', '{"target":"best"}');
+      ('aaaaaaaa-0000-4000-8000-000000000002', 'ghost', '{"target":"best"}'),
+      ('aaaaaaaa-0000-4000-8000-000000000003', 'tournament', NULL);
   `);
   await db.exec(SQL);
   return db;
@@ -204,6 +208,16 @@ describe('feature_flags migration', () => {
     await answer(quick);
     await assert.rejects(answer(ghost), /switched off/);
     await as(db, OWNER, () => setState(db, 'ghost_race', 'everyone'));
+    await as(db, OWNER, () => setState(db, 'tournaments', 'off'));
+    await assert.rejects(answer('aaaaaaaa-0000-4000-8000-000000000003'), /switched off/);
+    await answer(quick);
+    await assert.rejects(as(db, STU, () => db.query(`INSERT INTO public.tournament_entries VALUES ('${quick}', '${STU}')`)), /switched off/);
+    await as(db, OWNER, () => setState(db, 'tournaments', 'everyone'));
+    await answer('aaaaaaaa-0000-4000-8000-000000000003');
+    await as(db, OWNER, () => setState(db, 'battle_royale', 'off'));
+    await assert.rejects(as(db, STU, () => db.query(`INSERT INTO public.royale_answers VALUES ('${quick}', '${STU}')`)), /switched off/);
+    await as(db, OWNER, () => setState(db, 'battle_royale', 'everyone'));
+    await as(db, STU, () => db.query(`INSERT INTO public.royale_answers VALUES ('${quick}', '${STU}')`));
   });
 });
 
@@ -339,6 +353,8 @@ describe('API check', () => {
     assert.equal(DRILL_ACTION_FEATURES.live_queue, 'live_duels');
     assert.equal(DRILL_ACTION_FEATURES.live_ghost, 'ghost_race');
     assert.equal(DRILL_ACTION_FEATURES.duel_create, 'duels');
+    assert.equal(DRILL_ACTION_FEATURES.royale_join, 'battle_royale');
+    assert.equal(DRILL_ACTION_FEATURES.tournament_check_in, 'tournaments');
     assert.equal(DRILL_ACTION_FEATURES.start, undefined);
   });
 

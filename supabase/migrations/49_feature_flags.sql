@@ -55,7 +55,7 @@ REVOKE ALL ON SEQUENCE public.feature_flag_audit_id_seq FROM PUBLIC, anon, authe
 -- 2. Seeds (state is only set on first insert)
 -- ---------------------------------------------------------------------------
 INSERT INTO public.feature_flags (key, label, group_name, description, state, sort_order) VALUES
-  ('live_duels',          'Live duels',              'Play',       'Real-time 1v1 duels on the Live Duel page.',                     'everyone',  10),
+  ('live_duels',          'Live duels',              'Play',       'Real-time 1v1 duels and the Live Duel page (Off hides the whole page).',                     'everyone',  10),
   ('ghost_race',          'Ghost race',              'Play',       'Race a recorded run when nobody is online.',                     'everyone',  11),
   ('battle_royale',       'Battle royale',           'Play',       'Many-player knockout rounds on the Live Duel page.',              'everyone',  12),
   ('tournaments',         'Tournaments',             'Play',       'Bracket tournaments of live duels.',                             'everyone',  13),
@@ -197,7 +197,9 @@ BEGIN
       ('student_avatar_items', 'avatar_store'),
       ('chest_claims',         'avatar_store'),
       ('friend_requests',      'friends_feed'),
-      ('social_reactions',     'friends_feed')
+      ('social_reactions',     'friends_feed'),
+      ('royale_answers',       'battle_royale'),
+      ('tournament_entries',   'tournaments')
     ) AS t(tbl, feature)
   LOOP
     IF to_regclass('public.' || g.tbl) IS NOT NULL THEN
@@ -210,7 +212,7 @@ END
 $$;
 
 -- Live duel answers: "Beat my best" / "Race a topper" ghosts follow ghost_race,
--- every other duel (quick match, challenge, rematch, bot fallback) follows live_duels.
+-- tournament matches follow tournaments, every other duel (quick match, challenge, rematch, bot fallback) follows live_duels.
 CREATE OR REPLACE FUNCTION public.feature_guard_live_duel_answer()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -219,8 +221,9 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RETURN NEW;
   END IF;
-  SELECT CASE WHEN d.kind = 'ghost' AND COALESCE(d.ghost->>'target', '') IN ('best', 'topper')
-              THEN 'ghost_race' ELSE 'live_duels' END
+  SELECT CASE WHEN d.kind = 'ghost' AND COALESCE(d.ghost->>'target', '') IN ('best', 'topper') THEN 'ghost_race'
+              WHEN d.kind = 'tournament' THEN 'tournaments'
+              ELSE 'live_duels' END
     INTO v_key FROM public.live_duels d WHERE d.id = NEW.duel_id;
   IF public.feature_allowed(COALESCE(v_key, 'live_duels')) THEN
     RETURN NEW;
