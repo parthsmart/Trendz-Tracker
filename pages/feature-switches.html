@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feature switches — Trendz Tracker</title>
+    <meta name="description" content="Owner panel: choose which features everyone, only the owner, or nobody can see." />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/theme-boot.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Trendz Tracker" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar: 3-Zone Navigation -->
+      <header class="app-header">
+        <div class="container header-inner">
+          <a href="/pages/admin.html" class="brand-zone">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="16" y1="14" x2="16" y2="18"></line>
+                <path d="M16 10h.01"></path>
+                <path d="M12 10h.01"></path>
+                <path d="M8 10h.01"></path>
+                <path d="M12 14h.01"></path>
+                <path d="M8 14h.01"></path>
+                <path d="M12 18h.01"></path>
+                <path d="M8 18h.01"></path>
+              </svg>
+            </span>
+            <span>Trendz Tracker</span>
+          </a>
+
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle Navigation" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <nav class="nav-zone" id="admin-nav-zone" aria-label="Admin Primary Navigation"></nav>
+
+          <div class="actions-zone">
+            <div class="meta-row" style="font-size: var(--text-sm); display: none;" id="user-pill-container">
+              <span id="header-user-name" style="font-weight: 600; color: var(--text-main);">Admin</span>
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <span id="header-user-role" style="color: var(--text-muted);">Teacher</span>
+            </div>
+            <button type="button" id="btn-header-logout" class="btn btn-outline btn-sm">
+              Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="container">
+          <div id="config-banner-placeholder"></div>
+
+          <div class="section-header-row" style="margin-bottom: var(--space-5);">
+            <h1 style="margin: 0 0 var(--space-2) 0;">Feature switches</h1>
+            <p style="font-size: var(--text-sm); margin: 0; color: var(--text-muted); max-width: 680px;">
+              Pull any page or block that is not ready. <b>Everyone</b> shows it as normal, <b>Only me</b> keeps it for you
+              with a Preview tag, and <b>Off</b> hides it from everybody. Changes save straight away and reach students within a minute.
+            </p>
+          </div>
+
+          <div id="fs-error" class="alert alert-error" role="alert" hidden></div>
+          <div id="fs-list" aria-live="polite"><p class="loading-state">Loading switches…</p></div>
+
+          <section class="card" style="margin-top: var(--space-6);" aria-labelledby="fs-history-h">
+            <div class="card-header"><h2 id="fs-history-h" class="card-title" style="font-size: var(--text-base);">Recent changes</h2></div>
+            <div class="card-body" id="fs-history"><p class="text-muted" style="font-size: var(--text-sm);">No changes yet.</p></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/js/featureSwitches.js"></script>
+  </body>
+</html>

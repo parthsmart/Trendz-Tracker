@@ -12,6 +12,7 @@
  */
 
 import { getRoleNavItems } from './navConfig.js';
+import { isHrefHiddenForStudent } from '../shared/featureFlags.js';
 import { escapeHtml } from './dashboardComponents.js';
 import { taskLink, isTaskActivityAvailable, flashSummary } from './todoForm.js';
 import { progressText } from './todoProgress.js';
@@ -108,7 +109,7 @@ export function renderPracticeTiles(profile, containerId = 'sh-tiles') {
   const container = document.getElementById(containerId);
   if (!container) return;
   const byId = new Map(allowedNavItems(profile).map((i) => [i.id, i]));
-  container.innerHTML = TILES.filter((t) => t.href || byId.has(t.id))
+  container.innerHTML = TILES.filter((t) => (t.href ? !isHrefHiddenForStudent(t.href) : byId.has(t.id)))
     .map((t) => {
       const href = t.href || byId.get(t.id).href;
       return `<a class="sh-tile" href="${href}"><span class="art" aria-hidden="true">${t.icon}</span><span class="nm">${escapeHtml(t.label)}</span></a>`;

@@ -66,7 +66,7 @@
 
           <nav class="ar-tabs store-tabs" role="tablist" aria-label="Store sections">
             <button type="button" role="tab" class="ar-tab is-active" id="store-tab-prizes" aria-controls="store-pane-prizes" aria-selected="true">🎁 Prizes (XP)</button>
-            <button type="button" role="tab" class="ar-tab" id="store-tab-avatar" aria-controls="store-pane-avatar" aria-selected="false">🙂 Avatar shop (coins)</button>
+            <button type="button" role="tab" class="ar-tab" id="store-tab-avatar" data-feature="avatar_store" aria-controls="store-pane-avatar" aria-selected="false">🙂 Avatar shop (coins)</button>
           </nav>
 
           <div id="store-pane-prizes" role="tabpanel" aria-labelledby="store-tab-prizes">
@@ -90,7 +90,7 @@
           </section>
           </div>
 
-          <div id="store-pane-avatar" role="tabpanel" aria-labelledby="store-tab-avatar" hidden>
+          <div id="store-pane-avatar" data-feature="avatar_store" role="tabpanel" aria-labelledby="store-tab-avatar" hidden>
             <section class="card ar-panel" id="panel-avatar-shop">
               <div id="av-shop"><p class="ar-dim">Loading…</p></div>
             </section>

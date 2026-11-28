@@ -148,7 +148,11 @@ function playNote(ac, out, at, [t, freq, dur, wave, gain, slideTo]) {
   osc.stop(start + dur + 0.02);
 }
 
+// The owner's sound_music switch (js/featureFlags.js) silences everything.
+const switchedOff = () => globalThis.__ttSoundOff === true;
+
 export function playSound(name) {
+  if (switchedOff()) return false;
   const spec = SOUND_SPECS[name];
   if (!spec) return false;
   const ac = audio();
@@ -163,6 +167,7 @@ export function playSound(name) {
 }
 
 export function buzz(name) {
+  if (switchedOff()) return false;
   const pattern = BUZZ[name];
   if (!pattern || typeof globalThis.navigator?.vibrate !== 'function') return false;
   try {
@@ -223,7 +228,7 @@ function musicTick() {
 }
 
 function startMusic() {
-  if (music.on) return;
+  if (music.on || switchedOff()) return;
   const ac = audio();
   if (!ac) return;
   music.on = true;
