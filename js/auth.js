@@ -71,6 +71,20 @@ async function fetchProfileFromSupabase(supabase, userId) {
         }
       }
 
+      // People of a suspended or archived centre can't use the app. They are treated
+      // like a deactivated account, so every existing sign-out path applies.
+      if (profile.centre_id && !['owner', 'director', 'admin'].includes(profile.role)) {
+        try {
+          const { data: centreStatus, error: statusErr } = await supabase.rpc('my_centre_status');
+          if (!statusErr && isCentreStatusBlocked(centreStatus)) {
+            profile.active = false;
+            profile.centre_blocked = true;
+          }
+        } catch {
+          // The database checks staff rights itself; a failed lookup only skips this check.
+        }
+      }
+
       // Owners and directors use the admin pages until their own panels exist.
       return { profile: normalizeProfileRole(profile), error: null };
     } finally {
@@ -80,6 +94,14 @@ async function fetchProfileFromSupabase(supabase, userId) {
   })();
 
   return inFlightProfilePromise;
+}
+
+/**
+ * True when a centre status means its people may not sign in.
+ * @param {unknown} status - from `my_centre_status()`
+ */
+export function isCentreStatusBlocked(status) {
+  return status === 'suspended' || status === 'archived';
 }
 
 /**
@@ -142,6 +164,12 @@ export async function loginWithStudentId(studentId, password) {
       clearProfileCache();
       await supabase.auth.signOut();
       throw new Error('Profile record not found. Please contact your administrator.');
+    }
+
+    if (profile.centre_blocked) {
+      clearProfileCache();
+      await supabase.auth.signOut();
+      throw new Error('Your centre is not open on Trendz Tracker right now. Please contact Trendz Abacus.');
     }
 
     if (!profile.active) {

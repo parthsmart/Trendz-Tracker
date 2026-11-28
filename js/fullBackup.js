@@ -133,6 +133,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'social_rate_events',
   'social_reactions',
   'social_settings',
+  'staff_report_emails',
   'student_blocks',
   'student_messages',
   'student_practice_access',

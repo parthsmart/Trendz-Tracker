@@ -414,7 +414,7 @@ function addDaysDateStr(dateStr, days) {
  * Phase 13b: Queries `weekly_tests` for the next 7 days (listing title, type, date, and level)
  * using the service-role client (or admin caller client fallback) if not already embedded.
  */
-async function attachUpcomingWeeklyTestsIfMissing(client, reportData) {
+async function attachUpcomingWeeklyTestsIfMissing(client, reportData, centreId = null) {
   if (!reportData || typeof reportData !== 'object') {
     return reportData;
   }
@@ -430,12 +430,16 @@ async function attachUpcomingWeeklyTestsIfMissing(client, reportData) {
     const startStr = String(baseDate).slice(0, 10);
     const endStr = addDaysDateStr(startStr, 7);
 
-    const { data, error } = await client
+    let query = client
       .from('weekly_tests')
       .select('title, test_type, test_date, audience_level')
       .gte('test_date', startStr)
-      .lte('test_date', endStr)
-      .order('test_date', { ascending: true });
+      .lte('test_date', endStr);
+    if (centreId) {
+      // A centre's report lists its own tests and the ones for every centre.
+      query = query.or(`centre_id.is.null,centre_id.eq.${centreId}`);
+    }
+    const { data, error } = await query.order('test_date', { ascending: true });
 
     if (error || !Array.isArray(data)) {
       return {
@@ -496,8 +500,10 @@ async function fetchWeeklyReportData(supabase, callerClient = null) {
 /**
  * Executes the log -> build -> send -> update workflow for both cron and manual sends.
  */
-async function executeSendWorkflow({ supabase, reportData, kind, createdBy }) {
-  const emailConfig = getEmailReportConfig();
+async function executeSendWorkflow({ supabase, reportData, kind, createdBy, toEmail = null, centreId = null }) {
+  const baseConfig = getEmailReportConfig();
+  // A centre report goes to that centre's heads instead of the network address.
+  const emailConfig = toEmail ? { ...baseConfig, toEmail } : baseConfig;
   const secrets = [emailConfig.resendApiKey];
 
   const weekStart = reportData.week_start || new Date().toISOString().split('T')[0];
@@ -511,6 +517,7 @@ async function executeSendWorkflow({ supabase, reportData, kind, createdBy }) {
     to_email: emailConfig.toEmail,
     created_by: createdBy || null,
   };
+  if (centreId) insertPayload.centre_id = centreId;
 
   const { data: logRow, error: insertError } = await supabase
     .from('report_log')
@@ -627,6 +634,69 @@ async function executeSendWorkflow({ supabase, reportData, kind, createdBy }) {
   }
 }
 
+/**
+ * Lists the centres whose heads get their own report, from `weekly_report_recipients()`.
+ * Rows without a usable address are left out.
+ * @param {Array<{centre_id?: string, centre_code?: string, centre_name?: string, emails?: string[]}>} rows
+ */
+export function centreReportTargets(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((row) => ({
+      centreId: row?.centre_id || null,
+      code: row?.centre_code || '',
+      name: row?.centre_name || '',
+      emails: Array.isArray(row?.emails)
+        ? [...new Set(row.emails.map((e) => String(e || '').trim().toLowerCase()))]
+            .filter((e) => /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(e) && !e.endsWith('@trendz.local'))
+        : [],
+    }))
+    .filter((t) => t.centreId && t.emails.length > 0);
+}
+
+/**
+ * Scheduled run, part 2: each active centre's report goes to its heads and vice heads.
+ * One centre failing does not stop the others. Each centre is sent at most once a week
+ * (the report_log index is per centre).
+ */
+async function sendCentreReports(supabase) {
+  const { data: rows, error } = await supabase.rpc('weekly_report_recipients');
+  if (error) {
+    return [{ code: '*', status: 'failed', error: 'Could not list centre report recipients.' }];
+  }
+  const results = [];
+  for (const target of centreReportTargets(rows)) {
+    try {
+      const { data, error: dataErr } = await supabase.rpc('weekly_report_data_for_centre', {
+        p_centre: target.centreId,
+      });
+      if (dataErr || !data || typeof data !== 'object') {
+        throw new Error(dataErr?.message || 'Centre report data is empty.');
+      }
+      const reportData = await attachUpcomingWeeklyTestsIfMissing(supabase, data, target.centreId);
+      const result = await executeSendWorkflow({
+        supabase,
+        reportData,
+        kind: 'cron',
+        createdBy: null,
+        toEmail: target.emails.join(','),
+        centreId: target.centreId,
+      });
+      results.push({
+        code: target.code,
+        status: result.body?.skipped ? 'skipped' : result.body?.status || 'failed',
+      });
+    } catch (err) {
+      results.push({
+        code: target.code,
+        status: 'failed',
+        error: sanitizeReportError(err, [process.env.RESEND_API_KEY || '']),
+      });
+    }
+  }
+  return results;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -655,7 +725,8 @@ export default async function handler(req, res) {
         kind: 'cron',
         createdBy: null,
       });
-      return res.status(result.httpStatus).json(result.body);
+      const centres = await sendCentreReports(supabase);
+      return res.status(result.httpStatus).json({ ...result.body, centres });
     } catch (err) {
       const safeErr = sanitizeReportError(err, [cronSecret, process.env.RESEND_API_KEY || '']);
       console.error('Scheduled weekly report failed:', safeErr);
