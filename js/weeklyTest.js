@@ -697,7 +697,7 @@ function renderTestCard(test, groupKind) {
     ? `<button type="button" class="btn btn-outline btn-sm btn-open-test-leaderboard" data-test-id="${escapeHtml(test.id)}"><span aria-hidden="true">🏆</span> Leaderboard</button>`
     : '';
   const practiseBtnHtml = canOfferPractice(test)
-    ? `<button type="button" class="btn btn-outline btn-sm btn-practise-test" data-test-id="${escapeHtml(test.id)}" title="Retake for practice. Does not change the official leaderboard."><span aria-hidden="true">🔁</span> Practise</button>`
+    ? `<button type="button" class="btn btn-outline btn-sm btn-practise-test" data-feature="weekly_test_practice" data-test-id="${escapeHtml(test.id)}" title="Retake for practice. Does not change the official leaderboard."><span aria-hidden="true">🔁</span> Practise</button>`
     : '';
   const typeChip = isOnline
     ? '<span class="wt-chip wt-chip-blue">Online</span>'
