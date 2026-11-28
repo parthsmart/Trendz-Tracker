@@ -341,6 +341,46 @@ export function secondsLeft(endMs, nowMs) {
   return Math.max(0, Math.ceil((endMs - nowMs) / 1000));
 }
 
+/** How long after the start the page waits for questions before fetching the state again. */
+export const LIVE_DUEL_RESYNC_MS = 1500;
+
+/**
+ * The race screen from the server times alone, never from an event the page might
+ * have missed: a page that opens (or wakes up) after the start must still be able
+ * to type. Phases: 'countdown' before the start, 'play' while the clock runs,
+ * 'over' after the end. The answer box is open only in 'play' with questions loaded
+ * and some left. `resync` asks for a fresh live_duel_state.
+ */
+export function raceInputState({ nowMs, startMs, endMs, hasQuestions, index = 0, total = 0 }) {
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+    return { phase: 'countdown', enabled: false, resync: true };
+  }
+  if (nowMs < startMs) return { phase: 'countdown', enabled: false, resync: false };
+  if (nowMs >= endMs) return { phase: 'over', enabled: false, resync: false };
+  const enabled = Boolean(hasQuestions) && index < total;
+  return { phase: 'play', enabled, resync: !hasQuestions };
+}
+
+/** Words for an answer the server refused (null when the page handles it quietly). */
+export function answerRefusalMessage(code) {
+  switch (code) {
+    case 'OUT_OF_ORDER':
+    case 'TIME_UP':
+    case 'POOL_DONE':
+      return null;
+    case 'TOO_FAST':
+      return 'Slow down a little: that answer came in too fast.';
+    case 'BAD_ANSWER':
+      return 'That answer could not be read. Type a number.';
+    case 'NOT_STARTED':
+      return 'The duel has not started yet.';
+    case 'NOT_FOUND':
+      return 'This duel has ended.';
+    default:
+      return 'Your answer did not go through. Check your connection and try again.';
+  }
+}
+
 /* --------------------------------------------------------- Ghost race */
 
 /** Ghost race targets a student can pick in the lobby. */
