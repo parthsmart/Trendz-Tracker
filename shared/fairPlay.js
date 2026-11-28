@@ -28,6 +28,7 @@ export const FAIR_PLAY_KINDS = Object.freeze([
   'typed_round',
   'typed_basics',
   'duel',
+  'rush',
 ]);
 
 /** Rows: { kind, key, level, reject_spq, flag_spq, max_correct } ('*' = any). */
@@ -36,6 +37,8 @@ export const DEFAULT_FAIR_PLAY_THRESHOLDS = Object.freeze([
   { kind: 'element', key: '*', level: '*', reject_spq: 0.25, flag_spq: 0.6, max_correct: null },
   { kind: 'duel', key: '*', level: '*', reject_spq: 0.25, flag_spq: 0.5, max_correct: null },
   { kind: 'flash', key: '*', level: '*', reject_spq: null, flag_spq: null, max_correct: null },
+  // Rush: one-line sums typed against the clock; world-class speed is about 1 s a sum.
+  { kind: 'rush', key: '*', level: '*', reject_spq: 0.3, flag_spq: 0.6, max_correct: null },
   // Typed scores come from paper rounds; no reject, a teacher verifies them anyway.
   { kind: 'typed_round', key: '*', level: '*', reject_spq: null, flag_spq: 0.3, max_correct: 200 },
   { kind: 'typed_basics', key: '*', level: '*', reject_spq: null, flag_spq: 0.4, max_correct: 150 },
