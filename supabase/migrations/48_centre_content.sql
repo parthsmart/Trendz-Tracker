@@ -1,44 +1,281 @@
--- Rollback for migration 45 (content belongs to a centre). Puts the read policies and
--- the student-facing functions back to their pre-45 versions and removes the centre
--- triggers and helpers. The centre_id columns and their values are kept, so no data
--- is lost; drop them by hand only after a backup if they are truly no longer wanted.
+-- Multi-centre step 5d: content belongs to a centre.
+--
+-- Announcements, daily tasks, resources, weekly tests, homework, live classes and
+-- store items get centre_id. NULL means "every centre" (only owners and directors
+-- can make that); otherwise the row belongs to one centre and only that centre's
+-- people see it. "Everyone" in a teacher's or head's content now means their centre.
+--
+--   * Existing rows are put in the default centre (Baran). This uses a column
+--     default, so no row is rewritten and no existing trigger fires. Store items
+--     stay NULL (shared).
+--   * content_centre_stamp(): a teacher, head or vice head always writes their own
+--     centre and can never move a row to another centre. Owners and directors may
+--     choose a centre or NULL. The service role (API) gets the author's centre
+--     when it does not set one.
+--   * Targeted recipients, homework targets, live class targets, homework
+--     completions, weekly test attempts and store requests must be in the row's
+--     centre.
+--   * Read policies and the student-facing functions hide other centres' content.
+--   * teacher_bulk_apply_level_access reaches only the teacher's centre.
+--
+-- With one centre (production today) every student sees exactly what they saw before.
+-- No data is deleted and no column is dropped.
+-- Rollback: supabase/rollbacks/48_centre_content_rollback.sql
 
-ALTER POLICY announcements_read_policy ON public.announcements USING (
-  (is_admin() OR (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text))) OR (((target_scope = 'targeted'::text) AND is_announcement_recipient(id, auth.uid())) OR ((target_scope = 'all'::text) AND ((audience_level IS NULL) OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text) OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text)))))))));
+-- 1. Columns (existing rows -> default centre, without rewriting any row) -------------
 
-ALTER POLICY daily_tasks_read_policy ON public.daily_tasks USING (
-  (is_admin() OR (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text))) OR ((active = true) AND (((target_scope = 'targeted'::text) AND is_daily_task_recipient(id, auth.uid())) OR ((target_scope = 'all'::text) AND ((level IS NULL) OR (lower(TRIM(BOTH FROM level)) = 'everyone'::text) OR (lower(TRIM(BOTH FROM level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text))))))))));
+DO $$
+DECLARE
+  v_default uuid;
+  t text;
+BEGIN
+  SELECT id INTO v_default FROM public.centres WHERE is_default ORDER BY created_at LIMIT 1;
+  IF v_default IS NULL THEN RAISE EXCEPTION 'No default centre.'; END IF;
+  FOREACH t IN ARRAY ARRAY['announcements', 'daily_tasks', 'resources', 'weekly_tests',
+                           'homework_assignments', 'live_classes'] LOOP
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = t AND column_name = 'centre_id') THEN
+      EXECUTE format('ALTER TABLE public.%I ADD COLUMN centre_id uuid DEFAULT %L REFERENCES public.centres(id)',
+                     t, v_default);
+      EXECUTE format('ALTER TABLE public.%I ALTER COLUMN centre_id DROP DEFAULT', t);
+      EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON public.%I (centre_id)', t || '_centre_idx', t);
+    END IF;
+  END LOOP;
+END $$;
 
-ALTER POLICY resources_read_policy ON public.resources USING (
-  (is_admin() OR (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text))) OR ((active = true) AND (((target_scope = 'targeted'::text) AND is_resource_recipient(id, auth.uid())) OR ((target_scope = 'all'::text) AND ((audience_level IS NULL) OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text) OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text))))))))));
+ALTER TABLE public.reward_items ADD COLUMN IF NOT EXISTS centre_id uuid REFERENCES public.centres(id);
+CREATE INDEX IF NOT EXISTS reward_items_centre_idx ON public.reward_items (centre_id);
 
-ALTER POLICY weekly_tests_select_scoped ON public.weekly_tests USING (
-  (is_admin() OR (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text))) OR (((target_scope = 'targeted'::text) AND is_weekly_test_recipient(id, auth.uid())) OR ((target_scope = 'all'::text) AND ((audience_level IS NULL) OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text) OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text)))))))));
+-- 2. Helpers -------------------------------------------------------------------------
 
-ALTER POLICY "Students can view eligible live_classes" ON public.live_classes USING (
-  ((EXISTS ( SELECT 1 FROM profiles p WHERE ((p.id = auth.uid()) AND (p.role = 'student'::text) AND (p.active = true)))) AND (((target_student_ids IS NOT NULL) AND (target_student_ids ? (auth.uid())::text)) OR ((target_student_ids IS NULL) AND ((target_level IS NULL) OR (target_level = ( SELECT profiles.level FROM profiles WHERE (profiles.id = auth.uid()))))))));
+-- Can this person see content of this centre? NULL content = every centre.
+CREATE OR REPLACE FUNCTION public.content_centre_ok(p_centre uuid, p_user uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT p_centre IS NULL
+      OR EXISTS (SELECT 1 FROM public.profiles p
+                  WHERE p.id = p_user
+                    AND (p.centre_id = p_centre OR p.role IN ('owner', 'director', 'admin')));
+$function$;
 
-ALTER POLICY "Teachers can view assigned live_classes" ON public.live_classes USING (
-  ((EXISTS ( SELECT 1 FROM profiles p WHERE ((p.id = auth.uid()) AND (p.role = 'teacher'::text) AND (p.active = true)))) AND ((teacher_id = auth.uid()) OR ((invited_teacher_ids IS NOT NULL) AND (invited_teacher_ids ? (auth.uid())::text)) OR (EXISTS ( SELECT 1 FROM teacher_student_assignments tsa WHERE ((tsa.teacher_id = auth.uid()) AND (((live_classes.target_student_ids IS NOT NULL) AND (live_classes.target_student_ids ? (tsa.student_id)::text)) OR ((live_classes.target_student_ids IS NULL) AND ((live_classes.target_level IS NULL) OR (live_classes.target_level = ( SELECT profiles.level FROM profiles WHERE (profiles.id = tsa.student_id))))))))))));
+CREATE OR REPLACE FUNCTION public.content_centre_visible(p_centre uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.content_centre_ok(p_centre, auth.uid());
+$function$;
 
-ALTER POLICY reward_items_select ON public.reward_items USING ((active OR is_admin()));
+REVOKE ALL ON FUNCTION public.content_centre_ok(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.content_centre_ok(uuid, uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.content_centre_visible(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.content_centre_visible(uuid) TO authenticated, service_role;
+
+-- 3. Stamp the centre on every write ---------------------------------------------------
+-- TG_ARGV[0] is the author column (created_by / assigned_by).
+
+CREATE OR REPLACE FUNCTION public.content_centre_stamp()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_network boolean := false;
+  v_centre uuid;
+  v_author uuid;
+  v_row jsonb;
+BEGIN
+  IF v_uid IS NOT NULL THEN
+    SELECT p.role IN ('owner', 'director', 'admin'), p.centre_id INTO v_network, v_centre
+      FROM public.profiles p WHERE p.id = v_uid;
+  END IF;
+
+  IF v_uid IS NOT NULL AND v_network IS NOT TRUE THEN
+    -- Teachers, heads and vice heads: always their own centre, never moved.
+    IF TG_OP = 'UPDATE' THEN
+      NEW.centre_id := OLD.centre_id;
+    ELSE
+      IF v_centre IS NULL THEN
+        RAISE EXCEPTION 'Your account has no centre.' USING ERRCODE = '42501';
+      END IF;
+      NEW.centre_id := v_centre;
+    END IF;
+  ELSIF TG_OP = 'INSERT' AND NEW.centre_id IS NULL AND v_uid IS NULL THEN
+    -- Service role (API): the author's centre. Owners and directors have none,
+    -- so their content stays for every centre unless they pick one.
+    IF TG_ARGV[0] <> '-' THEN
+      v_author := NULLIF(to_jsonb(NEW) ->> TG_ARGV[0], '')::uuid;
+    END IF;
+    IF v_author IS NOT NULL THEN
+      SELECT centre_id INTO v_centre FROM public.profiles WHERE id = v_author;
+      NEW.centre_id := v_centre;
+    END IF;
+  END IF;
+
+  -- Targets written on the row itself must be in the row's centre. On UPDATE only
+  -- when the targets or the centre change, so a later student move never blocks
+  -- ending a class or editing a title.
+  v_row := to_jsonb(NEW);
+  IF NEW.centre_id IS NOT NULL AND (TG_OP = 'INSERT'
+       OR NEW.centre_id IS DISTINCT FROM OLD.centre_id
+       OR v_row -> 'target_student_id' IS DISTINCT FROM to_jsonb(OLD) -> 'target_student_id'
+       OR v_row -> 'target_student_ids' IS DISTINCT FROM to_jsonb(OLD) -> 'target_student_ids') THEN
+    IF TG_TABLE_NAME = 'homework_assignments' AND v_row ->> 'target_student_id' IS NOT NULL THEN
+      IF public.profile_centre((v_row ->> 'target_student_id')::uuid) IS DISTINCT FROM NEW.centre_id THEN
+        RAISE EXCEPTION 'That student is in another centre.' USING ERRCODE = '42501';
+      END IF;
+    ELSIF TG_TABLE_NAME = 'live_classes' AND jsonb_typeof(v_row -> 'target_student_ids') = 'array' THEN
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row -> 'target_student_ids') e(sid)
+                  WHERE public.profile_centre(e.sid::uuid) IS DISTINCT FROM NEW.centre_id) THEN
+        RAISE EXCEPTION 'Some of those students are in another centre.' USING ERRCODE = '42501';
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.content_centre_stamp() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.announcements;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.announcements
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('created_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.daily_tasks;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.daily_tasks
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('created_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.resources;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.resources
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('created_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.weekly_tests;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.weekly_tests
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('created_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.homework_assignments;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.homework_assignments
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('assigned_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.live_classes;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.live_classes
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('created_by');
 DROP TRIGGER IF EXISTS content_centre_stamp ON public.reward_items;
-DROP TRIGGER IF EXISTS content_student_centre ON public.announcement_recipients;
-DROP TRIGGER IF EXISTS content_student_centre ON public.daily_task_recipients;
-DROP TRIGGER IF EXISTS content_student_centre ON public.resource_recipients;
-DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_recipients;
-DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_attempts;
-DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_practice_runs;
-DROP TRIGGER IF EXISTS content_student_centre ON public.homework_completions;
-DROP TRIGGER IF EXISTS content_student_centre ON public.reward_redemptions;
+CREATE TRIGGER content_centre_stamp BEFORE INSERT OR UPDATE ON public.reward_items
+  FOR EACH ROW EXECUTE FUNCTION public.content_centre_stamp('-');
 
+-- 4. Rows that point at a student must stay inside the content's centre ----------------
+-- TG_ARGV[0] = parent table, TG_ARGV[1] = column holding the parent id.
+
+CREATE OR REPLACE FUNCTION public.content_student_centre_check()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_parent text := to_jsonb(NEW) ->> TG_ARGV[1];
+  v_centre uuid;
+BEGIN
+  IF v_parent IS NULL THEN RETURN NEW; END IF;
+  EXECUTE format('SELECT centre_id FROM public.%I WHERE id::text = $1', TG_ARGV[0])
+     INTO v_centre USING v_parent;
+  IF v_centre IS NULL OR public.profile_centre(NEW.student_id) IS NOT DISTINCT FROM v_centre THEN
+    RETURN NEW;
+  END IF;
+  IF TG_ARGV[2] = 'skip' THEN
+    RETURN NULL;   -- bulk fills (homework "all"/"level") simply leave the student out
+  END IF;
+  RAISE EXCEPTION 'That student is in another centre.' USING ERRCODE = '42501';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.content_student_centre_check() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS content_student_centre ON public.announcement_recipients;
+CREATE TRIGGER content_student_centre BEFORE INSERT OR UPDATE ON public.announcement_recipients
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('announcements', 'announcement_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.daily_task_recipients;
+CREATE TRIGGER content_student_centre BEFORE INSERT OR UPDATE ON public.daily_task_recipients
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('daily_tasks', 'task_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.resource_recipients;
+CREATE TRIGGER content_student_centre BEFORE INSERT OR UPDATE ON public.resource_recipients
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('resources', 'resource_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_recipients;
+CREATE TRIGGER content_student_centre BEFORE INSERT OR UPDATE ON public.weekly_test_recipients
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('weekly_tests', 'test_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_attempts;
+CREATE TRIGGER content_student_centre BEFORE INSERT ON public.weekly_test_attempts
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('weekly_tests', 'test_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.weekly_test_practice_runs;
+CREATE TRIGGER content_student_centre BEFORE INSERT ON public.weekly_test_practice_runs
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('weekly_tests', 'test_id', 'raise');
+DROP TRIGGER IF EXISTS content_student_centre ON public.homework_completions;
+CREATE TRIGGER content_student_centre BEFORE INSERT ON public.homework_completions
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('homework_assignments', 'assignment_id', 'skip');
+DROP TRIGGER IF EXISTS content_student_centre ON public.reward_redemptions;
+CREATE TRIGGER content_student_centre BEFORE INSERT ON public.reward_redemptions
+  FOR EACH ROW EXECUTE FUNCTION public.content_student_centre_check('reward_items', 'item_id', 'raise');
+
+-- 5. Read policies: other centres' content is hidden ----------------------------------
+
+ALTER POLICY announcements_read_policy ON public.announcements USING (
+  is_admin() OR (content_centre_visible(centre_id) AND (
+    (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text)))
+    OR (((target_scope = 'targeted'::text) AND is_announcement_recipient(id, auth.uid()))
+        OR ((target_scope = 'all'::text) AND ((audience_level IS NULL)
+            OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text)
+            OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text))))))))));
+
+ALTER POLICY daily_tasks_read_policy ON public.daily_tasks USING (
+  is_admin() OR (content_centre_visible(centre_id) AND (
+    (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text)))
+    OR ((active = true) AND (((target_scope = 'targeted'::text) AND is_daily_task_recipient(id, auth.uid()))
+        OR ((target_scope = 'all'::text) AND ((level IS NULL)
+            OR (lower(TRIM(BOTH FROM level)) = 'everyone'::text)
+            OR (lower(TRIM(BOTH FROM level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text)))))))))));
+
+ALTER POLICY resources_read_policy ON public.resources USING (
+  is_admin() OR (content_centre_visible(centre_id) AND (
+    (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text)))
+    OR ((active = true) AND (((target_scope = 'targeted'::text) AND is_resource_recipient(id, auth.uid()))
+        OR ((target_scope = 'all'::text) AND ((audience_level IS NULL)
+            OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text)
+            OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text)))))))))));
+
+ALTER POLICY weekly_tests_select_scoped ON public.weekly_tests USING (
+  is_admin() OR (content_centre_visible(centre_id) AND (
+    (is_teacher(auth.uid()) AND ((created_by = auth.uid()) OR (target_scope = 'all'::text)))
+    OR (((target_scope = 'targeted'::text) AND is_weekly_test_recipient(id, auth.uid()))
+        OR ((target_scope = 'all'::text) AND ((audience_level IS NULL)
+            OR (lower(TRIM(BOTH FROM audience_level)) = 'everyone'::text)
+            OR (lower(TRIM(BOTH FROM audience_level)) = lower(TRIM(BOTH FROM COALESCE(student_level(auth.uid()), ''::text))))))))));
+
+ALTER POLICY "Students can view eligible live_classes" ON public.live_classes USING (
+  (EXISTS (SELECT 1 FROM profiles p WHERE ((p.id = auth.uid()) AND (p.role = 'student'::text) AND (p.active = true))))
+  AND content_centre_visible(centre_id)
+  AND (((target_student_ids IS NOT NULL) AND (target_student_ids ? (auth.uid())::text))
+       OR ((target_student_ids IS NULL) AND ((target_level IS NULL)
+           OR (target_level = (SELECT profiles.level FROM profiles WHERE (profiles.id = auth.uid())))))));
+
+ALTER POLICY "Teachers can view assigned live_classes" ON public.live_classes USING (
+  (EXISTS (SELECT 1 FROM profiles p WHERE ((p.id = auth.uid()) AND (p.role = 'teacher'::text) AND (p.active = true))))
+  AND ((teacher_id = auth.uid())
+       OR ((invited_teacher_ids IS NOT NULL) AND (invited_teacher_ids ? (auth.uid())::text))
+       OR (content_centre_visible(centre_id) AND (EXISTS (SELECT 1 FROM teacher_student_assignments tsa
+             WHERE ((tsa.teacher_id = auth.uid()) AND (((live_classes.target_student_ids IS NOT NULL)
+                     AND (live_classes.target_student_ids ? (tsa.student_id)::text))
+                   OR ((live_classes.target_student_ids IS NULL) AND ((live_classes.target_level IS NULL)
+                     OR (live_classes.target_level = (SELECT profiles.level FROM profiles
+                                                        WHERE (profiles.id = tsa.student_id))))))))))));
+
+ALTER POLICY reward_items_select ON public.reward_items USING (
+  (active AND content_centre_visible(centre_id)) OR is_admin());
+
+-- 6. Student-facing functions ------------------------------------------------------------
+
+-- 6a. my_weekly_tests: + centre filter.
 CREATE OR REPLACE FUNCTION public.my_weekly_tests()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -102,11 +339,13 @@ BEGIN
         FROM public.weekly_tests w
        WHERE w.test_date BETWEEN v_today - 60 AND v_today + 30
          AND (w.audience_level IS NULL OR w.audience_level = v_level)
+         AND public.content_centre_ok(w.centre_id, v_me)
     ) t
   ), '[]'::jsonb);
 END;
 $function$;
 
+-- 6b. get_eligible_live_classes_for_student: + centre filter (the student's centre).
 CREATE OR REPLACE FUNCTION public.get_eligible_live_classes_for_student(p_student_id uuid)
  RETURNS TABLE(id uuid, title text, teacher_id uuid, teacher_name text, scheduled_start_time timestamp with time zone, duration_minutes integer, status text, provider_status text, target_level text)
  LANGUAGE plpgsql
@@ -173,6 +412,7 @@ BEGIN
   FROM public.live_classes lc
   JOIN public.profiles tp ON tp.id = lc.teacher_id
   WHERE lc.status IN ('scheduled', 'waiting', 'live', 'ended')
+    AND public.content_centre_ok(lc.centre_id, p_student_id)
     AND (
       (lc.target_student_ids IS NOT NULL AND lc.target_student_ids ? p_student_id::text)
       OR (
@@ -191,6 +431,7 @@ BEGIN
 END;
 $function$;
 
+-- 6c. is_student_homework_recipient: + centre check after the student is loaded.
 CREATE OR REPLACE FUNCTION public.is_student_homework_recipient(p_assignment_id uuid, p_student_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -220,6 +461,11 @@ BEGIN
   SELECT level, active INTO v_stu_level, v_stu_active
   FROM public.profiles WHERE id = p_student_id AND role = 'student';
   IF NOT FOUND OR v_stu_active IS NOT TRUE THEN
+    RETURN false;
+  END IF;
+
+  -- Homework of one centre is only for that centre's students.
+  IF NOT public.content_centre_ok(v_assign.centre_id, p_student_id) THEN
     RETURN false;
   END IF;
 
@@ -278,6 +524,7 @@ BEGIN
 END;
 $function$;
 
+-- 6d. reward_shop: + only shared items and the student's centre's items.
 CREATE OR REPLACE FUNCTION public.reward_shop(p_student uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -297,7 +544,8 @@ BEGIN
     'earned', b.earned, 'spent', b.spent, 'balance', b.balance,
     'items', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'name', i.name, 'icon', i.icon,
                          'description', i.description, 'cost', i.cost, 'stock', i.stock) ORDER BY i.cost, i.name)
-                         FROM public.reward_items i WHERE i.active), '[]'::jsonb),
+                         FROM public.reward_items i WHERE i.active
+                          AND public.content_centre_ok(i.centre_id, v_target)), '[]'::jsonb),
     'redemptions', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', r.id, 'name', r.item_name, 'icon', r.item_icon,
                                'cost', r.cost, 'status', r.status, 'requested_at', r.requested_at,
                                'decided_at', r.decided_at, 'note', r.note) ORDER BY r.requested_at DESC)
@@ -307,6 +555,7 @@ BEGIN
 END;
 $function$;
 
+-- 6e. reward_request: + another centre's item is "not available".
 CREATE OR REPLACE FUNCTION public.reward_request(p_item bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -323,7 +572,9 @@ BEGIN
   PERFORM 1 FROM public.profiles WHERE id = v_me AND role = 'student' AND active FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Only students can ask for rewards.'; END IF;
   SELECT * INTO i FROM public.reward_items WHERE id = p_item FOR UPDATE;
-  IF NOT FOUND OR NOT i.active THEN RAISE EXCEPTION 'This reward is not available.'; END IF;
+  IF NOT FOUND OR NOT i.active OR NOT public.content_centre_ok(i.centre_id, v_me) THEN
+    RAISE EXCEPTION 'This reward is not available.';
+  END IF;
   IF i.stock IS NOT NULL AND i.stock <= 0 THEN RAISE EXCEPTION 'This reward is out of stock.'; END IF;
   IF (SELECT count(*) FROM public.reward_redemptions WHERE student_id = v_me AND status = 'requested') >= 3 THEN
     RAISE EXCEPTION 'You already have 3 requests waiting. Collect them from your trainer first.';
@@ -340,6 +591,8 @@ BEGIN
 END;
 $function$;
 
+-- 6f. weekly_test_practice_block_reason: the test's own centre decides (it used the
+--     creator's centre, which is empty for tests made by owners and directors).
 CREATE OR REPLACE FUNCTION public.weekly_test_practice_block_reason(p_test uuid, p_student uuid)
  RETURNS text
  LANGUAGE plpgsql
@@ -382,7 +635,7 @@ BEGIN
     END IF;
   END IF;
 
-  v_creator_centre := public.profile_centre(v_test.created_by);
+  v_creator_centre := v_test.centre_id;
   IF v_creator_centre IS NOT NULL AND v_creator_centre IS DISTINCT FROM v_student.centre_id THEN
     RETURN 'This weekly test belongs to another centre.';
   END IF;
@@ -391,6 +644,7 @@ BEGIN
 END;
 $function$;
 
+-- 6g. teacher_bulk_apply_level_access: a teacher reaches only students of their centre.
 CREATE OR REPLACE FUNCTION public.teacher_bulk_apply_level_access(p_level text, p_settings jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -433,6 +687,7 @@ BEGIN
     WHERE tsa.teacher_id = v_caller
       AND p.role = 'student'
       AND p.active = true
+      AND p.centre_id IS NOT DISTINCT FROM public.profile_centre(v_caller)
       AND lower(trim(COALESCE(p.level, ''))) = lower(v_clean_level);
   ELSE
     RAISE EXCEPTION 'Access denied: Unauthorized caller.' USING ERRCODE = '42501';
@@ -501,8 +756,3 @@ BEGIN
   );
 END;
 $function$;
-
-DROP FUNCTION IF EXISTS public.content_centre_stamp();
-DROP FUNCTION IF EXISTS public.content_student_centre_check();
-DROP FUNCTION IF EXISTS public.content_centre_visible(uuid);
-DROP FUNCTION IF EXISTS public.content_centre_ok(uuid, uuid);

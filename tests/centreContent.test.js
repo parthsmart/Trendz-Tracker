@@ -1,7 +1,7 @@
 /**
  * Multi-centre step 5d: content belongs to a centre.
  *
- *  - migration 45 on PGlite after migrations 30, 32 and 33, centres BRN (default) and KTA:
+ *  - migration 48 on PGlite after migrations 30, 32 and 33, centres BRN (default) and KTA:
  *    existing rows land in the default centre; teachers and heads always write their
  *    own centre and cannot move a row; owners and directors may pick a centre or
  *    "every centre"; the API (service role) gets the author's centre;
@@ -9,7 +9,7 @@
  *    weekly test attempts and teacher_bulk_apply_level_access stay inside the centre;
  *  - escalation attempts (forging centre_id, adding another centre's student,
  *    calling the service-only helper) are refused; the rollback restores the
- *    pre-45 behaviour without dropping the column;
+ *    pre-48 behaviour without dropping the column;
  *  - API helpers: isStudentInAudience and isTaskInStudentCentre.
  */
 
@@ -27,8 +27,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const MIGRATION_30 = read('supabase/migrations/30_multi_centre_schema.sql');
 const MIGRATION_32 = read('supabase/migrations/32_multi_centre_data.sql');
 const MIGRATION_33 = read('supabase/migrations/33_centres_guard.sql');
-const MIGRATION_45 = read('supabase/migrations/45_centre_content.sql');
-const ROLLBACK_45 = read('supabase/rollbacks/45_centre_content_rollback.sql');
+const MIGRATION_48 = read('supabase/migrations/48_centre_content.sql');
+const ROLLBACK_48 = read('supabase/rollbacks/48_centre_content_rollback.sql');
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const P = {
@@ -209,7 +209,7 @@ const BASE = `
     ('${P.TCH_K}', 'TCHK', 'Teacher Kota', 'teacher', 'Teacher'),
     ('${P.STU_K}', 'STUK', 'Kiran', 'student', 'Level 1');
 
-  -- Content that exists before migration 45 (made by the Baran teacher and the owner).
+  -- Content that exists before migration 48 (made by the Baran teacher and the owner).
   INSERT INTO public.announcements (id, title, created_by) VALUES ('${LEGACY.ANN}', 'Legacy notice', '${P.OWNER}');
   INSERT INTO public.weekly_tests (id, title, created_by, test_date, closes_at)
     VALUES ('${LEGACY.TEST}', 'Legacy test', '${P.TCH_B}', current_date - 3, now() - interval '1 day');
@@ -273,7 +273,7 @@ async function freshDb({ with45 = true } = {}) {
     ('${P.TCH_K}', '${P.STU_K}'), ('${P.TCH_K}', '${P.STU_B1}'), ('${P.TCH_B}', '${P.STU_B1}')`);
   if (with45) {
     await rows(db, "SELECT 1");
-    await db.exec(MIGRATION_45);
+    await db.exec(MIGRATION_48);
   }
   return { db, brn, kta };
 }
@@ -291,7 +291,7 @@ const visibleTitles = async (db, uid, table) => {
   return r.rows.map((x) => x.title);
 };
 
-describe('migration 45: content belongs to a centre', () => {
+describe('migration 48: content belongs to a centre', () => {
   it('puts existing content in the default centre without touching store items', async () => {
     const { db, brn } = await freshDb();
     const [ann] = await rows(db, `SELECT centre_id FROM public.announcements WHERE id = '${LEGACY.ANN}'`);
@@ -522,12 +522,12 @@ async function visibleTitlesStore(db, uid) {
   return r.rows.map((x) => x.name);
 }
 
-describe('migration 45 rollback', () => {
-  it('restores the pre-45 policies and functions and keeps the column', async () => {
+describe('migration 48 rollback', () => {
+  it('restores the pre-48 policies and functions and keeps the column', async () => {
     const { db, kta } = await freshDb();
     await rows(db, `INSERT INTO public.announcements (title, created_by, centre_id) VALUES ('Kota only', '${P.OWNER}', '${kta}')`);
     assert.ok(!(await visibleTitles(db, P.STU_B1, 'announcements')).includes('Kota only'));
-    await db.exec(ROLLBACK_45);
+    await db.exec(ROLLBACK_48);
     assert.ok((await visibleTitles(db, P.STU_B1, 'announcements')).includes('Kota only'));
     const [{ n }] = await rows(db, "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname LIKE 'content_%'");
     assert.equal(n, 0);
@@ -535,8 +535,8 @@ describe('migration 45 rollback', () => {
     assert.ok(c >= 2, 'centre_id values are kept');
     const forged = await one(insertAnnouncement(db, P.TCH_K, null));
     assert.equal(forged.centre_id, null, 'no stamping after the rollback');
-    await db.exec(MIGRATION_45);
-    assert.ok(!(await visibleTitles(db, P.STU_B1, 'announcements')).includes('Kota only'), 'migration 45 can run again');
+    await db.exec(MIGRATION_48);
+    assert.ok(!(await visibleTitles(db, P.STU_B1, 'announcements')).includes('Kota only'), 'migration 48 can run again');
   });
 });
 
