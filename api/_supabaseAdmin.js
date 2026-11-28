@@ -333,6 +333,38 @@ export async function verifyAdminCaller(req) {
  * @param {Request | Object} req
  * @param {{ minRole?: string }} [options]
  */
+/**
+ * True when this person belongs to a centre that is not active (suspended, archived,
+ * or not visible to the caller). Owners, directors and people without a centre are
+ * never blocked.
+ * @param {{ role?: string, network_role?: string, centre_id?: string|null }} profile - raw or normalized
+ * @param {{ status?: string } | null} centreRow
+ */
+export function isCallerCentreBlocked(profile, centreRow) {
+  const role = profile?.network_role || profile?.role;
+  if (!profile?.centre_id || ['owner', 'director', 'admin'].includes(role)) return false;
+  return !centreRow || centreRow.status !== 'active';
+}
+
+async function assertCallerCentreActive(supabase, profile) {
+  if (!isCallerCentreBlocked(profile, { status: 'active' })) return;
+  const { data: centreRow, error } = await supabase
+    .from('centres')
+    .select('status')
+    .eq('id', profile.centre_id)
+    .maybeSingle();
+  if (error) {
+    const err = new Error('Could not check your centre. Please try again.');
+    err.statusCode = 503;
+    throw err;
+  }
+  if (isCallerCentreBlocked(profile, centreRow)) {
+    const err = new Error('Forbidden: Your centre is not open right now.');
+    err.statusCode = 403;
+    throw err;
+  }
+}
+
 export async function verifyStaffCaller(req, { minRole = 'teacher' } = {}) {
   let authHeader = '';
   if (req && req.headers) {
@@ -371,6 +403,7 @@ export async function verifyStaffCaller(req, { minRole = 'teacher' } = {}) {
     err.statusCode = 403;
     throw err;
   }
+  await assertCallerCentreActive(supabase, profile);
   return { ...profile, accessToken: token };
 }
 
@@ -435,6 +468,7 @@ export async function verifyStudentCaller(req) {
     err.statusCode = 403;
     throw err;
   }
+  await assertCallerCentreActive(supabase, profile);
 
   return {
     ...profile,

@@ -138,6 +138,15 @@
               </div>
             </div>
             <div class="card-body" id="centre-staff-list"><div class="empty-state">Loading…</div></div>
+            <form id="report-email-form" class="card-body" novalidate hidden style="border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); max-width: 560px;">
+              <label for="report-email" class="form-label" style="margin: 0;">My weekly report email</label>
+              <p class="form-hint" style="margin: 0;">Every Sunday evening the centre's weekly report goes to this address. Leave it empty to stop it.</p>
+              <div id="report-email-error" class="banner banner-error" style="display: none;" role="alert"></div>
+              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+                <input id="report-email" class="form-input" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com" style="max-width: 320px;" />
+                <button type="submit" class="btn btn-primary btn-sm" id="report-email-submit">Save</button>
+              </div>
+            </form>
           </section>
 
           <section class="card" data-panel="settings" aria-labelledby="centre-settings-title" hidden>
