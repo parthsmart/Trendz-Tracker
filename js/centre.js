@@ -570,6 +570,53 @@ async function submitSettings(e) {
   }
 }
 
+/**
+ * Checks the weekly report address a head types. Empty means "no email".
+ * @param {string} raw
+ * @returns {{ value: string } | { error: string }}
+ */
+export function validateReportEmail(raw) {
+  const value = String(raw || '').trim().toLowerCase();
+  if (!value) return { value: '' };
+  if (value.length > 120 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+    return { error: 'Please enter a valid email address.' };
+  }
+  if (value.endsWith('@trendz.local')) {
+    return { error: 'Please use a real inbox, not a sign-in address.' };
+  }
+  return { value };
+}
+
+async function loadReportEmail() {
+  const form = $('report-email-form');
+  if (!form || state.network) return;
+  form.hidden = false;
+  if (state.demo) return;
+  try {
+    $('report-email').value = (await rpc('my_report_email')) || '';
+  } catch {
+    // Leave the field empty; saving still works.
+  }
+}
+
+async function submitReportEmail(e) {
+  e.preventDefault();
+  const check = validateReportEmail($('report-email').value);
+  if (check.error) return showError('report-email-error', check.error);
+  showError('report-email-error', '');
+  const btn = $('report-email-submit');
+  btn.disabled = true;
+  try {
+    if (!state.demo) await rpc('set_my_report_email', { p_email: check.value });
+    $('report-email').value = check.value;
+    showToast('success', check.value ? 'The weekly report will go to this address.' : 'Weekly report email turned off.');
+  } catch (err) {
+    showError('report-email-error', err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function downloadBackup() {
   const btn = $('btn-centre-backup');
   const status = $('centre-backup-status');
@@ -617,6 +664,7 @@ function setupListeners() {
   $('password-form').addEventListener('submit', submitPassword);
   $('teacher-form').addEventListener('submit', submitTeacher);
   $('settings-form').addEventListener('submit', submitSettings);
+  $('report-email-form').addEventListener('submit', submitReportEmail);
   $('teacher-students-search').addEventListener('input', renderTeacherStudents);
   $('teacher-students').addEventListener('change', (e) => {
     const id = e.target?.dataset?.student;
@@ -655,6 +703,7 @@ export async function initCentrePage() {
     state.centreId = null;
   }
   await reload();
+  await loadReportEmail();
 }
 
 if (typeof window !== 'undefined') {
