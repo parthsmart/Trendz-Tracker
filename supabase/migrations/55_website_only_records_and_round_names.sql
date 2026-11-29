@@ -1,4 +1,4 @@
--- Migration 53: highest records count website practice only; Jr.MCWC and Calling rounds names.
+-- Migration 55: highest records count website practice only; Jr.MCWC and Calling rounds names.
 --
 -- 1. Highest records (practice_highest_records) and personal bests (student_xp_events) count
 --    only practice completed on the website. Offline-logged scores (results.source = 'typed':
@@ -16,21 +16,21 @@
 --    in stored display text only (feature switch labels, journey stage titles, a badge
 --    description, XP event labels). Keys, enum values, URLs and column names are unchanged.
 --
--- Backups of everything replaced or updated go to schema backup_pre53 first.
--- Rollback: supabase/rollbacks/53_website_only_records_and_round_names_rollback.sql
+-- Backups of everything replaced or updated go to schema backup_pre55 first.
+-- Rollback: supabase/rollbacks/55_website_only_records_and_round_names_rollback.sql
 
 -- ---------------------------------------------------------------------------
 -- 0. Backups
 -- ---------------------------------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS backup_pre53;
-REVOKE ALL ON SCHEMA backup_pre53 FROM PUBLIC;
+CREATE SCHEMA IF NOT EXISTS backup_pre55;
+REVOKE ALL ON SCHEMA backup_pre55 FROM PUBLIC;
 
-CREATE TABLE IF NOT EXISTS backup_pre53.function_defs (
+CREATE TABLE IF NOT EXISTS backup_pre55.function_defs (
   signature text PRIMARY KEY,
   definition text NOT NULL,
   saved_at timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO backup_pre53.function_defs (signature, definition)
+INSERT INTO backup_pre55.function_defs (signature, definition)
 SELECT s, pg_get_functiondef(to_regprocedure(s))
   FROM unnest(ARRAY[
     'public.practice_highest_records(text,jsonb)',
@@ -40,21 +40,21 @@ SELECT s, pg_get_functiondef(to_regprocedure(s))
  WHERE to_regprocedure(s) IS NOT NULL
 ON CONFLICT (signature) DO NOTHING;
 
-CREATE TABLE IF NOT EXISTS backup_pre53.student_xp_events AS
+CREATE TABLE IF NOT EXISTS backup_pre55.student_xp_events AS
 SELECT e.id, e.label, e.pb_score, e.is_personal_best, e.first_best, e.prev_best_label
   FROM public.student_xp_events e
  WHERE (e.source = 'result'
         AND NOT EXISTS (SELECT 1 FROM public.results r WHERE r.id::text = e.source_id AND r.source = 'site'))
     OR e.label LIKE 'Main round%';
 
-CREATE TABLE IF NOT EXISTS backup_pre53.feature_flags AS
+CREATE TABLE IF NOT EXISTS backup_pre55.feature_flags AS
 SELECT key, label, description FROM public.feature_flags WHERE key IN ('excel_main_round', 'oral_rounds');
 
-CREATE TABLE IF NOT EXISTS backup_pre53.journey_stages AS
+CREATE TABLE IF NOT EXISTS backup_pre55.journey_stages AS
 SELECT level, ord, title FROM public.journey_stages
  WHERE title IN ('Excel-style main round', 'Oral set (checked)');
 
-CREATE TABLE IF NOT EXISTS backup_pre53.badge_catalogue AS
+CREATE TABLE IF NOT EXISTS backup_pre55.badge_catalogue AS
 SELECT key, description FROM public.badge_catalogue WHERE description ~* 'main round';
 
 -- ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@
  * summary are worked out in the database. These functions only format it.
  */
 
+import { bandViewer, rankOrBandText } from './friendlyBands.js';
 import { careerXp, escapeXpHtml as esc, formatXp, seasonLine, seasonName, seasonXp, tierProgress, tierIcon } from './xpRewards.js';
 
 export const FAVOURITE_LABELS = Object.freeze({
@@ -120,14 +121,20 @@ export function badgeCounts(badges) {
   return { earned: list.filter((b) => b?.earned_at).length, total: list.length };
 }
 
-export function buildStatsHtml(p) {
+function levelPlace(viewer, rank, of, level) {
+  return rankOrBandText(viewer, { rank, total: of, level }, `#${formatXp(rank)} of ${formatXp(of)}`) + ' in level';
+}
+
+export function buildStatsHtml(p, viewer = bandViewer()) {
   const streak = p?.streak || {};
+  // A KA child's profile shows "🚀 Top 25% in level"; staff still see "#12 of 40".
+  const lvl = p?.level || viewer?.level;
   const stat = (label, value, sub = '') =>
     `<div class="pf-stat"><span class="pf-dim">${esc(label)}</span><b>${value}</b>${sub ? `<span class="pf-dim">${sub}</span>` : ''}</div>`;
   return [
-    stat('Season XP', `${formatXp(seasonXp(p))}`, p?.season_rank?.rank ? `#${formatXp(p.season_rank.rank)} of ${formatXp(p.season_rank.of)} in level` : esc(seasonLine(p))),
+    stat('Season XP', `${formatXp(seasonXp(p))}`, p?.season_rank?.rank ? esc(levelPlace(viewer, p.season_rank.rank, p.season_rank.of, lvl)) : esc(seasonLine(p))),
     stat('Career XP', `${formatXp(careerXp(p))}`, 'All seasons'),
-    stat('This week', `${formatXp(p?.week_xp)} XP`, p?.week_rank?.rank ? `#${formatXp(p.week_rank.rank)} of ${formatXp(p.week_rank.of)} in level` : ''),
+    stat('This week', `${formatXp(p?.week_xp)} XP`, p?.week_rank?.rank ? esc(levelPlace(viewer, p.week_rank.rank, p.week_rank.of, lvl)) : ''),
     stat('Streak', `🔥 ${formatXp(streak.current)}`, `Best ${formatXp(streak.best)} days`),
     stat('Rounds', formatXp(p?.rounds_total)),
     stat('Personal bests beaten', formatXp(p?.pb_total)),
@@ -136,14 +143,16 @@ export function buildStatsHtml(p) {
 }
 
 /** Past seasons, newest first, from my_xp_summary.seasons. */
-export function buildSeasonHistoryHtml(seasons) {
+export function buildSeasonHistoryHtml(seasons, viewer = bandViewer()) {
   const list = Array.isArray(seasons) ? seasons.slice(0, 24) : [];
   if (!list.length) {
     return '<p class="pf-dim">Each month is a new season. Your finished seasons will show here, with the tier you reached.</p>';
   }
   return `<ul class="xp-list">${list
     .map((s) => {
-      const rank = Number(s?.level_rank) > 0 ? ` · #${formatXp(s.level_rank)} of ${formatXp(s.level_size)}` : '';
+      const rank = Number(s?.level_rank) > 0
+        ? ` · ${esc(rankOrBandText(viewer, { rank: s.level_rank, total: s.level_size, level: s?.level }, `#${formatXp(s.level_rank)} of ${formatXp(s.level_size)}`))}`
+        : '';
       return `<li><span>${esc(seasonName(s?.season))}</span><span>${tierIcon(s?.tier)} <strong>${esc(s?.tier)}</strong> <span class="xp-dim">${formatXp(s?.xp)} XP${rank}</span></span></li>`;
     })
     .join('')}</ul>`;

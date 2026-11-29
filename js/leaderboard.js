@@ -23,6 +23,7 @@ import {
   fetchTodoLeaderboardTasks,
   fetchGlobalLeaderboardEnabled,
   fetchCompetitionRules,
+  fetchLeaderboardGroupSize,
   buildHowItWorksText,
   getLeaderboardEmptyMessage
 } from './leaderboardData.js';
@@ -56,6 +57,16 @@ import {
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { levelOptionsHtml } from '../shared/levels.js';
+import {
+  shouldUseBands,
+  boardUsesBands,
+  toFriendlyBand,
+  bandChipHtml,
+  bandSentence,
+  groupRowsByBand,
+  rememberBoardPosition,
+  improvementLine
+} from './friendlyBands.js';
 
 const SCOPE_STORAGE_KEY = 'trendz_leaderboard_scope_v1';
 const STATE_STORAGE_KEY = 'trendz_leaderboard_state_v2';
@@ -584,7 +595,23 @@ function renderSkeleton(colSpan = 3) {
  * @param {number} rankNum
  * @returns {string}
  */
-function buildRankCellHtml(rankNum) {
+// Friendly bands for KA levels: { total, young } for the board being shown, or null.
+let bandCtx = null;
+
+/** True when this row's place shows as a band (KA viewer, or a KA child's row). */
+function rowUsesBands(row) {
+  return !isAdmin && Boolean(bandCtx) && shouldUseBands(currentProfile, { level: row?.level || null });
+}
+
+function buildRankCellHtml(rankNum, row = null) {
+  if (row && rowUsesBands(row)) {
+    const band = toFriendlyBand(rankNum, bandCtx.total);
+    if (band.podium) {
+      const medal = ['🥇', '🥈', '🥉'][Math.max(0, Math.min(2, Number(rankNum) - 1))];
+      return `<span class="fb-medal" role="img" aria-label="Top 3" style="font-size:20px;">${medal}</span>`;
+    }
+    return bandChipHtml(band, { small: true });
+  }
   if (rankNum === 1) {
     return `<span class="num" style="font-weight: 700; color: #b45309;">#1</span>`;
   }
@@ -608,7 +635,10 @@ let avatarUrls = new Map();
 /** Name and (global scope) level on the row, so the top-five podium never has to guess them. */
 function buildRowDataAttrs(row) {
   const level = row.show_level_chip && row.level ? ` data-level="${escapeHtml(row.level)}"` : '';
-  return `data-name="${escapeHtml(row.display_name || '')}"${level}`;
+  const banded = rowUsesBands(row)
+    ? ` data-band="${escapeHtml(toFriendlyBand(row.rank, bandCtx.total).key)}"`
+    : '';
+  return `data-name="${escapeHtml(row.display_name || '')}"${level} data-rank="${escapeHtml(row.rank)}"${banded}`;
 }
 
 function buildStudentCellHtml(row) {
@@ -647,6 +677,79 @@ function buildStudentCellHtml(row) {
 }
 
 /**
+ * Works out whether this board needs friendly bands (a KA viewer, or KA rows on an older
+ * student's board) and, if so, how big the group is. Staff never get bands.
+ */
+async function prepareBands(rows, scope) {
+  bandCtx = null;
+  const tbody = document.getElementById('leaderboard-table-body');
+  tbody?.removeAttribute('data-podium-size');
+  if (isAdmin || !Array.isArray(rows) || rows.length === 0) return;
+  const young = boardUsesBands(currentProfile);
+  if (!young && !rows.some((r) => shouldUseBands(currentProfile, { level: r.level || null }))) return;
+  const total = await fetchLeaderboardGroupSize(scope, currentProfile);
+  bandCtx = { total, young };
+  if (young) tbody?.setAttribute('data-podium-size', '3');
+}
+
+/** For KA viewers: a band heading row whenever the band changes below the podium. */
+function bandSectionHtml(row, prevRow, colSpan) {
+  if (!bandCtx?.young) return '';
+  const band = toFriendlyBand(row.rank, bandCtx.total);
+  if (band.podium) return '';
+  if (prevRow && !row.is_outside_top_10 && toFriendlyBand(prevRow.rank, bandCtx.total).key === band.key) return '';
+  return `
+    <tr class="section-divider-row fb-section" aria-label="${escapeHtml(band.label)}">
+      <th colspan="${colSpan}" style="text-align: left; padding-top: 10px;">${bandChipHtml(band)}</th>
+    </tr>`;
+}
+
+function hideBandBanner() {
+  const el = document.getElementById('fb-me-banner');
+  if (el) el.hidden = true;
+}
+
+/** "You're in the 🚀 Top 25%! ⬆️ +3 places this week" above the board, for KA viewers. */
+function renderBandBanner(rows, boardKey) {
+  if (!bandCtx?.young) {
+    hideBandBanner();
+    return;
+  }
+  let el = document.getElementById('fb-me-banner');
+  if (!el) {
+    const wrapper = document.getElementById('leaderboard-table')?.closest('.table-wrapper');
+    const anchor = wrapper?.closest('.lb-board') || wrapper;
+    if (!anchor?.parentNode) return;
+    el = document.createElement('div');
+    el.id = 'fb-me-banner';
+    el.className = 'fb-me-banner';
+    el.setAttribute('role', 'status');
+    el.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#EEF2FF,#F0FDF4);border:1px solid #E0E7FF;font-weight:700;color:var(--text-main,#1F2937);';
+    anchor.parentNode.insertBefore(el, anchor);
+  }
+  const me = (rows || []).find((r) => r.is_me);
+  if (!me) {
+    el.innerHTML = '<span style="font-size:16px;">🌱 Keep practising to join this board!</span>';
+  } else {
+    const band = toFriendlyBand(me.rank, bandCtx.total);
+    let line = '';
+    try {
+      line = improvementLine(rememberBoardPosition(window.localStorage, {
+        studentId: currentProfile?.id,
+        boardKey,
+        rank: me.rank
+      }));
+    } catch {
+      line = '';
+    }
+    el.innerHTML = `<span style="font-size:16px;">${escapeHtml(bandSentence(band))}</span>${
+      line ? `<span style="font-size:14px;color:#047857;">${escapeHtml(line)}</span>` : ''
+    }`;
+  }
+  el.hidden = false;
+}
+
+/**
  * Fetches and renders the active leaderboard from RPC `leaderboard()`, `weekly_test_leaderboard()`, or `todo_task_leaderboard()`.
  */
 async function loadActiveBoard() {
@@ -663,6 +766,7 @@ async function loadActiveBoard() {
   const colSpan = isTaskSpeedBoard || isWeeklyTestsBoard ? 5 : 3;
 
   renderSkeleton(colSpan);
+  hideBandBanner();
 
   const tbody = document.getElementById('leaderboard-table-body');
   const emptyState = document.getElementById('leaderboard-empty-state');
@@ -715,14 +819,16 @@ async function loadActiveBoard() {
       if (emptyState) emptyState.style.display = 'none';
       if (tableEl) tableEl.style.display = 'table';
 
+      await prepareBands(mappedWtRows, effectiveScope);
       const htmlRows = [];
-      mappedWtRows.forEach(row => {
+      mappedWtRows.forEach((row, i) => {
         const isMe = row.is_me;
+        htmlRows.push(bandSectionHtml(row, mappedWtRows[i - 1], 5));
         if (row.is_outside_top_10) {
           htmlRows.push(`
             <tr class="section-divider-row" aria-label="Your rank outside top 10">
               <th colspan="5" style="text-align: center; font-size: var(--text-sm); color: var(--text-muted);">
-                &bull; &bull; &bull; Your Rank &bull; &bull; &bull;
+                &bull; &bull; &bull; ${bandCtx?.young ? 'You' : 'Your Rank'} &bull; &bull; &bull;
               </th>
             </tr>
           `);
@@ -734,7 +840,7 @@ async function loadActiveBoard() {
 
         htmlRows.push(`
           <tr style="${rowStyle}" data-is-me="${isMe ? 'true' : 'false'}" ${buildRowDataAttrs(row)}>
-            <td>${buildRankCellHtml(row.rank)}</td>
+            <td>${buildRankCellHtml(row.rank, row)}</td>
             <td>${buildStudentCellHtml(row)}</td>
             <td class="num" style="text-align: right; font-weight: 700; color: ${isMe ? 'var(--color-primary)' : 'var(--text-main)'};">
               ${escapeHtml(row.formatted_points)}
@@ -752,6 +858,7 @@ async function loadActiveBoard() {
       if (tbody) {
         tbody.innerHTML = htmlRows.join('');
       }
+      renderBandBanner(mappedWtRows, `${currentBoard}:${currentTaskId}:${effectivePeriod}:${effectiveScope}`);
       return;
     }
 
@@ -788,14 +895,16 @@ async function loadActiveBoard() {
       if (emptyState) emptyState.style.display = 'none';
       if (tableEl) tableEl.style.display = 'table';
 
+      await prepareBands(mappedTaskRows, effectiveScope);
       const htmlRows = [];
-      mappedTaskRows.forEach(row => {
+      mappedTaskRows.forEach((row, i) => {
         const isMe = row.is_me;
+        htmlRows.push(bandSectionHtml(row, mappedTaskRows[i - 1], 5));
         if (row.is_outside_top_10) {
           htmlRows.push(`
             <tr class="section-divider-row" aria-label="Your rank outside top 10">
               <th colspan="5" style="text-align: center; font-size: var(--text-sm); color: var(--text-muted);">
-                &bull; &bull; &bull; Your Rank &bull; &bull; &bull;
+                &bull; &bull; &bull; ${bandCtx?.young ? 'You' : 'Your Rank'} &bull; &bull; &bull;
               </th>
             </tr>
           `);
@@ -807,7 +916,7 @@ async function loadActiveBoard() {
 
         htmlRows.push(`
           <tr style="${rowStyle}" data-is-me="${isMe ? 'true' : 'false'}" ${buildRowDataAttrs(row)}>
-            <td>${buildRankCellHtml(row.rank)}</td>
+            <td>${buildRankCellHtml(row.rank, row)}</td>
             <td>${buildStudentCellHtml(row)}</td>
             <td class="num" style="text-align: right; font-weight: 700; color: ${isMe ? 'var(--color-primary)' : 'var(--text-main)'};">
               ${escapeHtml(row.formatted_best)}
@@ -825,6 +934,7 @@ async function loadActiveBoard() {
       if (tbody) {
         tbody.innerHTML = htmlRows.join('');
       }
+      renderBandBanner(mappedTaskRows, `${currentBoard}:${currentTaskId}:${effectivePeriod}:${effectiveScope}`);
       return;
     }
 
@@ -866,15 +976,17 @@ async function loadActiveBoard() {
     if (emptyState) emptyState.style.display = 'none';
     if (tableEl) tableEl.style.display = 'table';
 
+    await prepareBands(mappedRows, effectiveScope);
     const htmlRows = [];
-    mappedRows.forEach(row => {
+    mappedRows.forEach((row, i) => {
       const isMe = row.is_me;
+      htmlRows.push(bandSectionHtml(row, mappedRows[i - 1], 3));
 
       if (row.is_outside_top_10) {
         htmlRows.push(`
           <tr class="section-divider-row" aria-label="Your rank outside top 10">
             <th colspan="3" style="text-align: center; font-size: var(--text-sm); color: var(--text-muted);">
-              &bull; &bull; &bull; Your Rank &bull; &bull; &bull;
+              &bull; &bull; &bull; ${bandCtx?.young ? 'You' : 'Your Rank'} &bull; &bull; &bull;
             </th>
           </tr>
         `);
@@ -886,7 +998,7 @@ async function loadActiveBoard() {
 
       htmlRows.push(`
         <tr style="${rowStyle}" data-is-me="${isMe ? 'true' : 'false'}" ${buildRowDataAttrs(row)}>
-          <td>${buildRankCellHtml(row.rank)}</td>
+          <td>${buildRankCellHtml(row.rank, row)}</td>
           <td>${buildStudentCellHtml(row)}</td>
           <td class="num" style="text-align: right; font-weight: 700; color: ${isMe ? 'var(--color-primary)' : 'var(--text-main)'};">
             ${escapeHtml(row.formatted_value)}
@@ -898,6 +1010,7 @@ async function loadActiveBoard() {
     if (tbody) {
       tbody.innerHTML = htmlRows.join('');
     }
+    renderBandBanner(mappedRows, `${currentBoard}:${currentTaskId}:${effectivePeriod}:${effectiveScope}`);
   } catch (err) {
     const errMsg = err?.message || 'Unable to load leaderboard rankings right now.';
     // When a request fails with the "switched off" message, show that message and fall back to the level scope

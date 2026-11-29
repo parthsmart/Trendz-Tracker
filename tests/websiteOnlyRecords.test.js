@@ -13,7 +13,7 @@ import { NAV_CONFIG } from '../js/navConfig.js';
 
 const SESSION = '3f2a9c1e-8b7d-4c2a-9e1f-0a1b2c3d4e5f';
 const MIGRATION = fs.readFileSync(
-  path.join(process.cwd(), 'supabase/migrations/53_website_only_records_and_round_names.sql'),
+  path.join(process.cwd(), 'supabase/migrations/55_website_only_records_and_round_names.sql'),
   'utf8'
 );
 
@@ -85,7 +85,7 @@ test('offline entries are labelled "Logged offline"', () => {
 
 // ---------------------------------------------------------- server-side rule
 
-test('migration 53 enforces website-only records on the server', () => {
+test('migration 55 enforces website-only records on the server', () => {
   // Basics branch: drop the teacher-verified loophole, require a site row.
   assert.match(MIGRATION, /r\.verified = true\\n {10}OR EXISTS/);
   assert.match(MIGRATION, /AND r\.source = ''site''/);
@@ -93,8 +93,8 @@ test('migration 53 enforces website-only records on the server', () => {
   assert.match(MIGRATION, /CASE WHEN r\.source = 'site' THEN r\.correct::numeric END/);
   // Existing offline-derived bests are cleared, with a backup first.
   assert.match(MIGRATION, /UPDATE public\.student_xp_events e\s+SET pb_score = NULL, is_personal_best = false/);
-  assert.ok(MIGRATION.indexOf('backup_pre53.student_xp_events') < MIGRATION.indexOf('SET pb_score = NULL'));
-  assert.ok(MIGRATION.indexOf('backup_pre53.function_defs') < MIGRATION.indexOf('EXECUTE replace(v_def'));
+  assert.ok(MIGRATION.indexOf('backup_pre55.student_xp_events') < MIGRATION.indexOf('SET pb_score = NULL'));
+  assert.ok(MIGRATION.indexOf('backup_pre55.function_defs') < MIGRATION.indexOf('EXECUTE replace(v_def'));
 });
 
 // ------------------------------------------------------------------- renames
