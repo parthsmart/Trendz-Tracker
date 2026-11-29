@@ -304,6 +304,12 @@ export function rankOrBandHtml(viewer, place, exactHtml, options = {}) {
   return bandChipHtml(band, { small: options.small !== false });
 }
 
+/** "in the 🚀 Top 25%" or, for the last band, just "🌱 Growing", so sentences read well. */
+export function inBandPhrase(band) {
+  const b = band && band.key ? band : bandByKey('growing');
+  return b.key === 'growing' ? bandText(b) : `in the ${bandText(b)}`;
+}
+
 /** Plain-text version of rankOrBandHtml, for titles and sentences: "#12" or "🚀 Top 25%". */
 export function rankOrBandText(viewer, place, exactText, options = {}) {
   const level = place?.level ?? viewer?.level ?? null;

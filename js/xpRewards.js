@@ -142,7 +142,8 @@ export function rankLine(weekRank, viewer = bandViewer()) {
   const band = friendlyPlaceText(r.rank, r.of, r.level, viewer);
   if (band) {
     const where = `${band} in ${levelName(r.level)} this week`;
-    return Number(r.rank) === 1 || !r.above_name ? `${where}. You are on top!` : `${where} · ${formatXp(r.gap)} XP behind ${r.above_name}`;
+    if (Number(r.rank) === 1) return `${where}. You are on top!`;
+    return r.above_name ? `${where} · ${formatXp(r.gap)} XP behind ${r.above_name}` : `${where}. Keep going!`;
   }
   const of = Number(r.of) > 0 ? ` of ${formatXp(r.of)}` : '';
   const pos = `#${r.rank}${of} in ${levelName(r.level)} this week`;

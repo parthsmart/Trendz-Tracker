@@ -144,3 +144,36 @@ test('rememberBoardPosition survives broken storage', () => {
   assert.doesNotThrow(() => rememberBoardPosition(broken, { boardKey: 'b', rank: 3 }));
   assert.equal(weekKeyFor(new Date('2026-11-29T12:00:00')), '2026-11-23');
 });
+
+test('screens: KA viewers get bands, older students and staff get exact places', async () => {
+  const { buildLeaguePillHtml, leagueLastText } = await import('../js/arenaView.js');
+  const { buildStatsHtml } = await import('../js/profileView.js');
+  const { buildRoyaleFinalHtml } = await import('../js/royaleView.js');
+  const { buildBoardHtml } = await import('../js/liveDuelView.js');
+  const { standingHeadline } = await import('../js/weeklyTestPracticeView.js');
+  const strip = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  const league = { league: { icon: '🌱', name: 'Sprout', rank: 14, size: 19, zone: '' } };
+  const royale = { me: { place: 9, xp: 20 }, players: new Array(12).fill({}) };
+  const duel = [{ display_name: 'A', rating: 1200 }, { display_name: 'B', rating: 1100 }, { display_name: 'C', rating: 1050 }, { display_name: 'D', rating: 1000, me: true }];
+  const standing = { practice: { rank: 12, out_of: 20 }, official: { took_test: true, rank: 15, points: 30 } };
+  const profile = { season_rank: { rank: 14, of: 40 }, week_rank: { rank: 2, of: 40 }, streak: {} };
+
+  const ka = [
+    strip(buildLeaguePillHtml(league, ka2)),
+    strip(leagueLastText({ tier_after: 1, rank: 14, group_size: 19 }, [], ka2)),
+    strip(buildStatsHtml({ ...profile, level: 'KA-2' }, ka2)),
+    strip(buildRoyaleFinalHtml(royale, ka2)),
+    strip(buildBoardHtml(duel, ka2, 30)),
+    Object.values(standingHeadline(standing, ka2)).join(' '),
+  ].join(' | ');
+  assert.doesNotMatch(ka, /#\d|\b\d+(st|nd|rd|th)\b|of 19|of 12|\blast (place|of)\b|came last/i);
+  assert.match(ka, /🌱 Growing/);
+  assert.doesNotMatch(ka, /in the 🌱|finished 🌱/);
+
+  for (const viewer of [l4, teacher]) {
+    assert.match(strip(buildLeaguePillHtml(league, viewer)), /#14 of 19/);
+    assert.match(strip(buildStatsHtml(profile, viewer)), /#14 of 40 in level/);
+    assert.match(strip(buildRoyaleFinalHtml(royale, viewer)), /9th of 12/);
+    assert.match(standingHeadline(standing, viewer).headline, /#12 of 20/);
+  }
+});

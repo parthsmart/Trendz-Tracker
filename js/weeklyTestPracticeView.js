@@ -12,7 +12,7 @@
  * - `standingHeadline(standing)`: the "where you'd have stood" sentence.
  */
 
-import { bandViewer, bandText, boardUsesBands, toFriendlyBand } from './friendlyBands.js';
+import { bandViewer, bandText, boardUsesBands, inBandPhrase, toFriendlyBand } from './friendlyBands.js';
 import { PRACTICE_LABEL } from './weeklyTestRunner.js';
 
 export { PRACTICE_LABEL };
@@ -93,7 +93,7 @@ export function standingHeadline(standing, viewer = bandViewer()) {
   const young = boardUsesBands(viewer);
   const headline = p.rank
     ? young
-      ? `You would have been in the ${bandText(toFriendlyBand(p.rank, p.out_of))}.`
+      ? `You would have been ${inBandPhrase(toFriendlyBand(p.rank, p.out_of))}.`
       : `You would have been #${p.rank} of ${p.out_of}.`
     : 'Your practice score is 0 points, so it would not have been ranked.';
   let detail;
