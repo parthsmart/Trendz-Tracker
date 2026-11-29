@@ -21,6 +21,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/fee-notify",
+      "destination": "/api/weekly-report?fees=1"
+    },
+    {
       "source": "/api/jmcwc-drive-sync",
       "destination": "/api/jmcwc?drive_sync=1"
     },

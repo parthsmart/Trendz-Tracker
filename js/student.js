@@ -31,6 +31,7 @@ import { renderDailyChallengeCard, renderStarsCard } from './homeGamify.js';
 import { renderLeaguePill } from './arenaHome.js';
 import { renderLiveDuelHome } from './liveDuelHome.js';
 import { renderMyClassCard } from './myClassCard.js';
+import { renderFeeDueBanner } from './feeBanner.js';
 import {
   renderPracticeTiles,
   renderHeroIdentity,
@@ -85,6 +86,8 @@ async function initStudentDashboard() {
   setupFullPlanToggle();
 
   loadAndRenderStudentLiveClassCard(currentStudentId);
+  renderFeeDueBanner(document.getElementById('config-banner-placeholder'), loggedInProfile)
+    .catch((err) => console.warn('Could not load fee status:', err));
   renderLiveDuelHome(document.getElementById('live-duel-home'), loggedInProfile)
     .catch((err) => console.warn('Could not load live duels:', err));
   renderMyClassCard(document.getElementById('my-class-card'), loggedInProfile)

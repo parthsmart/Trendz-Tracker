@@ -63,7 +63,7 @@ const ROLE_LAYOUTS = {
     ],
     more: [
       'student-live-classes', 'student-duels', 'student-store', 'student-monthly-report',
-      'student-notifications', 'student-profile', 'student-account',
+      'student-notifications', 'student-profile', 'student-fees', 'student-account',
     ],
   },
   admin: {
@@ -81,6 +81,7 @@ const ROLE_LAYOUTS = {
       { id: 'admin-homework', href: '/pages/homework.html', label: 'Homework', short: 'Homework', icon: '📚', group: 'Manage' },
       { id: 'admin-teachers', href: '/pages/teachers.html', label: 'Teachers', short: 'Teachers', icon: '🧑‍🏫', group: 'Manage' },
       { id: 'admin-network', href: '/pages/network.html', label: 'Network', short: 'Network', icon: '🏢', group: 'Manage', network: true },
+      { id: 'admin-fees', href: '/pages/fee-payments.html', label: 'Fee payments', short: 'Fees', icon: '💳', group: 'Manage', network: true },
       { id: 'admin-features', href: '/pages/feature-switches.html', label: 'Feature switches', short: 'Switches', icon: '🎛️', group: 'Manage', owner: true },
       { id: 'admin-settings', short: 'Settings', icon: '⚙️', group: 'Manage' },
     ],
@@ -91,7 +92,7 @@ const ROLE_LAYOUTS = {
     ],
     more: [
       'admin-attendance', 'admin-leaderboard', 'admin-monthly-report', 'admin-live-classes',
-      'admin-homework', 'admin-teachers', 'admin-network', 'admin-features', 'admin-settings', 'admin-account',
+      'admin-homework', 'admin-teachers', 'admin-network', 'admin-fees', 'admin-features', 'admin-settings', 'admin-account',
     ],
   },
   teacher: {
@@ -128,6 +129,7 @@ const ROLE_LAYOUTS = {
 const EXTRA_META = new Map([
   ['student-notifications', { icon: '🔔' }],
   ['student-account', { icon: '👤' }],
+  ['student-fees', { icon: '💳' }],
   ['student-profile', { icon: '🏅', sheetLabel: 'My profile & badges' }],
   ['admin-account', { icon: '👤' }],
   ['teacher-account', { icon: '👤' }],
