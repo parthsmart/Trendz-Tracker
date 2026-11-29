@@ -52,6 +52,8 @@ export const NAV_STAGE_AND_PUBLIC_ALLOWLIST = Object.freeze([
   '/pages/centre.html',
   '/pages/fair-play.html', // linked from Review and the centre panel
   '/pages/feature-switches.html', // owner only, from the admin rail
+  '/pages/fee-payments.html', // owner / director, from the admin rail (Fees)
+  '/pages/fee-settings.html', // owner, linked from Fee payments
   ...SETTINGS_SUBPAGE_PATHS,
 ]);
 
@@ -215,6 +217,14 @@ export const NAV_CONFIG = Object.freeze({
       id: 'student-store',
       label: 'Store',
       href: '/pages/store.html',
+      group: 'Account',
+      inline: false,
+      desktopPlacement: 'menu-only',
+    }),
+    Object.freeze({
+      id: 'student-fees',
+      label: 'Fees',
+      href: '/pages/fees.html',
       group: 'Account',
       inline: false,
       desktopPlacement: 'menu-only',
