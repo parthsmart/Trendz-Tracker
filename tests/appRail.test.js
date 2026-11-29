@@ -75,24 +75,22 @@ test('admin and teacher Home keep the element ids their scripts fill in', () => 
   assert.ok(admin.includes('/css/staffHome.css') && teacher.includes('/css/staffHome.css'));
 });
 
-test('student rail groups practice pages under one Practice button, like the phone tab bar', async () => {
+test('student rail has one Practice link to the Practice page, with no pop-out list', async () => {
   const { buildRailLinksHtml } = await import('../js/appRail.js');
   const resolved = resolveRailItems({ role: 'student' }, '/pages/flash.html');
-  const html = buildRailLinksHtml(resolved.layout, resolved.byId);
-  const flyStart = html.indexOf('id="rail-fly-practice"');
-  assert.ok(flyStart > 0, 'Practice flyout panel should be drawn');
-  assert.equal((html.match(/data-rail-pop="practice"/g) || []).length, 1);
-  assert.match(html, /aria-controls="rail-fly-practice"/);
-  assert.match(html, /aria-expanded="false"/);
-  // Practice pages live inside the flyout, not as top-level rail links
-  const flyout = html.slice(flyStart, html.indexOf('</div>\n        </div>', flyStart));
+  const html = buildRailLinksHtml(resolved.layout, resolved.byId, '/pages/flash.html');
+  assert.ok(!html.includes('data-rail-pop'), 'no Practice pop-out button');
+  assert.ok(!html.includes('rail-flyout'), 'no Practice pop-out list');
+  assert.equal(html.split('href="/pages/practice.html"').length - 1, 1, 'one Practice link');
   for (const href of ['/pages/basics.html', '/pages/flash.html', '/pages/memoriad.html', '/pages/oral-rounds.html', '/pages/round-scores.html']) {
-    assert.ok(flyout.includes(`href="${href}"`), `${href} should be in the Practice flyout`);
-    assert.equal(html.split(`href="${href}"`).length - 1, 1, `${href} should appear once`);
+    assert.ok(!html.includes(`href="${href}"`), `${href} should not be in the sidebar`);
   }
-  // The Practice button shows as current when a practice page is open
-  assert.match(html, /class="rail-link rail-fly is-current"/);
-  assert.match(flyout, /href="\/pages\/flash.html" class="rail-fly-link is-current" aria-current="page"/);
+  // Current while a practice mode is open, and on the Practice page itself
+  assert.match(html, /<a href="\/pages\/practice.html" class="rail-link is-current"[^>]*aria-current="page"/);
+  const home = resolveRailItems({ role: 'student' }, '/pages/practice.html');
+  assert.match(buildRailLinksHtml(home.layout, home.byId, '/pages/practice.html'), /href="\/pages\/practice.html" class="rail-link is-current"/);
+  const dash = resolveRailItems({ role: 'student' }, '/pages/student.html');
+  assert.match(buildRailLinksHtml(dash.layout, dash.byId, '/pages/student.html'), /href="\/pages\/practice.html" class="rail-link"/);
 });
 
 test('student rail has Duels, Arena and Store buttons', async () => {
@@ -109,13 +107,14 @@ test('student rail has Duels, Arena and Store buttons', async () => {
   assert.deepEqual(currentIds(resolveRailItems({ role: 'student' }, '/pages/arena.html')), ['student-arena']);
 });
 
-test('a student without Flash access does not see it in the Practice flyout', async () => {
-  const { buildRailLinksHtml } = await import('../js/appRail.js');
-  const resolved = resolveRailItems({ role: 'student', practice_access: { flash: { allowed: false } } }, '/pages/student.html');
-  const html = buildRailLinksHtml(resolved.layout, resolved.byId);
+test('the Practice page only shows the modes a student may use', async () => {
+  const { buildPracticeHubHtml } = await import('../js/practiceHub.js');
+  const { getRoleNavItems } = await import('../js/navConfig.js');
+  const html = buildPracticeHubHtml(getRoleNavItems('student', null, { flash: { allowed: false } }));
   assert.ok(!html.includes('/pages/flash.html'));
-  assert.ok(html.includes('/pages/basics.html'));
-  assert.ok(!/rail-fly is-current/.test(html));
+  assert.ok(html.includes('href="/pages/basics.html"'));
+  assert.ok(html.includes('Jr.MCWC'));
+  assert.match(buildPracticeHubHtml([]), /No practice is open for you right now/);
 });
 
 test('staff rails keep plain links (no flyouts)', async () => {

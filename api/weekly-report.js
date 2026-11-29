@@ -25,6 +25,7 @@ import crypto from 'node:crypto';
 import { getEmailReportConfig, getCronSecret, hasSupabaseAdminConfig } from './_configHelper.js';
 import { buildWeeklyEmail } from './_reportEmail.js';
 import { getAdminClient, getCallerClient, verifyAdminCaller } from './_supabaseAdmin.js';
+import { getFeeEmailConfig, handleFeeNotify } from './_feeEmail.js';
 
 const RESEND_API_URL = 'https://api.resend.com/emails';
 
@@ -697,8 +698,32 @@ async function sendCentreReports(supabase) {
   return results;
 }
 
+async function handleFeeNotifyRequest(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ sent: false, error: 'Method not allowed.' });
+  const token = String(readAuthorizationHeader(req)).replace(/^Bearer\s+/i, '').trim();
+  if (!token) return res.status(401).json({ sent: false, error: 'Unauthorized' });
+  try {
+    const db = getAdminClient();
+    const { data, error } = await db.auth.getUser(token);
+    if (error || !data?.user) return res.status(401).json({ sent: false, error: 'Unauthorized' });
+    let body = req.body;
+    if (typeof body === 'string') {
+      try { body = JSON.parse(body); } catch { body = {}; }
+    }
+    const out = await handleFeeNotify({ body, db, user: data.user, config: getFeeEmailConfig() });
+    return res.status(out.status).json(out.body);
+  } catch (err) {
+    console.error('Fee notify failed:', sanitizeReportError(err, [process.env.RESEND_API_KEY || '']));
+    return res.status(500).json({ sent: false, error: 'Could not send the email.' });
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+
+  // /api/fee-notify (rewritten here so no extra serverless function is needed)
+  const feesQuery = req.query?.fees ?? (typeof req.url === 'string' && /[?&]fees=1(&|$)/.test(req.url) ? '1' : undefined);
+  if (feesQuery) return handleFeeNotifyRequest(req, res);
 
   // =========================================================================
   // 1. GET = Scheduled Cron Run
