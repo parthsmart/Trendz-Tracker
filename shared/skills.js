@@ -344,7 +344,8 @@ export function nextReview(state, outcome, today, level) {
   const fast = outcome.median_ms !== null && outcome.median_ms !== undefined
     && outcome.median_ms <= targetMs(outcome.skill_key, level);
   let next = box;
-  if (acc >= MASTERY_ACCURACY && fast) next = Math.min(GRADUATED_BOX, box + 1);
+  // Moving up needs at least 3 answers in this drill; one lucky answer is not enough.
+  if (acc >= MASTERY_ACCURACY && fast && total >= 3) next = Math.min(GRADUATED_BOX, box + 1);
   else if (acc < 0.7) next = 0;
   const days = Math.max(1, LEITNER_DAYS[next]);
   return { box: next, due_on: addDaysIso(today, days), reviews: (Number(state?.reviews) || 0) + 1, graduated: next >= GRADUATED_BOX };

@@ -1,4 +1,4 @@
--- 52: Skill training — per-skill answers, Leitner boxes, weak-spot drill XP.
+-- 54: Skill training — per-skill answers, Leitner boxes, weak-spot drill XP.
 --
 -- shared/skills.js turns each practice question into a skill key
 -- ("mul:1x1:7x8", "add:2d:carry", "div:4d/2d", "jmcwc:fraction_add", ...).
@@ -125,6 +125,12 @@ BEGIN
   IF v_student IS NULL OR NOT public.skill_can_view(v_student) THEN
     RAISE EXCEPTION 'Access denied' USING ERRCODE = '42501';
   END IF;
+  -- Feature switches (49_feature_flags.sql): any of the three skill features
+  -- lets the viewer read the stats.
+  IF NOT (public.feature_allowed('skill_heatmap') OR public.feature_allowed('weak_spot_drills')
+          OR public.feature_allowed('exam_readiness')) THEN
+    RAISE EXCEPTION 'This feature is switched off' USING ERRCODE = '42501';
+  END IF;
   SELECT level INTO v_level FROM public.profiles WHERE id = v_student;
 
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -189,9 +195,13 @@ DECLARE
   v_correct integer := LEAST(GREATEST(COALESCE(p_correct, 0), 0), LEAST(GREATEST(COALESCE(p_total, 0), 0), 200));
   v_src text;
   v_xp integer := 0;
+  v_had boolean;
 BEGIN
   IF v_uid IS NULL OR NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = v_uid AND role = 'student') THEN
     RAISE EXCEPTION 'Only students can finish a drill' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.feature_allowed('weak_spot_drills') THEN
+    RAISE EXCEPTION 'This feature is switched off' USING ERRCODE = '42501';
   END IF;
   IF jsonb_typeof(COALESCE(p_boxes, '[]'::jsonb)) <> 'array' THEN
     RAISE EXCEPTION 'Invalid drill result' USING ERRCODE = '22023';
@@ -217,9 +227,12 @@ BEGIN
 
   IF v_total > 0 THEN
     v_src := 'drill:' || v_uid::text || ':' || v_day::text;
-    PERFORM public.xp_award(v_uid, 'skill', v_src, 'skill:drill', 'Weak-spot drill',
-      v_correct, v_total, LEAST(GREATEST(COALESCE(p_seconds, 0), 0), 900), v_day, false, NULL, NULL, now());
-    SELECT xp INTO v_xp FROM public.student_xp_events WHERE source = 'skill' AND source_id = v_src AND created_at > now() - interval '5 seconds';
+    v_had := EXISTS (SELECT 1 FROM public.student_xp_events WHERE source = 'skill' AND source_id = v_src);
+    IF NOT v_had THEN
+      PERFORM public.xp_award(v_uid, 'skill', v_src, 'skill:drill', 'Weak-spot drill',
+        v_correct, v_total, LEAST(GREATEST(COALESCE(p_seconds, 0), 0), 900), v_day, false, NULL, NULL, now());
+      SELECT xp INTO v_xp FROM public.student_xp_events WHERE source = 'skill' AND source_id = v_src;
+    END IF;
   END IF;
   RETURN jsonb_build_object('boxes', v_n, 'xp', COALESCE(v_xp, 0));
 END;
