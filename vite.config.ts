@@ -95,6 +95,9 @@ export default defineConfig(({ command }) => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           landing: path.resolve(__dirname, 'landing.html'),
+          about: path.resolve(__dirname, 'about.html'),
+          achievements: path.resolve(__dirname, 'achievements.html'),
+          franchise: path.resolve(__dirname, 'franchise.html'),
           student: path.resolve(__dirname, 'pages/student.html'),
           progress: path.resolve(__dirname, 'pages/progress.html'),
           journey: path.resolve(__dirname, 'pages/journey.html'),
