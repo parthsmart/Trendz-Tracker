@@ -369,7 +369,7 @@ const HOMEWORK_BINDINGS_BACKUP = {
 export const FORBIDDEN_PUBLIC_OR_MIRROR_TABLES = Object.freeze(['jmcwc_payloads', HOMEWORK_BINDINGS_BACKUP.name]);
 
 /**
- * Tables included in the private Main Round backup, including links to homework.
+ * Tables included in the private Jr.MCWC backup, including links to homework.
  */
 export const PRIVATE_JMCWC_BACKUP_TABLES = [...JMCWC_BACKUP_TABLES, HOMEWORK_BINDINGS_BACKUP];
 export const PRIVATE_SERVER_BACKUP_TABLES = [...BACKUP_TABLES, ...PRIVATE_JMCWC_BACKUP_TABLES];
@@ -646,7 +646,7 @@ export function restoreJmcwcTablesFromPrivateBackup(backupPayload) {
         throw new Error('Invalid or duplicate homework session link in private backup.');
       }
       if (ownersByAttempt.has(link.session_id) && ownersByAttempt.get(link.session_id) !== link.student_id) {
-        throw new Error('Homework session link does not match the Main Round attempt owner.');
+        throw new Error('Homework session link does not match the Jr.MCWC attempt owner.');
       }
       linkedIds.add(link.session_id);
     }

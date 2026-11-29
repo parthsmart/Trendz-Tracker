@@ -66,10 +66,10 @@ export const NAV_CONFIG = Object.freeze({
       desktopPlacement: 'inline',
     }),
 
-    // Practice (Main Round top-level inline; Basics, Flash Anzan, Elements, Memoriad in Practice ▾ dropdown on desktop)
+    // Practice (Jr.MCWC top-level inline; Basics, Flash Anzan, Elements, Memoriad in Practice ▾ dropdown on desktop)
     Object.freeze({
       id: 'student-round-scores',
-      label: 'Main Round',
+      label: 'Jr.MCWC',
       href: '/pages/round-scores.html',
       group: 'Practice',
       inline: true,
@@ -109,7 +109,7 @@ export const NAV_CONFIG = Object.freeze({
     }),
     Object.freeze({
       id: 'student-oral-rounds',
-      label: 'Oral Rounds',
+      label: 'Calling Rounds',
       href: '/pages/oral-rounds.html',
       group: 'Practice',
       inline: false,
@@ -529,7 +529,7 @@ export function getRoleNavItems(role, permissions = null, studentAccess = null) 
 
 /**
  * Returns the top-level inline navigation links shown on desktop (>= 1024px).
- * Student: Today, Main Round, Weekly Test, Leaderboard, Monthly Report
+ * Student: Today, Jr.MCWC, Weekly Test, Leaderboard, Monthly Report
  * Admin: Overview, Review, Students, Attendance, Weekly Tests, Leaderboard, Monthly Report, Settings
  * Teacher: Overview, My Students, Attendance, Tasks, Weekly Tests, Review, Monthly Reports
  * @param {'student' | 'teacher' | 'admin'} role
@@ -544,7 +544,7 @@ export function getInlineNavItems(role, permissions = null) {
  * derived strictly from `NAV_CONFIG` so desktop and mobile share one source of truth.
  *
  * Student desktop layout:
- *   Today, Main Round, Practice ▾ (Basics, Flash Anzan, Elements, Memoriad),
+ *   Today, Jr.MCWC, Practice ▾ (Basics, Flash Anzan, Elements, Memoriad),
  *   Weekly Test, Leaderboard, Monthly Report, Notifications bell
  *
  * Admin desktop layout:

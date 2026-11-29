@@ -553,7 +553,7 @@ export function setupHeaderNavigation(profile = null) {
   // Re-apply cached unread notification badge state to newly rendered DOM elements
   syncHeaderMenuNotificationBadge(lastUnreadBadgeState.count, lastUnreadBadgeState.text);
 
-  // Background practice access check for student to omit Flash Anzan / Oral Rounds when hidden
+  // Background practice access check for student to omit Flash Anzan / Calling Rounds when hidden
   if (resolvedRole === 'student' && !profile?.practice_access && profile?.id) {
     import('./studentAccess.js').then(async ({ fetchStudentEffectiveAccess }) => {
       try {

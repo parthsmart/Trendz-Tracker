@@ -503,7 +503,7 @@ export function buildLandingPageViewModel(
   if (isLookupFailure) {
     flatDisabledReason = studentAccess.error || 'Could not verify practice access. Please try again.';
   } else if (!isEligible) {
-    flatDisabledReason = 'Main Round competition practice is currently restricted for your account.';
+    flatDisabledReason = 'Jr.MCWC competition practice is currently restricted for your account.';
   } else if (!assigned) {
     flatDisabledReason = JMCWC_UNASSIGNED_MESSAGE;
   } else if (!paperAvailable) {
@@ -519,13 +519,13 @@ export function buildLandingPageViewModel(
   if (isLookupFailure) {
     categoryDisabledReason = studentAccess.error || 'Could not verify practice access. Please try again.';
   } else if (!isEligible) {
-    categoryDisabledReason = 'Main Round competition practice is currently restricted for your account.';
+    categoryDisabledReason = 'Jr.MCWC competition practice is currently restricted for your account.';
   } else if (!assigned) {
     categoryDisabledReason = JMCWC_UNASSIGNED_MESSAGE;
   } else if (!paperAvailable) {
     categoryDisabledReason = 'Online practice is currently unavailable while papers await publication.';
   } else if (categoryAccessRestricted) {
-    categoryDisabledReason = 'No Main Round categories are currently permitted for your practice access.';
+    categoryDisabledReason = 'No Jr.MCWC categories are currently permitted for your practice access.';
   }
 
   const unfinishedFlatCards = unfinishedFlatAttempts.map((att) => {
@@ -609,7 +609,7 @@ export function buildLandingPageViewModel(
     mainRoundRestrictedMessage: isLookupFailure
       ? studentAccess?.error || 'Could not verify practice access. Please try again.'
       : !isEligible
-        ? 'Main Round competition practice is currently restricted for your account.'
+        ? 'Jr.MCWC competition practice is currently restricted for your account.'
         : null,
     unfinishedFlatCards,
     unfinishedCategoryAttempts,

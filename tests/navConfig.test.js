@@ -135,7 +135,7 @@ test('desktop navigation structure matches Phase 14e pre-14d restoration for stu
   const studentInline = getInlineNavItems('student').map((item) => item.label);
   assert.deepEqual(studentInline, [
     'Today',
-    'Main Round',
+    'Jr.MCWC',
     'Weekly Test',
     'Leaderboard',
     'Monthly Report',
@@ -146,7 +146,7 @@ test('desktop navigation structure matches Phase 14e pre-14d restoration for stu
     studentDesktopEntries.map((e) => (e.type === 'dropdown' ? `${e.label} ▾` : e.item.label)),
     [
       'Today',
-      'Main Round',
+      'Jr.MCWC',
       'Practice ▾',
       'Weekly Test',
       'Leaderboard',
@@ -158,7 +158,7 @@ test('desktop navigation structure matches Phase 14e pre-14d restoration for stu
   const practiceDropdown = studentDesktopEntries.find((e) => e.type === 'dropdown');
   assert.deepEqual(
     practiceDropdown.items.map((i) => i.label),
-    ['Basics', 'Flash Anzan', 'Elements', 'Memoriad', 'Oral Rounds', 'Rush', 'Abacus', 'Simple']
+    ['Basics', 'Flash Anzan', 'Elements', 'Memoriad', 'Calling Rounds', 'Rush', 'Abacus', 'Simple']
   );
 
   const adminInline = getInlineNavItems('admin').map((item) => item.label);
@@ -198,7 +198,7 @@ test('student config includes Practice group, Notifications badge key, Account, 
   assert.ok(practiceGroup, 'Expected Practice group in student nav');
   assert.deepEqual(
     practiceGroup.items.map((i) => i.label),
-    ['Main Round', 'Basics', 'Flash Anzan', 'Elements', 'Memoriad', 'Oral Rounds', 'Rush', 'Abacus', 'Simple']
+    ['Jr.MCWC', 'Basics', 'Flash Anzan', 'Elements', 'Memoriad', 'Calling Rounds', 'Rush', 'Abacus', 'Simple']
   );
 
   const notifItem = NAV_CONFIG.student.find((i) => i.href === '/pages/notifications.html');

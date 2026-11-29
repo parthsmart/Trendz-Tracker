@@ -425,7 +425,7 @@ async function handleStartTodayRound() {
         return;
       }
       if (jmcwcEffectiveAccess.main_round_eligible === false || jmcwcEffectiveAccess.settings?.main_round?.eligible === false) {
-        showToast('error', 'Main Round competition practice is currently restricted for your account.');
+        showToast('error', 'Jr.MCWC competition practice is currently restricted for your account.');
         return;
       }
     } else if (jmcwcEffectiveAccess) {
@@ -434,7 +434,7 @@ async function handleStartTodayRound() {
         return;
       }
       if (jmcwcEffectiveAccess.main_round_eligible === false || jmcwcEffectiveAccess.settings?.main_round?.eligible === false) {
-        showToast('error', 'Main Round competition practice is currently restricted for your account.');
+        showToast('error', 'Jr.MCWC competition practice is currently restricted for your account.');
         return;
       }
     }
@@ -1195,7 +1195,7 @@ async function saveRoundScores() {
       return;
     }
 
-    // Validate student practice access for Main Round
+    // Validate student practice access for Jr.MCWC
     const client = isSupabaseConfigured() ? await getSupabase() : null;
     const accessRes = isSupabaseConfigured()
       ? await fetchStudentEffectiveAccess(currentProfile.id, { supabase: client, isDemo: !isSupabaseConfigured(), DemoDB })
@@ -1205,7 +1205,7 @@ async function saveRoundScores() {
     }
     if (accessRes?.ok) {
       if (accessRes.main_round_eligible === false || accessRes.settings?.main_round?.eligible === false) {
-        throw new Error('You are not currently eligible for Main Round competition practice.');
+        throw new Error('You are not currently eligible for Jr.MCWC competition practice.');
       }
       const roundRule = accessRes.settings?.main_round;
       if (roundRule && roundRule.all === false) {
@@ -1654,7 +1654,7 @@ function showJmcwcAccessRetryBanner(msg) {
     banner.style.alignItems = 'center';
     banner.style.flexWrap = 'wrap';
     banner.style.gap = 'var(--space-2)';
-    const tablist = document.querySelector('div[role="tablist"][aria-label="Main Round Mode"]');
+    const tablist = document.querySelector('div[role="tablist"][aria-label="Jr.MCWC Mode"]');
     if (tablist && tablist.parentNode) {
       tablist.parentNode.insertBefore(banner, tablist.nextSibling);
     } else {
@@ -1667,7 +1667,7 @@ function showJmcwcAccessRetryBanner(msg) {
   banner.innerHTML = `
     <div style="display: flex; align-items: center; gap: var(--space-2);">
       <span class="banner-icon" aria-hidden="true">⚠️</span>
-      <span>${escapeHtml(msg || 'Could not verify Main Round practice access.')}</span>
+      <span>${escapeHtml(msg || 'Could not verify Jr.MCWC practice access.')}</span>
     </div>
     <button type="button" id="btn-retry-jmcwc-access" class="btn btn-outline btn-xs" style="background: var(--bg-surface); font-weight: 700;">
       Retry
@@ -1809,7 +1809,7 @@ function renderJmcwcLandingState() {
 
   if (unassignedBanner && unassignedText) {
     if (vm.mainRoundRestricted) {
-      unassignedText.textContent = vm.mainRoundRestrictedMessage || 'Main Round competition practice is currently restricted for your account.';
+      unassignedText.textContent = vm.mainRoundRestrictedMessage || 'Jr.MCWC competition practice is currently restricted for your account.';
       unassignedBanner.style.display = 'flex';
     } else if (!vm.hasGroup) {
       unassignedText.textContent = vm.unassignedMessage || JMCWC_UNASSIGNED_GROUP_MESSAGE;
@@ -2058,7 +2058,7 @@ function renderCombinedRoundHistory() {
     <tr>
       <td>
         <span class="badge ${item.source === 'Online' ? 'badge-primary' : 'badge-neutral'}">
-          ${escapeHtml(item.source)}
+          ${escapeHtml(item.source === 'Manual' ? 'Logged offline' : item.source)}
         </span>
       </td>
       <td style="font-weight: 700; color: var(--text-main);">

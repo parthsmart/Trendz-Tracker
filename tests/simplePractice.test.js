@@ -137,10 +137,10 @@ describe('score entries', () => {
 
   it('best score per activity: accuracy, then more questions, then less time', () => {
     const best = bestSimpleByActivity([
-      { activity_key: 'table_2', correct: 9, total: 10, time_seconds: 30 },
-      { activity_key: 'table_2', correct: 20, total: 20, time_seconds: 80 },
-      { activity_key: 'table_2', correct: 20, total: 20, time_seconds: 60 },
-      { activity_key: 'mix_2_9', correct: 5, total: 10, time_seconds: null },
+      { activity_key: 'table_2', correct: 9, total: 10, time_seconds: 30, source: 'online' },
+      { activity_key: 'table_2', correct: 20, total: 20, time_seconds: 80, source: 'online' },
+      { activity_key: 'table_2', correct: 20, total: 20, time_seconds: 60, source: 'online' },
+      { activity_key: 'mix_2_9', correct: 5, total: 10, time_seconds: null, source: 'online' },
     ]);
     assert.equal(best.get('table_2').time_seconds, 60);
     assert.equal(best.get('mix_2_9').correct, 5);

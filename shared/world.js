@@ -132,9 +132,9 @@ export const STAGE_KINDS = Object.freeze({
   rounds: { label: 'Abacus rounds', icon: '🎯', href: '/pages/round-scores.html' },
   basics: { label: 'Basics', icon: '➕', href: '/pages/basics.html' },
   flash: { label: 'Flash Anzan', icon: '⚡', href: '/pages/flash.html' },
-  excel: { label: 'Excel-style main round', icon: '📄', href: '/pages/round-scores.html' },
+  excel: { label: 'Excel-style Jr.MCWC', icon: '📄', href: '/pages/round-scores.html' },
   memoriad: { label: 'Memoriad', icon: '🧠', href: '/pages/memoriad.html' },
-  oral: { label: 'Oral set (checked)', icon: '🗣️', href: '/pages/journey.html#oral' },
+  oral: { label: 'Calling set (checked)', icon: '🗣️', href: '/pages/journey.html#oral' },
 });
 
 export const STAGE_ORDER = Object.freeze(['rounds', 'basics', 'flash', 'excel', 'memoriad', 'oral']);
@@ -209,7 +209,7 @@ export const ORAL_PASS_PERCENT = 70;
  *   mul  = multiplication (a-digit x b-digit), like Basics "2dx1d"
  *   div  = exact division (a-digit / b-digit), like Basics "3d/1d"
  *   flash = Flash Anzan: numbers flash one by one, answer the total
- *   oral = Oral round: two numbers read aloud, answer the result
+ *   oral = Calling round: two numbers read aloud, answer the result
  */
 const B = (minutes, sections) => Object.freeze({ minutes, sections: Object.freeze(sections) });
 export const BOSS_BLUEPRINTS = Object.freeze({

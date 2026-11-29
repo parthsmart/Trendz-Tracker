@@ -34,7 +34,7 @@ export const XP_PERIOD_LABELS = {
 };
 
 export const TASK_SPEED_EXPLANATION_TEXT =
-  "Ranked by correct answers per minute in each student's best round on the website. Typed scores, rounds under 20 seconds and rounds under 10 questions do not count.";
+  "Ranked by correct answers per minute in each student's best round on the website. Scores logged offline, rounds under 20 seconds and rounds under 10 questions do not count.";
 
 export const TASK_SPEED_EMPTY_MESSAGE = 'No qualifying rounds in this period.';
 

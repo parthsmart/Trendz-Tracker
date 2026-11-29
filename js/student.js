@@ -40,7 +40,7 @@ import {
 
 /**
  * Re-renders the Practice tiles once the student's practice access is known,
- * so hidden sections (Flash Anzan, Oral Rounds) drop out. Non-blocking.
+ * so hidden sections (Flash Anzan, Calling Rounds) drop out. Non-blocking.
  */
 async function refreshPracticeTilesWithAccess(profile) {
   if (!profile?.id || profile.practice_access) return;

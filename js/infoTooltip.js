@@ -15,7 +15,7 @@
 export const INFO_HELP_TEXTS = {
   accuracy: 'Accuracy = (Correct ÷ Attempted) × 100%. Unattempted questions are not counted as wrong.',
   targetTime: 'Target time is a suggested goal to benchmark your speed, not a timer that stops your practice.',
-  source: 'Recorded by the site: completed interactively online and timed automatically. Typed: manually entered paper practice scores. Legacy: older scores logged before source tracking.',
+  source: 'Recorded by the site: completed interactively online and timed automatically. Logged offline: typed or imported paper practice scores. They stay in your history but never count toward highest records or personal bests. Legacy: older scores logged before source tracking.',
   lockStatus: 'Verified: reviewed and approved by your teacher. Corrected: updated by your teacher. Locked: online practice sessions or entries older than 7 days cannot be modified.',
   streakRules: 'A day counts toward your streak when all assigned tasks for that day are completed. If no tasks are assigned, any completed practice session counts.',
   flashDigits: 'Number of digits in each flashing number (1 to 5 digits).',

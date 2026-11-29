@@ -17,7 +17,7 @@ export const HOMEWORK_ACTIVITY_TYPES = Object.freeze([
   { id: 'flash', label: 'Flash Anzan' },
   { id: 'element', label: 'Elements Worksheet' },
   { id: 'memoriad', label: 'Memoriad Module' },
-  { id: 'round', label: 'Main Round (Scoresheet)' },
+  { id: 'round', label: 'Jr.MCWC (Scoresheet)' },
   { id: 'paper', label: 'Paper Worksheet / Textbook' },
   { id: 'custom', label: 'Custom Homework' },
 ]);

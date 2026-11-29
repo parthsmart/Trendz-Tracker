@@ -525,7 +525,7 @@ describe('Main Round Scoresheet Engine', () => {
 
       // 10 columns with MAX_DATA_COLS_PER_PAGE = 7 should produce 2 pages
       assert.ok(pdfString.includes('/Count 2'), 'Must produce 2 pages for 10 data columns');
-      assert.ok(pdfString.includes('TRENDZ TRACKER - MAIN ROUND SCORESHEET'), 'Must render title on pages');
+      assert.ok(pdfString.includes('TRENDZ TRACKER - JR.MCWC SCORESHEET'), 'Must render title on pages');
       assert.ok(pdfString.includes('Part 1 of 2'), 'Must label horizontal column part 1');
       assert.ok(pdfString.includes('Part 2 of 2'), 'Must label horizontal column part 2');
     });
@@ -719,16 +719,16 @@ describe('Main Round Scoresheet Engine', () => {
   });
 
   describe('10. Student Navigation & Label Consistency', () => {
-    it('verifies student navigation label is "Main Round" and URL remains /pages/round-scores.html', async () => {
+    it('verifies student navigation label is "Jr.MCWC" and URL remains /pages/round-scores.html', async () => {
       const { NAV_CONFIG, getInlineNavItems } = await import('../js/navConfig.js');
 
       const studentNav = NAV_CONFIG.student.find((i) => i.href === '/pages/round-scores.html');
       assert.ok(studentNav, 'Nav item for /pages/round-scores.html must exist');
-      assert.equal(studentNav.label, 'Main Round');
+      assert.equal(studentNav.label, 'Jr.MCWC');
       assert.equal(studentNav.id, 'student-round-scores');
 
       const inlineLabels = getInlineNavItems('student').map((i) => i.label);
-      assert.ok(inlineLabels.includes('Main Round'), 'Inline nav must include Main Round');
+      assert.ok(inlineLabels.includes('Jr.MCWC'), 'Inline nav must include Jr.MCWC');
       assert.ok(!inlineLabels.includes('Round scores'), 'Inline nav must not include Round scores');
     });
   });
@@ -2015,7 +2015,7 @@ describe('Main Round Scoresheet Engine', () => {
         assert.ok(!pdfText.includes('\u2013'), 'Must not contain raw en dash');
 
         // Verify plain punctuation and student name rendered cleanly
-        assert.ok(pdfText.includes('TRENDZ TRACKER - MAIN ROUND SCORESHEET'));
+        assert.ok(pdfText.includes('TRENDZ TRACKER - JR.MCWC SCORESHEET'));
         assert.ok(pdfText.includes('Zoe Rene \\(STU-99\\) | Group: Junior 1'));
       });
     });

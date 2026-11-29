@@ -74,7 +74,7 @@ test('renderSourceChipHtml renders accurate badges for site, typed, and legacy',
 
   const typedChip = renderSourceChipHtml('typed');
   assert.match(typedChip, /chip-unverified/);
-  assert.match(typedChip, /Typed/);
+  assert.match(typedChip, /Logged offline/);
 
   const legacyChip = renderSourceChipHtml('legacy');
   assert.match(legacyChip, /Legacy \/ Unspecified/);

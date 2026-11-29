@@ -1,7 +1,7 @@
 /**
- * Trendz Tracker - Main Round Scoresheet Engine (js/roundScoresheet.js)
+ * Trendz Tracker - Jr.MCWC Scoresheet Engine (js/roundScoresheet.js)
  *
- * Implements the Excel-like scoresheet for Main Round:
+ * Implements the Excel-like scoresheet for Jr.MCWC:
  * 1. Filter by source: 'both' | 'manual' | 'online'
  * 2. Filter by date: 'last7' | 'last30' | 'all' | 'single' | 'range' (Strict India Time)
  * 3. Matrix view models:
@@ -1092,7 +1092,7 @@ export function buildScoresheetPdfBytes(viewModel) {
     ops.push('/F2 11.5 Tf');
     ops.push('0.06 0.09 0.16 rg');
     ops.push(`1 0 0 1 ${LEFT_BOX_X} ${PAGE_H - MARGIN_Y - 18} Tm`);
-    ops.push(`(${pdfEscape('TRENDZ TRACKER - MAIN ROUND SCORESHEET')}) Tj`);
+    ops.push(`(${pdfEscape('TRENDZ TRACKER - JR.MCWC SCORESHEET')}) Tj`);
 
     ops.push('/F1 8.5 Tf');
     ops.push('0.20 0.25 0.35 rg');
@@ -1569,7 +1569,7 @@ export function renderScoresheetToCanvases(viewModel) {
       // Title & Subtitle
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 15px sans-serif';
-      ctx.fillText('Trendz Tracker - Main Round Scoresheet', 36, 48);
+      ctx.fillText('Trendz Tracker - Jr.MCWC Scoresheet', 36, 48);
 
       const partSuffix = chunkCount > 1 ? ` | Part ${chunkIdx + 1} of ${chunkCount} (Rounds ${colStart + 1}-${colEnd})` : '';
       ctx.fillStyle = '#64748b';
@@ -1779,8 +1779,8 @@ export async function shareScoresheet({
 
   const studentName = viewModel.studentInfo?.name || 'Student';
   const studentCode = viewModel.studentInfo?.code || 'STU';
-  const title = `Main Round Scoresheet - ${studentName}`;
-  const text = `Main Round scoresheet for ${studentName} (${studentCode}) · ${viewModel.periodLabel}`;
+  const title = `Jr.MCWC Scoresheet - ${studentName}`;
+  const text = `Jr.MCWC scoresheet for ${studentName} (${studentCode}) · ${viewModel.periodLabel}`;
 
   if (format === 'pdf') {
     const bytes = buildScoresheetPdfBytes(viewModel);
@@ -2674,7 +2674,7 @@ export class ScoresheetController {
         <div class="scoresheet-clean-header" style="${this.isCleanView ? 'display: flex;' : 'display: none;'} justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: #0f172a; color: #ffffff; border-radius: var(--radius-md); margin-bottom: var(--space-4); box-shadow: var(--shadow-md); max-width: 100%; box-sizing: border-box;">
           <div style="min-width: 0; flex: 1 1 auto;">
             <div style="font-weight: 800; font-size: var(--text-sm); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              🧮 Trendz Tracker · Main Round Scoresheet
+              🧮 Trendz Tracker · Jr.MCWC Scoresheet
             </div>
             <div style="font-size: 11px; color: #94a3b8; margin-top: 2px; word-break: break-word;">
               <strong>${escapeHtml(vm.studentInfo.name)}</strong> (${escapeHtml(vm.studentInfo.code)}) · Group: ${escapeHtml(vm.studentInfo.group)} · ${escapeHtml(vm.periodLabel)}
@@ -2803,7 +2803,7 @@ export class ScoresheetController {
         <div class="modal-dialog" style="max-width: 440px;">
           <header class="modal-header">
             <div>
-              <h2 class="modal-title" style="font-size: var(--text-md);">Share Main Round Scoresheet</h2>
+              <h2 class="modal-title" style="font-size: var(--text-md);">Share Jr.MCWC Scoresheet</h2>
               <p class="modal-subtitle" style="font-size: var(--text-xs); margin: 2px 0 0 0;">Choose your preferred format for device sharing.</p>
             </div>
             <button type="button" class="modal-close" id="btn-close-share-dialog" aria-label="Close modal">&times;</button>
