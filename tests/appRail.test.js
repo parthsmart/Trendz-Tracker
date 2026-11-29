@@ -75,22 +75,24 @@ test('admin and teacher Home keep the element ids their scripts fill in', () => 
   assert.ok(admin.includes('/css/staffHome.css') && teacher.includes('/css/staffHome.css'));
 });
 
-test('student rail has one Practice link to the Practice page, with no pop-out list', async () => {
+test('student rail groups practice pages under one Practice button, like the phone tab bar', async () => {
   const { buildRailLinksHtml } = await import('../js/appRail.js');
   const resolved = resolveRailItems({ role: 'student' }, '/pages/flash.html');
-  const html = buildRailLinksHtml(resolved.layout, resolved.byId, '/pages/flash.html');
-  assert.ok(!html.includes('data-rail-pop'), 'no Practice pop-out button');
-  assert.ok(!html.includes('rail-flyout'), 'no Practice pop-out list');
-  assert.equal(html.split('href="/pages/practice.html"').length - 1, 1, 'one Practice link');
+  const html = buildRailLinksHtml(resolved.layout, resolved.byId);
+  const flyStart = html.indexOf('id="rail-fly-practice"');
+  assert.ok(flyStart > 0, 'Practice flyout panel should be drawn');
+  assert.equal((html.match(/data-rail-pop="practice"/g) || []).length, 1);
+  assert.match(html, /aria-controls="rail-fly-practice"/);
+  assert.match(html, /aria-expanded="false"/);
+  // Practice pages live inside the flyout, not as top-level rail links
+  const flyout = html.slice(flyStart, html.indexOf('</div>\n        </div>', flyStart));
   for (const href of ['/pages/basics.html', '/pages/flash.html', '/pages/memoriad.html', '/pages/oral-rounds.html', '/pages/round-scores.html']) {
-    assert.ok(!html.includes(`href="${href}"`), `${href} should not be in the sidebar`);
+    assert.ok(flyout.includes(`href="${href}"`), `${href} should be in the Practice flyout`);
+    assert.equal(html.split(`href="${href}"`).length - 1, 1, `${href} should appear once`);
   }
-  // Current while a practice mode is open, and on the Practice page itself
-  assert.match(html, /<a href="\/pages\/practice.html" class="rail-link is-current"[^>]*aria-current="page"/);
-  const home = resolveRailItems({ role: 'student' }, '/pages/practice.html');
-  assert.match(buildRailLinksHtml(home.layout, home.byId, '/pages/practice.html'), /href="\/pages\/practice.html" class="rail-link is-current"/);
-  const dash = resolveRailItems({ role: 'student' }, '/pages/student.html');
-  assert.match(buildRailLinksHtml(dash.layout, dash.byId, '/pages/student.html'), /href="\/pages\/practice.html" class="rail-link"/);
+  // The Practice button shows as current when a practice page is open
+  assert.match(html, /class="rail-link rail-fly is-current"/);
+  assert.match(flyout, /href="\/pages\/flash.html" class="rail-fly-link is-current" aria-current="page"/);
 });
 
 test('student rail has Duels, Arena and Store buttons', async () => {
@@ -115,6 +117,35 @@ test('the Practice page only shows the modes a student may use', async () => {
   assert.ok(html.includes('href="/pages/basics.html"'));
   assert.ok(html.includes('Jr.MCWC'));
   assert.match(buildPracticeHubHtml([]), /No practice is open for you right now/);
+});
+
+test('the Practice page also lists the other dashboard pages under More', async () => {
+  const { buildMoreHubHtml } = await import('../js/practiceHub.js');
+  const { getRoleNavItems } = await import('../js/navConfig.js');
+  const html = buildMoreHubHtml(getRoleNavItems('student', null, null));
+  for (const href of ['/pages/progress.html', '/pages/weekly-test.html', '/pages/leaderboard.html', '/pages/monthly-report.html']) {
+    assert.ok(html.includes(`href="${href}"`), `${href} should be under More`);
+  }
+  assert.equal(buildMoreHubHtml([]).includes('/pages/weekly-test.html'), false);
+});
+
+test('student dashboard has one Practice button instead of the Practice & More tiles', () => {
+  const html = read('pages/student.html');
+  assert.equal((html.match(/href="\/pages\/practice.html"/g) || []).length, 1);
+  assert.match(html, /id="btn-dash-practice"[^>]*>.*Practice<\/span>/);
+  assert.ok(!html.includes('Practice &amp; More'));
+  assert.ok(!html.includes('class="sh-tiles"'));
+  const home = read('js/studentHome.js');
+  assert.ok(!home.includes('renderPracticeTiles'));
+});
+
+test('a student without Flash access does not see it in the Practice flyout', async () => {
+  const { buildRailLinksHtml } = await import('../js/appRail.js');
+  const resolved = resolveRailItems({ role: 'student', practice_access: { flash: { allowed: false } } }, '/pages/student.html');
+  const html = buildRailLinksHtml(resolved.layout, resolved.byId);
+  assert.ok(!html.includes('/pages/flash.html'));
+  assert.ok(html.includes('/pages/basics.html'));
+  assert.ok(!/rail-fly is-current/.test(html));
 });
 
 test('staff rails keep plain links (no flyouts)', async () => {
