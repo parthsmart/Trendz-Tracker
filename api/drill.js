@@ -25,6 +25,8 @@
  * - { action: 'tournament_check_in', match_id }
  *   Tournaments (api/_tournaments.js): checks the student in to their match and,
  *   once both players are in, starts its live duel. Brackets run in the tournament_* RPCs.
+ * - { action: 'rush_start' | 'rush_submit' }
+ *   Rush mode (api/_rush.js): 1–3 minute sprints, regraded and timed on the server.
  *
  * - { action: 'submit', session_id, answers }
  * - { action: 'journey_start' | 'journey_submit' } (boss rounds and oral sets, see _journey.js)
@@ -74,6 +76,7 @@ import { handleJourneyStart, handleJourneySubmit } from './_journey.js';
 import { handleGhostOptions, handleLiveGhost, handleLiveInvite, handleLiveQueue, handleLiveRematch } from './_liveDuels.js';
 import { handleRoyaleJoin } from './_royale.js';
 import { handleTournamentCheckIn } from './_tournaments.js';
+import { handleRushStart, handleRushSubmit } from './_rush.js';
 
 export const RATE_LIMIT_SETS_PER_HOUR = 60;
 export const EXPIRY_GRACE_SECONDS = 30;
@@ -172,6 +175,14 @@ export default async function handler(req, res) {
 
   if (action === 'submit') {
     return handleSubmitDrill({ body, student, adminSupabase, res });
+  }
+
+  if (action === 'rush_start') {
+    return handleRushStart({ body, student, adminSupabase, res });
+  }
+
+  if (action === 'rush_submit') {
+    return handleRushSubmit({ body, student, adminSupabase, res });
   }
 
   if (action === 'task_leaderboard') {

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rush - Trendz Tracker</title>
+    <meta name="description" content="Rush mode: answer as many quick sums as you can in 1, 2 or 3 minutes on Trendz Tracker." />
+
+    <!-- Design tokens & unified styles -->
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/practiceGames.css" />
+    <script src="/theme-boot.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Trendz Tracker" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar Contract: 3-Zone Navigation -->
+      <header class="app-header">
+        <div class="container header-inner">
+          <!-- Zone 1: Wordmark & Brand -->
+          <a href="/pages/student.html" class="brand-zone">
+            <span class="brand-icon" aria-hidden="true">🧮</span>
+            <span>Trendz Tracker</span>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle Navigation" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Zone 2: Navigation Links -->
+          <nav class="nav-zone" id="student-nav-zone" aria-label="Student Primary Navigation"></nav>
+
+          <!-- Zone 3: User Details & Logout Action -->
+          <div class="actions-zone">
+            <div class="meta-row" style="font-size: var(--text-xs); display: none;" id="user-pill-container">
+              <span id="header-user-name" style="font-weight: 600; color: var(--text-main);">Student</span>
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <span id="header-user-code" class="num" style="color: var(--text-muted);">STU</span>
+            </div>
+            <button type="button" id="btn-header-logout" class="btn btn-outline btn-sm">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Page Content -->
+      <main class="main-content">
+        <div class="container rush-wrap">
+          <div id="config-banner-placeholder"></div>
+          <header class="rush-hero">
+            <h1>⚡ Rush</h1>
+            <p class="rush-dim">Answer as many sums as you can before the clock runs out. A right answer moves on by itself.</p>
+          </header>
+
+          <section class="card rush-card" id="rush-setup" aria-labelledby="rush-setup-title">
+            <h2 class="rush-h2" id="rush-setup-title">Set up your Rush</h2>
+            <div class="rush-field" role="group" aria-labelledby="rush-time-label">
+              <span class="rush-label" id="rush-time-label">Time</span>
+              <div class="rush-seg" id="rush-durations"></div>
+            </div>
+            <div class="rush-field" role="group" aria-labelledby="rush-mix-label">
+              <span class="rush-label" id="rush-mix-label">Sums</span>
+              <div class="rush-seg" id="rush-mixes"></div>
+            </div>
+            <div class="rush-field" role="group" aria-labelledby="rush-variant-label">
+              <span class="rush-label" id="rush-variant-label">Mode</span>
+              <div class="rush-seg" id="rush-variants"></div>
+            </div>
+            <p class="rush-best" id="rush-best" aria-live="polite"></p>
+            <button type="button" class="btn btn-primary rush-go" id="rush-start">Start Rush</button>
+          </section>
+
+          <section class="card rush-card rush-play" id="rush-play" hidden aria-label="Rush in progress">
+            <div class="rush-bar">
+              <span class="rush-timer num" id="rush-timer" aria-label="Time left">1:00</span>
+              <span class="rush-strikes" id="rush-strikes" aria-label="Strikes left"></span>
+              <span class="rush-score num" id="rush-score" aria-live="off">0</span>
+            </div>
+            <div class="rush-prep num" id="rush-prep" aria-live="assertive"></div>
+            <p class="rush-q num" id="rush-q" aria-live="polite"></p>
+            <form class="rush-form" id="rush-form" autocomplete="off">
+              <label class="sr-only" for="rush-answer">Your answer</label>
+              <input id="rush-answer" class="rush-input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" enterkeyhint="next" autocomplete="off" />
+              <button type="button" class="btn btn-outline" id="rush-skip" aria-keyshortcuts="Escape">Skip</button>
+            </form>
+            <p class="rush-dim rush-hint">Right answers move on by themselves. Press Enter to send a wrong one, Esc to skip.</p>
+          </section>
+
+          <section class="card rush-card" id="rush-result" hidden aria-labelledby="rush-result-title" tabindex="-1">
+            <h2 class="rush-h2" id="rush-result-title">Time!</h2>
+            <p class="rush-big num" id="rush-final"></p>
+            <p class="rush-dim" id="rush-final-detail"></p>
+            <p class="rush-pb" id="rush-pb" hidden></p>
+            <div id="rush-saved-anchor"></div>
+            <div class="rush-actions">
+              <button type="button" class="btn btn-primary" id="rush-again">Play again</button>
+              <button type="button" class="btn btn-outline" id="rush-change">Change settings</button>
+            </div>
+          </section>
+
+          <section class="card rush-card" id="rush-board" aria-labelledby="rush-board-title">
+            <h2 class="rush-h2" id="rush-board-title">This week at your level</h2>
+            <p class="rush-dim" id="rush-board-sub"></p>
+            <div id="rush-board-list"><p class="rush-dim">Loading…</p></div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="/js/rush.js"></script>
+  </body>
+</html>
