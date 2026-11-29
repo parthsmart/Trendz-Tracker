@@ -115,6 +115,22 @@ export const NAV_CONFIG = Object.freeze({
       desktopPlacement: 'practice-dropdown',
     }),
     Object.freeze({
+      id: 'student-rush',
+      label: 'Rush',
+      href: '/pages/rush.html',
+      group: 'Practice',
+      inline: false,
+      desktopPlacement: 'practice-dropdown',
+    }),
+    Object.freeze({
+      id: 'student-abacus',
+      label: 'Abacus',
+      href: '/pages/abacus.html',
+      group: 'Practice',
+      inline: false,
+      desktopPlacement: 'practice-dropdown',
+    }),
+    Object.freeze({
       id: 'student-simple',
       label: 'Simple',
       href: '/pages/simple.html',
