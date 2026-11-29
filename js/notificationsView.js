@@ -65,9 +65,10 @@ export function groupNotifications(items) {
   const tests = [];
   const announcements = [];
   const messages = [];
+  const duels = [];
 
   if (!Array.isArray(items)) {
-    return { tests, weeklyTests: tests, announcements, messages };
+    return { tests, weeklyTests: tests, announcements, messages, duels };
   }
 
   for (const item of items) {
@@ -79,6 +80,8 @@ export function groupNotifications(items) {
       announcements.push(item);
     } else if (kind === 'private_message' || kind === 'message' || kind === 'trainer_note' || kind === 'student_message') {
       messages.push(item);
+    } else if (kind === 'duel_turn') {
+      duels.push(item);
     }
   }
 
@@ -87,6 +90,7 @@ export function groupNotifications(items) {
     weeklyTests: tests,
     announcements,
     messages,
+    duels,
   };
 }
 

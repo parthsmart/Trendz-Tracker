@@ -111,6 +111,18 @@
               <div class="card-body" id="group-messages-list" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
             </section>
 
+            <!-- Duel challenges waiting for this student (play-later duels) -->
+            <section class="card" id="group-duels-card" aria-labelledby="group-duels-heading" style="display: none;">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="group-duels-heading" class="card-title" style="display: flex; align-items: center; gap: 6px;">
+                  <span>⚔️</span>
+                  <span>Duel challenges</span>
+                </h2>
+                <span id="group-duels-count" class="num" style="font-size: var(--text-xs); font-weight: 700; color: var(--text-muted);">0</span>
+              </div>
+              <div class="card-body" id="group-duels-list" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+            </section>
+
             <!-- Group 1: Weekly tests -->
             <section class="card" id="group-weekly-tests-card" aria-labelledby="group-weekly-tests-heading">
               <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">

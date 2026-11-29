@@ -1438,16 +1438,16 @@ function applyDuelModeUi() {
   if (bannerPlaceholder) {
     bannerPlaceholder.innerHTML = `
       <div class="banner banner-info" style="margin-bottom: var(--space-4);">
-        <strong>⚔️ Duel</strong> &middot; 1 minute &middot; <strong>one play only</strong>.
+        <div><strong>⚔️ Duel</strong> &middot; timed round &middot; <strong>one play only</strong>.
         You and your classmate get the same questions. Correct answers count first; time only breaks a tie,
-        so take care rather than rush.
+        so take care rather than rush.</div>
       </div>
     `;
   }
   const startBtn = document.getElementById('btn-start-practice');
   if (startBtn && !startBtn.disabled) startBtn.textContent = 'Start the duel';
   const cancel = document.getElementById('setup-cancel-link');
-  if (cancel) cancel.setAttribute('href', '/pages/duels.html');
+  if (cancel) cancel.setAttribute('href', '/pages/duels.html#your-turn');
   for (const id of ['btn-same-mode-again', 'btn-change-mode']) {
     const btn = document.getElementById(id);
     if (btn) btn.style.display = 'none';
@@ -1457,8 +1457,8 @@ function applyDuelModeUi() {
     const link = document.createElement('a');
     link.id = 'btn-duel-back';
     link.className = 'btn btn-primary';
-    link.href = '/pages/duels.html';
-    link.textContent = '⚔️ Back to my duels';
+    link.href = '/pages/duels.html#waiting';
+    link.textContent = '⚔️ Back to Duels';
     again.insertAdjacentElement('afterend', link);
   }
 }

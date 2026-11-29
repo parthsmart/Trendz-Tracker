@@ -128,9 +128,9 @@ function renderNotifications() {
 
   if (loadingEl) loadingEl.style.display = 'none';
 
-  const { tests, announcements, messages = [] } = groupNotifications(allItems);
+  const { tests, announcements, messages = [], duels = [] } = groupNotifications(allItems);
 
-  if (tests.length === 0 && announcements.length === 0 && messages.length === 0) {
+  if (tests.length === 0 && announcements.length === 0 && messages.length === 0 && duels.length === 0) {
     if (groupsWrapper) groupsWrapper.style.display = 'none';
     if (emptyEl) emptyEl.style.display = 'block';
     return;
@@ -149,6 +149,16 @@ function renderNotifications() {
   }
   if (msgListEl && messages.length > 0) {
     msgListEl.innerHTML = messages.map((item) => renderNotificationCardHtml(item)).join('');
+  }
+
+  // Duel challenges waiting for this student (they leave once played, declined or expired)
+  const duelCard = document.getElementById('group-duels-card');
+  const duelListEl = document.getElementById('group-duels-list');
+  const duelCountEl = document.getElementById('group-duels-count');
+  if (duelCountEl) duelCountEl.textContent = String(duels.length);
+  if (duelCard) duelCard.style.display = duels.length > 0 ? 'block' : 'none';
+  if (duelListEl && duels.length > 0) {
+    duelListEl.innerHTML = duels.map((item) => renderNotificationCardHtml(item)).join('');
   }
 
   // 1. Weekly tests group
@@ -245,13 +255,16 @@ function renderNotificationCardHtml(item) {
   const dateChip = formatEventDateChipIST(item.event_date || item.created_at);
   const stageText = stageLabel(item.days_left);
   const isMessage = item.kind === 'private_message';
+  const isDuel = item.kind === 'duel_turn';
   const needsAttention = Boolean(item.needs_attention);
   const isUnread = isMessage && !item.read_at;
   const msgId = item.id || (ref.startsWith('msg:') ? ref.slice(4) : '');
 
   const defaultLink = isMessage
     ? (item.link || '/pages/student.html')
-    : (item.kind === 'announcement' ? '/pages/student.html' : '/pages/weekly-test.html');
+    : isDuel
+      ? '/pages/duels.html#your-turn'
+      : (item.kind === 'announcement' ? '/pages/student.html' : '/pages/weekly-test.html');
   const safeLink = sanitizeNotificationLink(item.link, defaultLink);
 
   // Semantic stage styling
@@ -308,15 +321,15 @@ function renderNotificationCardHtml(item) {
 
       <div style="display: inline-flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
         <a href="${escapeHtml(safeLink)}" class="btn btn-primary btn-sm btn-open-notification" data-msg-id="${escapeHtml(msgId)}" style="text-decoration: none;">
-          Open
+          ${isDuel ? 'Play' : 'Open'}
         </a>
-        <button
+        ${isDuel ? '' : `<button
           type="button"
           class="btn btn-outline btn-sm btn-dismiss-notification"
           data-ref="${escapeHtml(ref)}"
         >
           Dismiss
-        </button>
+        </button>`}
       </div>
     </article>
   `;
