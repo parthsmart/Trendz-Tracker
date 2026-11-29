@@ -171,13 +171,6 @@
 
 /* Practice & More beside the hero */
 .sh-top-side .sh-tiles { gap: 10px; }
-/* Dashboard: one Practice button (opens /pages/practice.html) */
-.sh-practice-btn { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--border-hairline); border-radius: 16px; background: linear-gradient(180deg, #F5F9FF, #EEF4FF); color: var(--text-main); text-decoration: none; font-size: 1.15rem; font-weight: 800; transition: border-color var(--transition-fast), transform var(--transition-fast); }
-.sh-practice-btn:hover { border-color: #93C5FD; transform: translateY(-1px); }
-.sh-practice-btn:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }
-.sh-practice-btn .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--bg-surface); font-size: 24px; }
-.sh-practice-btn .nm { flex: 1; }
-.sh-practice-btn .chev { font-size: 1.5rem; color: var(--text-muted); }
 .sh-top-side .sh-tile { grid-template-rows: 64px auto; }
 
 /* Below 1100px: one column; the right column follows My Day */

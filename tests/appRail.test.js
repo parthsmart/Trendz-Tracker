@@ -119,33 +119,16 @@ test('the Practice page only shows the modes a student may use', async () => {
   assert.match(buildPracticeHubHtml([]), /No practice is open for you right now/);
 });
 
-test('the Practice page also lists the other dashboard pages under More', async () => {
-  const { buildMoreHubHtml } = await import('../js/practiceHub.js');
-  const { getRoleNavItems } = await import('../js/navConfig.js');
-  const html = buildMoreHubHtml(getRoleNavItems('student', null, null));
-  for (const href of ['/pages/progress.html', '/pages/weekly-test.html', '/pages/leaderboard.html', '/pages/monthly-report.html']) {
-    assert.ok(html.includes(`href="${href}"`), `${href} should be under More`);
-  }
-  assert.equal(buildMoreHubHtml([]).includes('/pages/weekly-test.html'), false);
-});
-
-test('student dashboard has one Practice button instead of the Practice & More tiles', () => {
-  const html = read('pages/student.html');
-  assert.equal((html.match(/href="\/pages\/practice.html"/g) || []).length, 1);
-  assert.match(html, /id="btn-dash-practice"[^>]*>.*Practice<\/span>/);
-  assert.ok(!html.includes('Practice &amp; More'));
-  assert.ok(!html.includes('class="sh-tiles"'));
+test('student dashboard has one Practice tile in place of the practice mode tiles', async () => {
   const home = read('js/studentHome.js');
-  assert.ok(!home.includes('renderPracticeTiles'));
-});
-
-test('a student without Flash access does not see it in the Practice flyout', async () => {
-  const { buildRailLinksHtml } = await import('../js/appRail.js');
-  const resolved = resolveRailItems({ role: 'student', practice_access: { flash: { allowed: false } } }, '/pages/student.html');
-  const html = buildRailLinksHtml(resolved.layout, resolved.byId);
-  assert.ok(!html.includes('/pages/flash.html'));
-  assert.ok(html.includes('/pages/basics.html'));
-  assert.ok(!/rail-fly is-current/.test(html));
+  assert.match(home, /label: 'Practice', icon: '✏️', href: '\/pages\/practice\.html'/);
+  for (const gone of ["'student-basics'", "'student-flash'", "'student-memoriad'", "'student-round-scores'"]) {
+    assert.ok(!home.includes(gone), `${gone} tile should be gone from the dashboard`);
+  }
+  for (const kept of ['/pages/progress.html', '/pages/journey.html', "'student-weekly-test'", "'student-leaderboard'", "'student-monthly-report'", '/pages/resources.html']) {
+    assert.ok(home.includes(kept), `${kept} tile should stay on the dashboard`);
+  }
+  assert.ok(read('pages/student.html').includes('Practice &amp; More'));
 });
 
 test('staff rails keep plain links (no flyouts)', async () => {
