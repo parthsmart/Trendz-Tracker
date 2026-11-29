@@ -33,29 +33,10 @@ import { renderLiveDuelHome } from './liveDuelHome.js';
 import { renderMyClassCard } from './myClassCard.js';
 import { renderFeeDueBanner } from './feeBanner.js';
 import {
-  renderPracticeTiles,
   renderHeroIdentity,
   renderMyDay,
   renderComingUp,
 } from './studentHome.js';
-
-/**
- * Re-renders the Practice tiles once the student's practice access is known,
- * so hidden sections (Flash Anzan, Calling Rounds) drop out. Non-blocking.
- */
-async function refreshPracticeTilesWithAccess(profile) {
-  if (!profile?.id || profile.practice_access) return;
-  try {
-    const { fetchStudentEffectiveAccess } = await import('./studentAccess.js');
-    const supabase = !isDemoMode() && isSupabaseConfigured() ? await getSupabase() : null;
-    const res = await fetchStudentEffectiveAccess(profile.id, { supabase, isDemo: isDemoMode(), DemoDB });
-    if (res?.ok && res.settings) {
-      renderPracticeTiles({ ...profile, practice_access: res.settings });
-    }
-  } catch {
-    // Keep the tiles already shown.
-  }
-}
 
 /** The old "Score Sheet & Progress" view now lives on its own page. */
 function redirectOldProgressView() {
@@ -81,8 +62,6 @@ async function initStudentDashboard() {
   renderHeaderUser(loggedInProfile);
   renderStudentHero(loggedInProfile);
   renderHeroIdentity(loggedInProfile);
-  renderPracticeTiles(loggedInProfile);
-  refreshPracticeTilesWithAccess(loggedInProfile);
   setupFullPlanToggle();
 
   loadAndRenderStudentLiveClassCard(currentStudentId);
