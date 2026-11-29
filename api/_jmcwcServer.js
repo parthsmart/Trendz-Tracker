@@ -1051,7 +1051,7 @@ export function createJmcwcServer({
       if (accessRes.main_round_eligible === false || accessRes.settings?.main_round?.eligible === false) {
         throw createHttpError(
           403,
-          'You are not currently eligible for Main Round competition practice.',
+          'You are not currently eligible for Jr.MCWC competition practice.',
           'PRACTICE_ACCESS_RESTRICTED'
         );
       }
@@ -2113,7 +2113,7 @@ export function createJmcwcServer({
     if (accessRes.main_round_eligible === false || accessRes.settings?.main_round?.eligible === false) {
       throw createHttpError(
         403,
-        'You are not currently eligible for Main Round competition practice.',
+        'You are not currently eligible for Jr.MCWC competition practice.',
         'PRACTICE_ACCESS_RESTRICTED'
       );
     }

@@ -510,7 +510,7 @@ export function renderBasicsThisWeek(results = [], categories = [], todayIST, co
                 : '';
               const statusChip = isSite
                 ? `<span class="status-chip chip-verified" style="font-size: 10px;">Recorded by the site</span>${modeChip}`
-                : `<span class="status-chip chip-unverified" style="font-size: 10px;">Typed</span>${modeChip}${entry.verified ? ` <span class="status-chip chip-verified" style="font-size: 10px;">🔒 Verified</span>` : ''}`;
+                : `<span class="status-chip chip-unverified" style="font-size: 10px;" title="Logged offline: does not count toward highest records or personal bests">Logged offline</span>${modeChip}${entry.verified ? ` <span class="status-chip chip-verified" style="font-size: 10px;">🔒 Verified</span>` : ''}`;
               return `
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); padding: 2px 0; flex-wrap: wrap;">
                   <div style="display: flex; align-items: center; gap: 6px;">

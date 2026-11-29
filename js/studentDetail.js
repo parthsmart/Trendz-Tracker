@@ -460,8 +460,8 @@ export async function loadEligibleScoresForStudent(studentId, preselectedId = nu
           const dateStr = j.created_at ? formatDisplayDateIST(j.created_at) : '';
           return {
             id: j.id,
-            type: 'Main Round',
-            label: `[Main Round] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
+            type: 'Jr.MCWC',
+            label: `[Jr.MCWC] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
             timestamp: new Date(j.created_at || 0).getTime(),
           };
         });
@@ -505,8 +505,8 @@ export async function loadEligibleScoresForStudent(studentId, preselectedId = nu
               const dateStr = j.created_at ? formatDisplayDateIST(j.created_at) : '';
               combinedScores.unshift({
                 id: j.id,
-                type: 'Main Round',
-                label: `[Main Round] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
+                type: 'Jr.MCWC',
+                label: `[Jr.MCWC] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
                 timestamp: new Date(j.created_at || 0).getTime(),
               });
             }
@@ -558,8 +558,8 @@ export async function loadEligibleScoresForStudent(studentId, preselectedId = nu
           const dateStr = j.created_at ? formatDisplayDateIST(j.created_at) : '';
           return {
             id: j.id,
-            type: 'Main Round',
-            label: `[Main Round] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
+            type: 'Jr.MCWC',
+            label: `[Jr.MCWC] ${dateStr} - JMCWC Simulator (${j.group_key || 'Championship'})`,
             timestamp: new Date(j.created_at || 0).getTime(),
           };
         });

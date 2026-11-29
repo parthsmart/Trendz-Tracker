@@ -393,7 +393,7 @@ function renderHistory() {
         <tr>
           <td>${escapeHtml(formatDate(r.practiced_on || r.created_at))}</td>
           <td>${escapeHtml(simpleActivityLabel(r.activity_key))}</td>
-          <td><span class="badge ${r.source === 'online' ? 'badge-role' : 'badge-neutral'}">${r.source === 'online' ? 'Online' : 'Offline'}</span></td>
+          <td><span class="badge ${r.source === 'online' ? 'badge-role' : 'badge-neutral'}">${r.source === 'online' ? 'Online' : 'Logged offline'}</span></td>
           <td class="num">${r.correct}/${r.total} · ${pct}%</td>
           <td class="num">${r.time_seconds !== null && r.time_seconds !== undefined ? clock(r.time_seconds) : '–'}</td>
           <td>${canDelete ? `<button type="button" class="btn btn-ghost btn-xs" data-delete-id="${escapeHtml(r.id)}" aria-label="Delete this offline score">Delete</button>` : ''}</td>

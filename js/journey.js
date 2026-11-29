@@ -397,17 +397,17 @@ function questionHtml(q) {
   return '';
 }
 
-const TYPE_LABEL = { add: 'Add & subtract', mul: 'Multiply', div: 'Divide', flash: 'Flash Anzan', oral: 'Oral' };
+const TYPE_LABEL = { add: 'Add & subtract', mul: 'Multiply', div: 'Divide', flash: 'Flash Anzan', oral: 'Calling' };
 
 function renderRun() {
   const r = state.run;
   const host = $('#jy-run');
   if (!r || !host) return;
   const q = r.questions[r.i];
-  host.innerHTML = `<div class="jy-run-backdrop" role="dialog" aria-modal="true" aria-label="${r.kind === 'boss' ? 'Boss round' : 'Oral set'}">
+  host.innerHTML = `<div class="jy-run-backdrop" role="dialog" aria-modal="true" aria-label="${r.kind === 'boss' ? 'Boss round' : 'Calling set'}">
     <div class="card jy-run">
       <div class="jy-row-head">
-        <b>${r.kind === 'boss' ? '🐉 Boss round' : '🗣️ Oral set'} · ${r.i + 1} / ${r.questions.length}</b>
+        <b>${r.kind === 'boss' ? '🐉 Boss round' : '🗣️ Calling set'} · ${r.i + 1} / ${r.questions.length}</b>
         <span class="jy-chip num" id="jy-timer"></span>
       </div>
       <div class="jy-dim">${esc(TYPE_LABEL[q.type] || '')}</div>
@@ -495,7 +495,7 @@ function showResult(res) {
   const by = Object.entries(res.by_type || {}).map(([t, v]) => `<span class="jy-chip">${esc(TYPE_LABEL[t] || t)} ${v.correct}/${v.total}</span>`).join('');
   const head = res.kind === 'boss'
     ? res.passed ? 'Boss defeated! Your teacher will see you are ready.' : `Not this time: ${res.pass_percent}% passes.`
-    : res.passed ? 'Oral set cleared!' : `Score ${res.pass_percent}% to count it.`;
+    : res.passed ? 'Calling set cleared!' : `Score ${res.pass_percent}% to count it.`;
   host.innerHTML = `<div class="jy-run-backdrop" role="dialog" aria-modal="true" aria-label="Result">
     <div class="card jy-run">
       <div class="jy-result-head">

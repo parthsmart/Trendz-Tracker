@@ -1073,7 +1073,7 @@ async function handleDownloadFullExcel() {
       warn ? 'warning' : 'success',
       `Downloaded ${fileName}: ${formatNum(summary.rows)} rows from all ${summary.tables} tables` +
         (schema.auth_users ? ` and ${formatNum(summary.authUsers)} login accounts (no passwords).` : '.') +
-        ' Keep this file private: it contains every student record and Main Round answer keys.' + warn
+        ' Keep this file private: it contains every student record and Jr.MCWC answer keys.' + warn
     );
     showToast('success', `Downloaded ${fileName}`);
     await loadBackupStatus();

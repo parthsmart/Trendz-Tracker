@@ -1,5 +1,5 @@
 /**
- * Trendz Tracker - Oral Rounds page controller (js/oralRoundsPage.js)
+ * Trendz Tracker - Calling Rounds page controller (js/oralRoundsPage.js)
  *
  * Reads each question aloud with the browser's speechSynthesis:
  *   intro ("2 digit times 2 digit") -> first number -> chosen delay -> second number.

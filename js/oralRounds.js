@@ -1,7 +1,7 @@
 /**
- * Trendz Tracker - Oral Rounds pure logic (js/oralRounds.js)
+ * Trendz Tracker - Calling Rounds pure logic (js/oralRounds.js)
  *
- * Oral Rounds is a listening practice: the browser reads a question aloud
+ * Calling Rounds is a listening practice: the browser reads a question aloud
  * ("2 digit times 2 digit", first number, a pause, second number) and the
  * student types the answer.
  *
@@ -12,7 +12,7 @@
  * - settings validation, question generation, speech text and answer checking
  * - a small in-memory session score
  *
- * Oral Rounds never writes results anywhere (no activity_results, no
+ * Calling Rounds never writes results anywhere (no activity_results, no
  * leaderboard, no streaks). The score lives only in the open page.
  */
 
@@ -63,7 +63,7 @@ export function normalizeOralRoundsRule(rule) {
   return { allowed, operations: ops, digits };
 }
 
-/** True when the student may open Oral Rounds and has at least one operation and digit size. */
+/** True when the student may open Calling Rounds and has at least one operation and digit size. */
 export function isOralRoundsAllowed(rule) {
   const r = normalizeOralRoundsRule(rule);
   return r.allowed && r.operations.length > 0 && r.digits.length > 0;
@@ -108,7 +108,7 @@ export function defaultOralSettings(rule) {
  */
 export function validateOralSettings(input, rule) {
   const opts = getOralRoundOptions(rule);
-  if (!opts.allowed) return { ok: false, error: 'Oral Rounds is not available for your practice access.' };
+  if (!opts.allowed) return { ok: false, error: 'Calling Rounds is not available for your practice access.' };
   const operation = String(input?.operation || '').trim().toLowerCase();
   if (!opts.operations.some((o) => o.key === operation)) {
     return { ok: false, error: 'Choose an operation your teacher has allowed.' };

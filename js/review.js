@@ -884,7 +884,7 @@ function renderReviewTable(entries) {
     if (isSite) {
       statusChipsHtml += `<div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;"><span class="status-chip chip-verified" title="Recorded by the site">Recorded by the site</span>${practiceMode ? `<span class="status-chip chip-unverified">${practiceMode}</span>` : ''}</div>`;
     } else {
-      statusChipsHtml += `<div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;"><span class="status-chip chip-unverified" title="Typed by student">Typed</span>${practiceMode ? `<span class="status-chip chip-unverified">${practiceMode}</span>` : ''}</div>`;
+      statusChipsHtml += `<div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;"><span class="status-chip chip-unverified" title="Logged offline (typed by student or teacher). Does not count toward highest records or personal bests.">Logged offline</span>${practiceMode ? `<span class="status-chip chip-unverified">${practiceMode}</span>` : ''}</div>`;
       if (isVerified) {
         statusChipsHtml += `<span class="status-chip chip-verified" title="Verified by teacher">🔒 Verified</span>`;
       }

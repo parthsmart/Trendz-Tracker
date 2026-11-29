@@ -1,7 +1,7 @@
 /**
  * Trendz Tracker — JMCWC paper-style worksheet helpers (js/jmcwcPaper.js)
  *
- * Pure, DOM-free helpers that shape online Main Round practice like the official
+ * Pure, DOM-free helpers that shape online Jr.MCWC practice like the official
  * JMCWC 2026 simulator workbooks (docs/sources/JMCWC-2026-Simulator-*.xlsx):
  * - one sheet per category with the workbook's bilingual German / English heading,
  * - a "Punkte / Points" value beside every question and a "Total value" per sheet,

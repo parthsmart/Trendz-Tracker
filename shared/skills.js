@@ -505,7 +505,7 @@ export function drillOutcomes(answers) {
 // ---------------------------------------------------------------------------
 
 /**
- * Official JMCWC main round (api/_jmcwcBlueprints.js, 2026.4 published papers):
+ * Official Jr.MCWC paper (api/_jmcwcBlueprints.js, 2026.4 published papers):
  * one flat 7200-second paper; per sheet [category, questions, marks].
  * tests/skills.test.js checks this table against the blueprints so it cannot drift.
  */
