@@ -9,7 +9,8 @@
 
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
-import { ITEMS, CARDS, TITLES, CHEST_ODDS } from '../shared/avatarCatalogue.js';
+import { ITEMS, ITEM_META, CARDS, TITLES, CHEST_ODDS, rarityFor } from '../shared/avatarCatalogue.js';
+import { EXTRA_SLOTS } from '../shared/storeArt.js';
 import { lookToken, normalizeLook } from '../shared/avatarArt.js';
 
 async function rpc(name, args = {}) {
@@ -50,6 +51,43 @@ export async function claimChest(kind, period = null) {
   return rpc('chest_claim', { p_kind: kind, p_period: period });
 }
 
+/** Wears (or with null takes off) a pet, runner, victory pose, entrance, abacus skin or sound pack. */
+export async function storeEquip(slot, value) {
+  const r = online() ? await rpc('store_equip', { p_slot: slot, p_value: value }) : demo.equip(slot, value);
+  extrasCache = null;
+  cacheExtras(null);
+  return r;
+}
+
+let extrasCache = null;
+const EXTRAS_KEY = 'tt_store_extras_v1';
+function cacheExtras(v) {
+  try {
+    if (v) globalThis.localStorage?.setItem(EXTRAS_KEY, JSON.stringify(v));
+    else globalThis.localStorage?.removeItem(EXTRAS_KEY);
+  } catch { /* cache only */ }
+}
+
+/** Last known extras without a network call ({ enabled, extras, emote_packs } or null). */
+export function cachedStoreExtras() {
+  if (extrasCache) return extrasCache;
+  try { return JSON.parse(globalThis.localStorage?.getItem(EXTRAS_KEY) || 'null'); } catch { return null; }
+}
+
+/** What the signed-in student wears outside the store. Never throws: falls back to nothing. */
+export async function loadStoreExtras() {
+  if (extrasCache) return extrasCache;
+  const none = { enabled: false, extras: {}, emote_packs: [] };
+  try {
+    const r = online() ? await rpc('my_store_extras') : demo.extras();
+    extrasCache = { ...none, ...(r || {}) };
+  } catch {
+    extrasCache = none;
+  }
+  cacheExtras(extrasCache);
+  return extrasCache;
+}
+
 /** The picture a student shows: avatar token, photo path, or null. */
 export async function shownAvatarRef(studentId = null, photoPath = null) {
   if (!online()) return demo.shown(photoPath);
@@ -69,11 +107,26 @@ const demo = {
   load() {
     let s = null;
     try { s = JSON.parse(globalThis.localStorage?.getItem(DEMO_KEY) || 'null'); } catch { s = null; }
-    return s || { earned: 340, ledger: [], owned: [], style: { mode: 'photo', look: null, token: null, name_color: 'default', banner: 'plain', title: null, showcase: [] }, cards: {}, claims: {} };
+    s = s || { earned: 340, ledger: [], owned: [], style: { mode: 'photo', look: null, token: null, name_color: 'default', banner: 'plain', title: null, showcase: [] }, cards: {}, claims: {} };
+    s.style.extras = s.style.extras || {};
+    return s;
   },
   put(s) { try { globalThis.localStorage?.setItem(DEMO_KEY, JSON.stringify(s)); } catch { /* demo only */ } },
   balance(s) { return s.earned + s.ledger.reduce((a, r) => a + r.delta, 0); },
-  owns(s, key) { const it = ITEMS.find((i) => i[0] === key); return !!it && (it[2] === 0 || s.owned.includes(key)); },
+  meta(key) { const it = ITEMS.find((i) => i[0] === key); return it ? { cost: it[2], rarity: rarityFor(it[2]), unlock: null, how: null, season: null, ...(ITEM_META[key] || {}) } : null; },
+  unlockMet(unlock) { return !!unlock && unlock.startsWith('badge:') && demo.badges.some((b) => b[0] === unlock.slice(6)); },
+  owns(s, key) {
+    const m = demo.meta(key);
+    if (!m) return false;
+    return (m.cost === 0 && !m.unlock) || s.owned.includes(key) || demo.unlockMet(m.unlock);
+  },
+  featured() {
+    const wk = demo.week();
+    const hash = (t) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+    return ITEMS.filter(([key, , cost]) => cost > 0 && !ITEM_META[key]?.unlock && !ITEM_META[key]?.season)
+      .map(([key]) => key).sort((a, b) => hash(`${wk}:${a}`) - hash(`${wk}:${b}`)).slice(0, 5);
+  },
+  price(key) { const m = demo.meta(key); return demo.featured().includes(key) ? Math.round((m.cost * 0.8) / 5) * 5 : m.cost; },
   today() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); },
   week() { const d = new Date(`${demo.today()}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); },
   badges: [['first_round', 'First round', '🎯'], ['pb_10', 'Record breaker', '⚡'], ['rounds_100', '100 rounds', '💯']],
@@ -102,7 +155,13 @@ const demo = {
       coins: { balance: demo.balance(s), practice: s.earned, ledger: demo.balance(s) - s.earned },
       has_photo: false,
       style: { ...s.style },
-      items: ITEMS.map(([key, name, cost]) => ({ key, slot: key.split('.')[0], name, cost, owned: cost === 0 || s.owned.includes(key) })),
+      items: ITEMS.map(([key, name, cost]) => {
+        const m = demo.meta(key);
+        return { key, slot: key.split('.')[0], name, cost, price: demo.price(key), rarity: m.rarity, unlock: m.unlock, how: m.how, season: m.season, featured: demo.featured().includes(key), owned: demo.owns(s, key) };
+      }),
+      extras_enabled: true,
+      season_theme: null,
+      featured: { week: demo.week(), keys: demo.featured(), discount_percent: 20 },
       titles: TITLES.map(([key, name, how]) => ({ key, name, how, earned: titlesEarned.has(key) })),
       badges: demo.badges.map(([key, name, icon]) => ({ key, name, icon })),
       cards: CARDS.map(([key, number, name, rarity, subtitle, fact]) => ({ key, number, name, rarity, subtitle, fact: s.cards[key] ? fact : null, copies: s.cards[key] || 0 })),
@@ -116,11 +175,31 @@ const demo = {
     const it = ITEMS.find((i) => i[0] === key);
     if (!it) throw new Error('This item is not in the shop.');
     if (demo.owns(s, key)) return { item: key, owned: true, already: true, balance: demo.balance(s) };
-    if (demo.balance(s) < it[2]) throw new Error(`You need ${it[2] - demo.balance(s)} more coins for this.`);
-    s.ledger.push({ delta: -it[2], ref: `buy:${key}` });
+    const m = demo.meta(key);
+    if (m.unlock) throw new Error(`You earn this one, you cannot buy it. ${m.how || ''}`.trim());
+    if (m.season) throw new Error(`This comes back in the next ${m.season[0].toUpperCase()}${m.season.slice(1)} season.`);
+    const price = demo.price(key);
+    if (demo.balance(s) < price) throw new Error(`You need ${price - demo.balance(s)} more coins for this.`);
+    s.ledger.push({ delta: -price, ref: `buy:${key}` });
     s.owned.push(key);
     demo.put(s);
-    return { item: key, owned: true, already: false, balance: demo.balance(s) };
+    return { item: key, owned: true, already: false, price, balance: demo.balance(s) };
+  },
+  equip(slot, value) {
+    const s = demo.load();
+    if (!EXTRA_SLOTS.includes(slot)) throw new Error('Unknown shelf.');
+    if (value && value !== 'none') {
+      if (!demo.owns(s, `${slot}.${value}`)) throw new Error('That is not yours yet.');
+      s.style.extras[slot] = value;
+    } else delete s.style.extras[slot];
+    demo.put(s);
+    return { ...s.style.extras };
+  },
+  extras() {
+    const s = demo.load();
+    const extras = Object.fromEntries(Object.entries(s.style.extras).filter(([k, v]) => demo.owns(s, `${k}.${v}`)));
+    const packs = ITEMS.filter(([key]) => key.startsWith('emote_pack.') && demo.owns(s, key)).map(([key]) => key.split('.')[1]);
+    return { enabled: true, extras, emote_packs: packs };
   },
   save(look, mode) {
     const s = demo.load();
@@ -171,7 +250,18 @@ const demo = {
       s.cards[c[0]] = (s.cards[c[0]] || 0) + 1;
       card = { key: c[0], number: c[1], name: c[2], rarity: c[3], subtitle: c[4], fact: c[5] };
     }
-    const result = { kind, period: p, coins, card, duplicate: dup, duplicate_coins: dupCoins };
+    let item = null;
+    if (Math.random() * 100 < (cfg.item_chance || 0)) {
+      let roll = Math.random() * 100; let rarity = 'common';
+      for (const r of ['legendary', 'epic', 'rare', 'common']) { roll -= cfg.rarity[r]; if (roll < 0) { rarity = r; break; } }
+      const pool = ITEMS.filter(([key, , cost]) => cost > 0 && !ITEM_META[key]?.unlock && !ITEM_META[key]?.season && rarityFor(cost) === rarity && !s.owned.includes(key));
+      if (pool.length) {
+        const [key, name] = pool[Math.floor(Math.random() * pool.length)];
+        item = { key, slot: key.split('.')[0], name, rarity };
+        s.owned.push(key);
+      }
+    }
+    const result = { kind, period: p, coins, card, item, duplicate: dup, duplicate_coins: dupCoins };
     s.claims[`${kind}|${p}`] = result;
     s.ledger.push({ delta: coins + dupCoins, ref: `chest:${kind}:${p}` });
     demo.put(s);

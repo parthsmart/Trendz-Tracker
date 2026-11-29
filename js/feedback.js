@@ -18,6 +18,7 @@
 
 import { getPrefs, onPrefsChange } from './prefs.js';
 import { musicAllowed } from '../shared/studentPrefs.js';
+import { SOUND_PACKS } from '../shared/storeArt.js';
 
 export const CUES = Object.freeze(['correct', 'wrong', 'start', 'tick', 'finish', 'pb', 'levelup', 'win', 'chest']);
 
@@ -151,9 +152,31 @@ function playNote(ac, out, at, [t, freq, dur, wave, gain, slideTo]) {
 // The owner's sound_music switch (js/featureFlags.js) silences everything.
 const switchedOff = () => globalThis.__ttSoundOff === true;
 
-export function playSound(name) {
+// A sound pack bought in the store replaces only the 'correct' sound. The store page
+// keeps the worn pack in localStorage (js/avatarStore.js), so no network call here.
+function wornSoundPack() {
+  try {
+    const v = JSON.parse(globalThis.localStorage?.getItem('tt_store_extras_v1') || 'null');
+    return v && v.enabled ? v.extras?.sound_pack || null : null;
+  } catch {
+    return null;
+  }
+}
+
+export function soundSpecFor(name, pack = null) {
+  if (name === 'correct' && pack && SOUND_PACKS[pack]) return SOUND_PACKS[pack];
+  return SOUND_SPECS[name];
+}
+
+/** Store preview: plays a pack's 'correct' sound, only if the student has sound on. */
+export function previewSoundPack(pack) {
+  if (!getPrefs()?.sound) return false;
+  return playSound('correct', pack || 'classic');
+}
+
+export function playSound(name, pack = undefined) {
   if (switchedOff()) return false;
-  const spec = SOUND_SPECS[name];
+  const spec = soundSpecFor(name, pack === undefined ? wornSoundPack() : pack);
   if (!spec) return false;
   const ac = audio();
   if (!ac) return false;
