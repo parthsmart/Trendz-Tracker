@@ -53,7 +53,7 @@
           <!-- Demo Mode Banner Placeholder -->
           <div id="config-banner-placeholder"></div>
 
-          <!-- Student Home: hero and My Day on the left; Practice & More, live class and Coming up on the right. -->
+          <!-- Student Home: hero and My Day on the left; the Practice button, live class and Coming up on the right. -->
           <div class="sh-home">
           <div class="sh-top">
           <div class="sh-top-main">
@@ -133,12 +133,12 @@
 
           </div> <!-- /sh-top-main -->
 
-          <!-- Right column: Practice & More, Live Duels, then today's live class and what's coming up -->
+          <!-- Right column: the Practice button, Live Duels, then today's live class and what's coming up -->
           <aside class="sh-side sh-top-side" aria-label="Practice and more">
-            <section aria-labelledby="practice-more-heading">
-              <div class="sh-sec-h"><h2 id="practice-more-heading">Practice &amp; More</h2></div>
-              <nav class="sh-tiles" id="sh-tiles" aria-label="Practice and more"></nav>
-            </section>
+            <!-- One Practice button; the Practice page lists every practice mode and the other pages (js/practiceHub.js) -->
+            <nav class="sh-practice" id="sh-tiles" aria-label="Practice">
+              <a class="sh-practice-btn" id="btn-dash-practice" href="/pages/practice.html"><span class="ic" aria-hidden="true">✏️</span><span class="nm">Practice</span><span class="chev" aria-hidden="true">›</span></a>
+            </nav>
             <!-- Live duels: who is online now, with a play button (filled by js/liveDuelHome.js) -->
             <section class="ldh" id="live-duel-home" data-feature="dash_live_duels live_duels" aria-labelledby="ldh-title" hidden></section>
             <!-- My class: positive moments at my level + friend requests (js/myClassCard.js) -->

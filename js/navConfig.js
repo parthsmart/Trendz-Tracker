@@ -41,7 +41,7 @@ export const NAV_STAGE_AND_PUBLIC_ALLOWLIST = Object.freeze([
   '/pages/memoriad-play.html',
   '/pages/live-room.html',
   '/pages/live-duel.html',
-  '/pages/progress.html', // Progress tile in Practice & More on the student home
+  '/pages/progress.html', // Progress card on the Practice page (and Progress links)
   '/pages/student-detail.html',
   '/pages/certificate.html',
   '/pages/report.html',

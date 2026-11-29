@@ -5,8 +5,8 @@
  * - Desktop (>= 1024px): a 76px icon rail. Every page opens with it closed; ☰ opens a
  *   232px sidebar with labels and groups over the page (the content never shifts), and
  *   clicking outside it, pressing Escape or following a link closes it again.
- *   Students get one Practice button that opens the Practice page (/pages/practice.html),
- *   which lists every practice mode. The avatar
+ *   Students get one Practice button (like the phone tab bar) that opens the practice
+ *   pages beside the rail, or as a group under it when the sidebar is open. The avatar
  *   opens a profile preview beside the rail (photo, level, XP, streak and links).
  * - Below 1024px: a slim top bar (brand, bell, account) and a bottom tab bar. Tabs that
  *   hold several pages open a sheet (students: Practice and More; staff: More).
@@ -54,8 +54,7 @@ const ROLE_LAYOUTS = {
       { id: 'student-monthly-report', short: 'Report', icon: '📊', group: 'Results' },
     ],
     flyouts: {
-      // One Practice button: it opens the Practice page, which lists every practice mode.
-      practice: { icon: '✏️', short: 'Practice', label: 'Practice', href: '/pages/practice.html' },
+      practice: { icon: '✏️', short: 'Practice', label: 'Practice' },
     },
     tabs: [
       { sheet: 'practice', icon: '✏️', label: 'Practice', ids: ['student-basics', 'student-flash', 'student-elements', 'student-memoriad', 'student-oral-rounds', 'student-simple', 'student-round-scores'] },
@@ -197,9 +196,7 @@ const fmtNum = (v) => Math.round(Number(v) || 0).toLocaleString('en-IN');
  * @param {object} layout - ROLE_LAYOUTS entry
  * @param {Map<string, object>} byId - from resolveRailItems
  */
-export function buildRailLinksHtml(layout, byId, pathname = typeof window !== 'undefined' ? window.location.pathname : '') {
-  const cleanPath = String(pathname || '').split('?')[0].split('#')[0];
-  const isCurrentHref = (href) => Boolean(href) && cleanPath.endsWith(href);
+export function buildRailLinksHtml(layout, byId) {
   const flyouts = layout.flyouts || {};
   const drawn = new Set();
   let lastGroup = null;
@@ -217,13 +214,6 @@ export function buildRailLinksHtml(layout, byId, pathname = typeof window !== 'u
       const key = r.in;
       const f = flyouts[key];
       const kids = layout.rail.filter((k) => k.in === key && byId.has(k.id));
-      if (f.href) {
-        // A single link: current on its own page and on every page it groups.
-        const cur = kids.some((k) => byId.get(k.id).current) || isCurrentHref(f.href);
-        out.push(`${groupHtml(r.group)}<a href="${f.href}" class="rail-link${cur ? ' is-current' : ''}" title="${esc(f.label)}"${cur ? ' aria-current="page"' : ''}>
-          <span class="ic" aria-hidden="true">${f.icon}</span><span class="short">${esc(f.short)}</span><span class="full">${esc(f.label)}</span></a>`);
-        continue;
-      }
       const cur = kids.some((k) => byId.get(k.id).current);
       const kidsHtml = kids
         .map((k) => {
