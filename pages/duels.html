@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Duels - Trendz Tracker</title>
-    <meta name="description" content="Challenge a classmate to a duel on Trendz Tracker." />
+    <meta name="description" content="Challenge a classmate or friend to a duel on Trendz Tracker." />
 
     <!-- Design tokens & unified styles -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -61,28 +61,74 @@
           <div id="config-banner-placeholder"></div>
           <header class="ar-hero">
             <h1>⚔️ Duels</h1>
-            <p class="ar-dim">Challenge a classmate at your level to the same 1-minute round. Correct answers decide the winner; time only breaks a tie. <a href="/pages/arena.html">Open the Arena ›</a></p>
+            <p class="ar-dim">Race your classmates and friends on the same questions. Correct answers decide the winner; time only breaks a tie.</p>
           </header>
 
-          <a class="card ar-panel ld-entry" href="/pages/live-duel.html">
-            <span class="ld-entry-ic" aria-hidden="true">⚡</span>
-            <span><strong>Live duel</strong><span class="ar-dim">Race a classmate right now, both on the same questions. Watch each other's progress live.</span></span>
-            <span class="btn btn-primary btn-sm">Play live</span>
-          </a>
-
-          <section class="card ar-panel" id="panel-duels">
-            <div id="ar-duels-student">
-              <h2>My duels</h2>
-              <div id="ar-duel-list"><p class="ar-dim">Loading…</p></div>
-              <h2 class="ar-h2">Challenge a classmate</h2>
-              <div id="ar-duel-form-wrap"></div>
+          <section class="card dl-section" id="play" aria-labelledby="dl-play-h">
+            <h2 id="dl-play-h" class="dl-h">Play now</h2>
+            <div class="dl-play">
+              <a class="dl-tile is-main" href="/pages/live-duel.html" data-feature="live_duels">
+                <span class="dl-tile-ic" aria-hidden="true">⚡</span>
+                <span><b>Live duel</b><small>Quick match with a student at your level, right now.</small></span>
+              </a>
+              <a class="dl-tile" href="/pages/live-duel.html?mode=ghost" data-feature="ghost_race">
+                <span class="dl-tile-ic" aria-hidden="true">👻</span>
+                <span><b>Ghost race</b><small>Beat your best run or the week's top.</small></span>
+              </a>
+              <a class="dl-tile" href="/pages/live-duel.html?mode=royale" data-feature="battle_royale">
+                <span class="dl-tile-ic" aria-hidden="true">👑</span>
+                <span><b>Battle royale</b><small>Many players, last one standing.</small></span>
+              </a>
+              <a class="dl-tile" href="/pages/live-duel.html?mode=tourney" data-feature="tournaments">
+                <span class="dl-tile-ic" aria-hidden="true">🏆</span>
+                <span><b>Tournaments</b><small>Brackets with check-in times.</small></span>
+              </a>
+              <a class="dl-tile" href="/pages/arena.html" data-feature="leagues">
+                <span class="dl-tile-ic" aria-hidden="true">🏟️</span>
+                <span><b>Arena</b><small>Weekly leagues, class vs class and rewards.</small></span>
+              </a>
             </div>
-            <p class="ar-dim" id="ar-duels-staff" hidden>Students challenge classmates at their own level to the same 1-minute basics round. Correct answers decide the winner; time only breaks a tie. <a href="/pages/live-duel.html">See live duels and flags ›</a></p>
+          </section>
+
+          <div id="dl-student">
+            <section class="card dl-section" id="challenge" aria-labelledby="dl-challenge-h">
+              <h2 id="dl-challenge-h" class="dl-h">Challenge someone</h2>
+              <p class="dl-hint">Online now? They get a live challenge. Offline? They get it in their notifications and play when they next sign in.</p>
+              <div class="dl-picker-bar">
+                <div class="dl-filters" role="group" aria-label="Show">
+                  <button type="button" class="dl-chip is-on" data-filter="all" aria-pressed="true">Everyone</button>
+                  <button type="button" class="dl-chip" data-filter="friends" aria-pressed="false">Friends</button>
+                  <button type="button" class="dl-chip" data-filter="online" aria-pressed="false">Online</button>
+                </div>
+                <input type="search" class="input dl-search" id="dl-search" placeholder="Search by name" aria-label="Search classmates and friends" />
+              </div>
+              <div id="dl-people" class="dl-people-wrap"><p class="dl-empty">Loading…</p></div>
+              <form id="dl-send" class="dl-send-box" aria-live="polite"></form>
+            </section>
+
+            <section class="card dl-section" id="your-turn" aria-labelledby="dl-turn-h">
+              <h2 id="dl-turn-h" class="dl-h">Your turn <span class="dl-count num" id="dl-turn-count"></span></h2>
+              <div id="dl-turn"><p class="dl-empty">Loading…</p></div>
+            </section>
+
+            <details class="card dl-section dl-fold" id="waiting">
+              <summary class="dl-h">Waiting for them <span class="dl-count num" id="dl-wait-count"></span></summary>
+              <div id="dl-wait"></div>
+            </details>
+
+            <details class="card dl-section dl-fold" id="results">
+              <summary class="dl-h">Recent results <span class="dl-count num" id="dl-results-count"></span></summary>
+              <div id="dl-results"></div>
+            </details>
+          </div>
+
+          <section class="card dl-section" id="dl-staff" hidden>
+            <p class="ar-dim">Students challenge classmates and friends at their own level, live or to play later. Correct answers decide the winner; time only breaks a tie. <a href="/pages/live-duel.html">See live duels and flags ›</a></p>
           </section>
         </div>
       </main>
     </div>
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
-    <script type="module" src="/js/arena.js"></script>
+    <script type="module" src="/js/duels.js"></script>
   </body>
 </html>

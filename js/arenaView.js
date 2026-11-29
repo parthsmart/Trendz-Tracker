@@ -283,7 +283,7 @@ export function buildArenaSummaryHtml(s, viewer = bandViewer()) {
     parts.push(`<a class="ar-chip" href="/pages/arena.html#league">${esc(lg.icon)} ${esc(lg.name)} league · ${esc(where)}${zone}</a>`);
   }
   const duels = Number(s.duels_to_play) || 0;
-  parts.push(`<a class="ar-chip${duels ? ' is-hot' : ''}" href="/pages/duels.html">⚔️ ${duels ? `${formatXp(duels)} duel${duels === 1 ? '' : 's'} to play` : 'Challenge a classmate'}</a>`);
+  parts.push(`<a class="ar-chip${duels ? ' is-hot' : ''}" href="/pages/duels.html#${duels ? 'your-turn' : 'challenge'}">⚔️ ${duels ? `${formatXp(duels)} duel${duels === 1 ? '' : 's'} to play` : 'Challenge a classmate'}</a>`);
   parts.push('<a class="ar-chip" href="/pages/arena.html#classes">🏫 Class vs class</a>');
   if (Number(s.rewards_available) > 0) {
     parts.push(`<a class="ar-chip" href="/pages/store.html">🎁 ${formatXp(s.reward_balance)} XP to spend</a>`);

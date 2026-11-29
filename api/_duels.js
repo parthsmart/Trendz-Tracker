@@ -11,6 +11,8 @@ import { parseBasicsCategoryName } from './_drills.js';
 import { isBlockedPair } from './_socialBlocks.js';
 
 export const DUEL_SECONDS = 60;
+/** Lengths a challenger may pick for a play-later duel (both players get the same). */
+export const DUEL_DURATIONS = Object.freeze([60, 120, 180]);
 export const DUELS_PER_DAY = 3;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,7 +46,14 @@ function fail(statusCode, error, code) {
   return { ok: false, statusCode, error, code };
 }
 
-/** { action: 'duel_create', opponent_id, category_id } */
+/** The duel length from the request: one of DUEL_DURATIONS, 60 when missing, null when not allowed. */
+export function duelSecondsFrom(value) {
+  if (value === undefined || value === null || value === '') return DUEL_SECONDS;
+  const sec = Number(value);
+  return DUEL_DURATIONS.includes(sec) ? sec : null;
+}
+
+/** { action: 'duel_create', opponent_id, category_id, seconds? } */
 export async function handleDuelCreate({ body, student, adminSupabase, res }) {
   const opponentId = String(body.opponent_id || '').trim();
   const categoryId = String(body.category_id || '').trim();
@@ -53,6 +62,10 @@ export async function handleDuelCreate({ body, student, adminSupabase, res }) {
   }
   if (opponentId === student.id) {
     return res.status(400).json({ error: 'You cannot duel yourself.' });
+  }
+  const seconds = duelSecondsFrom(body.seconds);
+  if (seconds === null) {
+    return res.status(400).json({ error: 'Choose 1, 2 or 3 minutes.' });
   }
 
   const { data: pair } = await adminSupabase
@@ -109,7 +122,7 @@ export async function handleDuelCreate({ body, student, adminSupabase, res }) {
       category_id: category.id,
       category_name: category.name,
       seed: newDuelSeed(),
-      seconds: DUEL_SECONDS,
+      seconds,
     })
     .select('id')
     .single();

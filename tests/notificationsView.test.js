@@ -85,12 +85,14 @@ describe('notificationsView pure helpers (Phase 13b)', () => {
         weeklyTests: [],
         announcements: [],
         messages: [],
+        duels: [],
       });
       assert.deepEqual(groupNotifications(null), {
         tests: [],
         weeklyTests: [],
         announcements: [],
         messages: [],
+        duels: [],
       });
     });
 

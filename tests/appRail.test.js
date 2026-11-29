@@ -95,16 +95,18 @@ test('student rail groups practice pages under one Practice button, like the pho
   assert.match(flyout, /href="\/pages\/flash.html" class="rail-fly-link is-current" aria-current="page"/);
 });
 
-test('student rail has its own Duels and Store buttons, and no Arena button', async () => {
+test('student rail has Duels, Arena and Store buttons', async () => {
   const { buildRailLinksHtml } = await import('../js/appRail.js');
   const resolved = resolveRailItems({ role: 'student' }, '/pages/duels.html');
   assert.equal(resolved.byId.get('student-duels').href, '/pages/duels.html');
+  assert.equal(resolved.byId.get('student-arena').href, '/pages/arena.html');
   assert.equal(resolved.byId.get('student-store').href, '/pages/store.html');
   assert.deepEqual(currentIds(resolved), ['student-duels']);
   const html = buildRailLinksHtml(resolved.layout, resolved.byId);
   assert.match(html, /<a href="\/pages\/duels.html" class="rail-link is-current"/);
+  assert.match(html, /<a href="\/pages\/arena.html" class="rail-link"/);
   assert.match(html, /<a href="\/pages\/store.html" class="rail-link"/);
-  assert.ok(!html.includes('/pages/arena.html'), 'the Arena is reached from the league pill in My XP');
+  assert.deepEqual(currentIds(resolveRailItems({ role: 'student' }, '/pages/arena.html')), ['student-arena']);
 });
 
 test('a student without Flash access does not see it in the Practice flyout', async () => {
@@ -162,12 +164,12 @@ test('profile preview progress block shows tier, XP, streak and rank', async () 
   assert.match(buildProfileXpHtml({ total_xp: 0 }, { name: 'Legend', icon: '🌟', pct: 100, toNext: 0, nextName: null }), /Top tier reached/);
 });
 
-test('Duels and Store pages reuse the Arena script with only their own panel', () => {
+test('Duels has its own page script; Store reuses the Arena script with only its panel', () => {
   const duels = read('pages/duels.html');
   const store = read('pages/store.html');
-  assert.ok(duels.includes('id="panel-duels"') && !duels.includes('id="panel-rewards"') && !duels.includes('role="tablist"'));
+  assert.ok(duels.includes('src="/js/duels.js"') && !duels.includes('id="panel-duels"') && !duels.includes('role="tablist"'));
   assert.ok(store.includes('id="panel-rewards"') && store.includes('id="ar-item-form"') && !store.includes('id="panel-duels"'));
-  for (const page of [duels, store]) assert.ok(page.includes('src="/js/arena.js"'));
+  assert.ok(store.includes('src="/js/arena.js"'));
   const vite = read('vite.config.ts');
   assert.ok(vite.includes("pages/duels.html") && vite.includes("pages/store.html"));
 });

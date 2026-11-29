@@ -230,8 +230,8 @@ describe('home card and certificates', () => {
 });
 
 describe('wiring', () => {
-  it('keeps the arena out of the student menu (reached from the My XP league pill) and in the admin settings hub', () => {
-    assert.equal(NAV_CONFIG.student.find((i) => i.id === 'student-arena'), undefined);
+  it('puts the arena back in the student menu and keeps it in the admin settings hub', () => {
+    assert.equal(NAV_CONFIG.student.find((i) => i.id === 'student-arena')?.href, '/pages/arena.html');
     assert.ok(SETTINGS_ENTRIES.some((e) => e.href === '/pages/arena.html'));
   });
 
