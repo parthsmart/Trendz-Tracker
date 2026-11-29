@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fix my weak spots - Trendz Tracker</title>
+    <meta
+      name="description"
+      content="A short daily drill built from your weakest skills, with spaced review."
+    />
+    <meta property="og:title" content="Fix my weak spots - Trendz Tracker" />
+    <meta
+      property="og:description"
+      content="A short daily drill built from your weakest skills, with spaced review."
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/theme-boot.js"></script>
+    <style>
+      .wd-wrap { max-width: 640px; margin: 0 auto; }
+      .wd-skills { display: grid; gap: 8px; margin: var(--space-4) 0; padding: 0; list-style: none; }
+      .wd-skills li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--bg-surface-subtle, rgba(0,0,0,.03)); }
+      .wd-why { font-size: var(--text-xs); color: var(--text-muted); text-align: right; }
+      .wd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: var(--space-3); font-weight: 700; }
+      .wd-bar { height: 6px; border-radius: 999px; background: rgba(0,0,0,.08); overflow: hidden; margin-bottom: var(--space-4); }
+      .wd-bar > span { display: block; height: 100%; width: 0; background: var(--brand-primary, #4f46e5); transition: width .25s linear; }
+      .wd-q { font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; text-align: center; margin: var(--space-4) 0; letter-spacing: .02em; word-break: break-word; }
+      .wd-form { display: flex; gap: 8px; }
+      .wd-form input { flex: 1; min-width: 0; font-size: 1.5rem; text-align: center; padding: 10px; }
+      .wd-feedback { min-height: 1.5em; text-align: center; margin-top: var(--space-3); font-weight: 600; }
+      .wd-ok { color: #15803d; } .wd-no { color: #b91c1c; }
+      .wd-result { display: grid; gap: 8px; margin: var(--space-4) 0; padding: 0; list-style: none; }
+      .wd-result li { padding: 10px 12px; border-radius: 10px; background: var(--bg-surface-subtle, rgba(0,0,0,.03)); }
+      .wd-stat { display: flex; justify-content: center; gap: var(--space-5); text-align: center; margin: var(--space-4) 0; flex-wrap: wrap; }
+      .wd-stat strong { display: block; font-size: 1.75rem; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="container header-inner">
+          <a href="/pages/student.html" class="brand-zone">
+            <span class="brand-icon" aria-hidden="true">🧮</span>
+            <span>Trendz Tracker</span>
+          </a>
+          <nav class="nav-zone" id="student-nav-zone" aria-label="Student Primary Navigation"></nav>
+          <div class="actions-zone">
+            <button type="button" id="btn-header-logout" class="btn btn-outline btn-sm">Sign Out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="container wd-wrap">
+          <div id="config-banner-placeholder"></div>
+
+          <section id="wd-intro" class="card" style="padding: var(--space-5);" aria-labelledby="wd-title">
+            <span class="badge badge-role">Daily drill · 3 minutes</span>
+            <h1 id="wd-title" style="margin: 8px 0 4px;">Fix my weak spots</h1>
+            <p style="color: var(--text-muted); margin: 0;">Today's questions come from the skills that need you most. Get a skill right and fast on a few different days and it graduates.</p>
+            <ul id="wd-skill-list" class="wd-skills" aria-label="Skills in today's drill"><li>Loading your skills…</li></ul>
+            <button type="button" id="wd-start" class="btn btn-primary" style="width: 100%;" disabled>Start drill</button>
+            <p style="font-size: var(--text-xs); color: var(--text-muted); margin: var(--space-3) 0 0;">XP is earned once a day for this drill. Wrong answers show the right answer so you learn as you go.</p>
+          </section>
+
+          <section id="wd-play" class="card" style="padding: var(--space-5);" hidden aria-live="polite">
+            <div class="wd-top"><span id="wd-clock">3:00</span><span id="wd-count">0 answered</span></div>
+            <div class="wd-bar"><span id="wd-time-fill"></span></div>
+            <div id="wd-skill-name" style="text-align:center;color:var(--text-muted);font-size:var(--text-sm);"></div>
+            <div id="wd-question" class="wd-q num"></div>
+            <form id="wd-form" class="wd-form" autocomplete="off">
+              <input id="wd-answer" class="form-input num" inputmode="numeric" aria-label="Your answer" />
+              <button type="submit" class="btn btn-primary">Next</button>
+            </form>
+            <div id="wd-feedback" class="wd-feedback" role="status"></div>
+            <button type="button" id="wd-finish" class="btn btn-outline btn-sm" style="margin-top: var(--space-3);">Finish now</button>
+          </section>
+
+          <section id="wd-done" class="card" style="padding: var(--space-5);" hidden aria-labelledby="wd-done-title">
+            <h2 id="wd-done-title" style="margin: 0;">Drill done!</h2>
+            <div class="wd-stat"><div><strong id="wd-score">0/0</strong>right</div><div><strong id="wd-xp">+0</strong>XP</div></div>
+            <ul id="wd-result-list" class="wd-result"></ul>
+            <p id="wd-save" style="font-size: var(--text-sm); color: var(--text-muted);"></p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a class="btn btn-primary" href="/pages/progress.html">See my skills</a>
+              <a class="btn btn-outline" href="/pages/student.html">Home</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="/js/skillsPage.js"></script>
+  </body>
+</html>
