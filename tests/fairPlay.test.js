@@ -30,6 +30,9 @@ import { fairPlayNoticeText } from '../js/fairPlayNotice.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const MIGRATION = read('supabase/migrations/42_fair_play_guardrails.sql');
+// Later migrations seed more kinds (52: rush), so the seed check reads them too.
+const SEEDS = `${MIGRATION}
+${read('supabase/migrations/52_rush_mode.sql')}`;
 const ROLLBACK = read('supabase/rollbacks/42_fair_play_guardrails_rollback.sql');
 
 describe('shared fair-play checker', () => {
@@ -102,7 +105,7 @@ describe('shared fair-play checker', () => {
     for (const t of DEFAULT_FAIR_PLAY_THRESHOLDS) {
       const v = (x) => (x === null ? 'NULL' : String(x));
       const row = `('${t.kind}', '${t.key}', '${t.level}', ${v(t.reject_spq)}, ${v(t.flag_spq)}, ${v(t.max_correct)}`;
-      assert.ok(MIGRATION.includes(row), `migration seeds ${row}`);
+      assert.ok(SEEDS.includes(row), `migration seeds ${row}`);
     }
   });
 
