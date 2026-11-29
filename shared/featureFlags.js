@@ -44,6 +44,8 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'dash_daily_challenge', label: 'Daily challenge', group: 'Home blocks', default: 'everyone', paths: [] },
   { key: 'dash_stars', label: 'Stars of the month', group: 'Home blocks', default: 'everyone', paths: [] },
   // Being built now: only the owner sees them until switched to everyone.
+  { key: 'fees', label: 'Fees (UPI)', group: 'Fees', default: 'owner_only', paths: ['/pages/fees.html'] },
+  { key: 'fee_due_banner', label: 'Fee due banner', group: 'Fees', default: 'off', paths: [] },
   { key: 'weak_spot_drills', label: 'Weak-spot drills', group: 'Coming soon', default: 'owner_only', paths: ['/pages/skills.html'] },
   { key: 'skill_heatmap', label: 'Skill heatmap', group: 'Coming soon', default: 'owner_only', paths: [] },
   { key: 'exam_readiness', label: 'Exam readiness', group: 'Coming soon', default: 'owner_only', paths: [] },

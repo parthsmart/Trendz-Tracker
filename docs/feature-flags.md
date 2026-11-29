@@ -38,7 +38,8 @@ hidden pages automatically.
 
    Keys are `snake_case`, at most 48 characters. New, unfinished features start as
    `owner_only`; the owner flips them to `everyone` when ready. Already reserved:
-   `weak_spot_drills`, `skill_heatmap`, `exam_readiness`, `rush_mode`, `virtual_abacus`.
+   `weak_spot_drills`, `skill_heatmap`, `exam_readiness`, `rush_mode`, `virtual_abacus`,
+   `fees`, `fee_due_banner`.
 
 2. **Registry entry.** Add the same key to `FEATURE_REGISTRY` in `shared/featureFlags.js`,
    with `default` equal to the seeded state and `paths` listing any page that belongs
