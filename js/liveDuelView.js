@@ -8,6 +8,16 @@
 import { bandViewer, rankOrBandHtml } from './friendlyBands.js';
 import { LIVE_DUEL_EMOTES, liveDuelTier, raceLanePercent } from '../shared/liveDuel.js';
 import { avatarHtml } from './avatars.js';
+import { EMOTE_PACKS, runnerSvg } from '../shared/storeArt.js';
+
+const PACK_EMOTES = Object.assign({}, ...Object.values(EMOTE_PACKS));
+
+/** Icon for a base or pack emote key ('' when unknown). */
+export function emoteIcon(key) {
+  const k = String(key ?? '');
+  return Object.prototype.hasOwnProperty.call(LIVE_DUEL_EMOTES, k) ? LIVE_DUEL_EMOTES[k]
+    : Object.prototype.hasOwnProperty.call(PACK_EMOTES, k) ? PACK_EMOTES[k] : '';
+}
 
 export function esc(value) {
   return String(value ?? '')
@@ -42,19 +52,21 @@ export function buildQuestionHtml(q) {
 }
 
 /** Two race lanes: me and the opponent, sized against the leader. */
-export function buildLanesHtml({ myName = 'You', otherName = 'Opponent', mine = 0, theirs = 0, ghost = false }) {
+export function buildLanesHtml({ myName = 'You', otherName = 'Opponent', mine = 0, theirs = 0, ghost = false, myRunner = null }) {
+  const skin = myRunner ? runnerSvg(myRunner, 'Your runner') : '';
   const lane = (who, name, n, other, cls) => `
     <div class="ld-lane ${cls}">
       <div class="ld-lane-head"><span class="ld-lane-name">${esc(name)}</span><span class="ld-lane-n num">${n}</span></div>
       <div class="ld-track" role="progressbar" aria-label="${esc(who)} correct answers" aria-valuenow="${n}">
-        <div class="ld-fill" style="width:${raceLanePercent(n, other)}%"><span class="ld-runner" aria-hidden="true">${cls === 'is-me' ? '🏃' : ghost ? '👻' : '🏃'}</span></div>
+        <div class="ld-fill" style="width:${raceLanePercent(n, other)}%"><span class="ld-runner${cls === 'is-me' && skin ? ' ld-runner-skin' : ''}" aria-hidden="true">${cls === 'is-me' ? skin || '🏃' : ghost ? '👻' : '🏃'}</span></div>
       </div>
     </div>`;
   return lane('Your', myName, mine, theirs, 'is-me') + lane('Their', otherName, theirs, mine, 'is-other');
 }
 
-export function buildEmoteBarHtml(muted = false) {
-  const buttons = Object.entries(LIVE_DUEL_EMOTES)
+export function buildEmoteBarHtml(muted = false, packs = []) {
+  const extra = (packs || []).flatMap((p) => Object.entries(EMOTE_PACKS[p] || {}));
+  const buttons = [...Object.entries(LIVE_DUEL_EMOTES), ...extra]
     .map(([key, icon]) => `<button type="button" class="ld-emote" data-emote="${key}" aria-label="Send ${key}">${icon}</button>`)
     .join('');
   return `${buttons}<button type="button" class="ld-mute" data-mute aria-pressed="${muted}">${muted ? '🔇 Emotes off' : '🔔 Emotes on'}</button>`;

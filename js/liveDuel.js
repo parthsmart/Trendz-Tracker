@@ -18,6 +18,8 @@ import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { celebrate } from './motion.js';
 import { cue, practiceStarted, practiceEnded } from './feedback.js';
+import { loadStoreExtras } from './avatarStore.js';
+import { STORE_FX_CSS, fxHtml } from '../shared/storeArt.js';
 import { getDuelHub } from './duelPresence.js';
 import { ensureAvatarStyles, signAvatarUrls } from './avatars.js';
 import { enterRoyale, loadRoyaleHome, royaleBusy, setupRoyale } from './royale.js';
@@ -32,7 +34,6 @@ import {
   GHOST_WAIT_SECONDS,
   LIVE_DUEL_GRACE_SECONDS,
   LIVE_DUEL_MIN_MS_PER_ANSWER,
-  LIVE_DUEL_EMOTES,
   LIVE_DUEL_RESYNC_MS,
   answerRefusalMessage,
   raceInputState,
@@ -42,6 +43,7 @@ import {
 import {
   buildBoardHtml,
   buildEmoteBarHtml,
+  emoteIcon,
   buildGhostOptionsHtml,
   buildInvitesHtml,
   buildLanesHtml,
@@ -413,8 +415,9 @@ function startRace() {
   $('ld-vs').textContent = `vs ${d.other?.name || 'Opponent'}${d.other?.ghost ? '' : d.other?.rating ? ` (${d.other.rating})` : ''}`;
   $('ld-cat').textContent = d.category_name || '';
   $('ld-emotes').hidden = Boolean(d.other?.ghost);
-  $('ld-emotes').innerHTML = buildEmoteBarHtml(st.muted);
+  $('ld-emotes').innerHTML = buildEmoteBarHtml(st.muted, st.extras?.emote_packs);
   renderLanes();
+  playStoreFx('entrance', $('ld-race'));
   renderQuestion();
 
   // Everything on this screen comes from the server times on each tick, so a page
@@ -523,6 +526,7 @@ function renderLanes() {
     mine: st.mine,
     theirs: st.theirs,
     ghost: Boolean(d.other?.ghost),
+    myRunner: st.extras?.extras?.runner,
   });
 }
 
@@ -576,10 +580,11 @@ function flash(ok) {
 }
 
 function showEmote(key, cls) {
-  if (st.muted || !LIVE_DUEL_EMOTES[key]) return;
+  const icon = emoteIcon(key);
+  if (st.muted || !icon) return;
   const bubble = document.createElement('div');
   bubble.className = `ld-bubble ${cls}`;
-  bubble.textContent = LIVE_DUEL_EMOTES[key];
+  bubble.textContent = icon;
   $('ld-race').appendChild(bubble);
   setTimeout(() => bubble.remove(), 1800);
 }
@@ -594,7 +599,7 @@ function setupRaceActions() {
     if (mute) {
       st.muted = !st.muted;
       try { localStorage.setItem(MUTE_KEY, st.muted ? '1' : '0'); } catch { /* private mode */ }
-      $('ld-emotes').innerHTML = buildEmoteBarHtml(st.muted);
+      $('ld-emotes').innerHTML = buildEmoteBarHtml(st.muted, st.extras?.emote_packs);
       return;
     }
     const btn = e.target.closest('[data-emote]');
@@ -607,6 +612,17 @@ function setupRaceActions() {
 }
 
 /* ------------------------------------------------------------ Results */
+
+/** A victory pose or entrance effect the student wears from the store (nothing if none). */
+function playStoreFx(kind, host) {
+  const key = st.extras?.extras?.[kind];
+  const html = host && key ? fxHtml(kind, key) : null;
+  if (!html) return;
+  ensureRunnerCss();
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  host.insertAdjacentHTML('beforeend', html);
+  setTimeout(() => host.querySelector(':scope > .sfx')?.remove(), 1800);
+}
 
 async function settle() {
   if (st.settling || !st.duel) return;
@@ -637,11 +653,13 @@ function showResults() {
     mine: Number(d.me?.correct) || 0,
     theirs: Number(d.other?.correct) || 0,
     ghost: Boolean(d.other?.ghost),
+    myRunner: st.extras?.extras?.runner,
   });
   $('ld-results-body').innerHTML = buildResultHtml(d);
   practiceEnded({ cue: d.result !== 'won' });
   if (d.result === 'won') {
     celebrate('big', $('ld-results-body'));
+    playStoreFx('victory', $('ld-results-body'));
     cue('win');
   }
   // Watch for the other player's rematch request or the new duel.
@@ -703,6 +721,14 @@ function setupStaffActions() {
 
 /* --------------------------------------------------------------- Init */
 
+function ensureRunnerCss() {
+  if (document.getElementById('sfx-style')) return;
+  const css = document.createElement('style');
+  css.id = 'sfx-style';
+  css.textContent = `${STORE_FX_CSS}.ld-runner-skin svg{width:28px;height:28px;display:block}`;
+  document.head.appendChild(css);
+}
+
 async function initLiveDuelPage() {
   const viewer = await requireAuth(['student', 'teacher', 'admin']);
   if (!viewer) return;
@@ -714,6 +740,7 @@ async function initLiveDuelPage() {
   }
   st.supabase = await getSupabase();
   try { st.muted = localStorage.getItem(MUTE_KEY) === '1'; } catch { st.muted = false; }
+  if (viewer.role === 'student') loadStoreExtras().then((x) => { st.extras = x; ensureRunnerCss(); });
 
   const tournamentDeps = {
     rpc,

@@ -11,6 +11,8 @@
 
 import { requireAuth } from './guard.js';
 import { cue } from './feedback.js';
+import { loadStoreExtras } from './avatarStore.js';
+import { abacusSkinCss } from '../shared/storeArt.js';
 import {
   ABACUS_DEFAULT_RODS,
   abacusValue,
@@ -255,6 +257,19 @@ function anzanCheck() {
 
 /* ------------------------------------------------------------------ input */
 
+/** Colours from an abacus skin bought in the store (the wooden one needs nothing). */
+async function applyAbacusSkin() {
+  const { extras } = await loadStoreExtras();
+  const key = extras?.abacus_skin;
+  const css = key ? abacusSkinCss(key) : '';
+  if (!css) return;
+  const tag = document.createElement('style');
+  tag.id = 'ab-skin-style';
+  tag.textContent = css;
+  document.head.appendChild(tag);
+  $('ab-frame')?.setAttribute('data-skin', key);
+}
+
 function setupBeadInput() {
   const frame = $('ab-frame');
   let drag = null;
@@ -406,6 +421,7 @@ async function initAbacusPage() {
   if (!viewer) return;
   state.level = viewer.level || 'KA-1';
   readPrefs();
+  if (viewer.role === 'student') applyAbacusSkin();
   state.rods = emptyRods(state.rodCount);
   state.activeRod = state.rodCount - 1;
   setupBeadInput();

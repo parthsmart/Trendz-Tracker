@@ -19,6 +19,11 @@ cached for offline use. Each sound is a few oscillator notes defined in `SOUND_S
 | `win` | Duel won (live or classic) | Short fanfare into a chord | 1.05 s | 40-60-40-60-120 |
 | `chest` | Chest opens in the store | Whoosh, then twinkles and a chord | 0.76 s | 15-30-15-30-15-30-60 |
 
+**Store sound packs.** A student can buy a sound pack in the store (Chime, Arcade, Marimba,
+Star) that replaces only the `correct` sound. The notes live in `SOUND_PACKS` in
+`shared/storeArt.js`, written for this project under the same licence. The pack plays only
+when the student already has sound on; it never turns sound on by itself.
+
 Pages fire a cue by importing `cue()` from `js/feedback.js`, or without importing anything:
 
 ```js
