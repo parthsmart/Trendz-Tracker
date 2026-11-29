@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Abacus - Trendz Tracker</title>
+    <meta name="description" content="A virtual soroban abacus with free play, set-the-number, KA sums and Anzan practice on Trendz Tracker." />
+
+    <!-- Design tokens & unified styles -->
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/practiceGames.css" />
+    <script src="/theme-boot.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Trendz Tracker" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar Contract: 3-Zone Navigation -->
+      <header class="app-header">
+        <div class="container header-inner">
+          <!-- Zone 1: Wordmark & Brand -->
+          <a href="/pages/student.html" class="brand-zone">
+            <span class="brand-icon" aria-hidden="true">🧮</span>
+            <span>Trendz Tracker</span>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle Navigation" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Zone 2: Navigation Links -->
+          <nav class="nav-zone" id="student-nav-zone" aria-label="Student Primary Navigation"></nav>
+
+          <!-- Zone 3: User Details & Logout Action -->
+          <div class="actions-zone">
+            <div class="meta-row" style="font-size: var(--text-xs); display: none;" id="user-pill-container">
+              <span id="header-user-name" style="font-weight: 600; color: var(--text-main);">Student</span>
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <span id="header-user-code" class="num" style="color: var(--text-muted);">STU</span>
+            </div>
+            <button type="button" id="btn-header-logout" class="btn btn-outline btn-sm">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Page Content -->
+      <main class="main-content">
+        <div class="container ab-wrap">
+          <div id="config-banner-placeholder"></div>
+          <header class="ab-hero">
+            <h1>🧮 Abacus</h1>
+            <p class="ab-dim">A soroban on screen: tap or slide the beads. Use it to practise, then learn to see it in your head.</p>
+          </header>
+
+          <nav class="ab-tabs" role="tablist" aria-label="Abacus modes" id="ab-tabs"></nav>
+
+          <section class="card ab-card" aria-labelledby="ab-task-title">
+            <div class="ab-task" id="ab-task">
+              <h2 class="ab-h2" id="ab-task-title">Free play</h2>
+              <p class="ab-prompt num" id="ab-prompt" aria-live="polite"></p>
+              <p class="ab-feedback" id="ab-feedback" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="ab-frame-wrap" id="ab-frame-wrap">
+              <div class="ab-frame" id="ab-frame" role="group" aria-label="Soroban abacus"></div>
+            </div>
+
+            <div class="ab-readout" id="ab-readout-row">
+              <span class="ab-dim">Shows</span> <output class="ab-value num" id="ab-value" aria-live="polite">0</output>
+            </div>
+
+            <div class="ab-controls">
+              <div class="ab-actions" id="ab-actions"></div>
+              <details class="ab-settings">
+                <summary>Settings</summary>
+                <label class="ab-set">Rods <input type="range" id="ab-rods" min="5" max="13" step="1" value="7" aria-describedby="ab-rods-out" /> <output id="ab-rods-out" class="num">7</output></label>
+                <label class="ab-set"><input type="checkbox" id="ab-hint" checked /> Show the number on the abacus</label>
+                <label class="ab-set" id="ab-fade-row">Fade over <input type="number" id="ab-fade" min="2" max="20" step="1" value="6" class="num" /> questions (Anzan)</label>
+                <p class="ab-dim ab-keys">Keyboard: ←/→ choose a rod, ↑/↓ add or take one bead, 0–9 set the rod, Backspace clears it.</p>
+              </details>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="/js/abacus.js"></script>
+  </body>
+</html>

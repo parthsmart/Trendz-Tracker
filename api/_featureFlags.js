@@ -19,6 +19,7 @@ export const DRILL_ACTION_FEATURES = Object.freeze({
   ghost_options: 'ghost_race',
   royale_join: 'battle_royale',
   tournament_check_in: 'tournaments',
+  rush_start: 'rush_mode',
 });
 
 export const FEATURE_OFF_MESSAGE = 'This feature is switched off for now.';
