@@ -86,6 +86,7 @@ import { submitHomeworkCompletion } from './homeworkData.js';
 import { showToast } from './toast.js';
 import { showFairPlayNotice } from './fairPlayNotice.js';
 import { showRoundRewards } from './xpRewards.js';
+import { logSkillAnswers } from './skillData.js';
 
 const STORAGE_PREFIX = 'trendz_memoriad_settings_v1_';
 
@@ -2563,6 +2564,7 @@ async function submitCurrentSession(finishedBy = lastFinishedBy || 'finish') {
       }
     }
     lastSubmissionResult = response;
+    logMemoriadSkills(response);
     showFairPlayNotice(response);
     lastSubmissionError = null;
 
@@ -2718,6 +2720,26 @@ export function deriveMemoriadSaveBanner(
     saved: false,
     emptyExpiry: false,
   };
+}
+
+/**
+ * Logs answered Memoriad questions for skill tracking (js/skillData.js).
+ * The stage lets students move between cards, so each answer gets the
+ * average time: used seconds ÷ answered questions.
+ */
+function logMemoriadSkills(res) {
+  const rows = Array.isArray(res?.detail) ? res.detail.filter((r) => r && r.attempted) : [];
+  if (!rows.length) return;
+  const moduleKey = res.module || activeModuleKey;
+  const avgMs = Number(res.used_seconds) > 0 ? (Number(res.used_seconds) * 1000) / rows.length : null;
+  logSkillAnswers('memoriad', rows.map((row) => {
+    const idx = (Number(row.index) || 1) - 1;
+    const q = sessionData?.questions?.[idx];
+    let item = { question: row.question_summary };
+    if (moduleKey === 'calendar') item = { skill_key: 'memoriad:calendar' };
+    else if (moduleKey === 'additions' && Array.isArray(q)) item = { question: { numbers: q.map(Number) } };
+    return { ...item, correct: row.correct === true, ms: avgMs };
+  }));
 }
 
 function renderResultsView() {
