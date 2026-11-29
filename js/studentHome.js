@@ -3,7 +3,7 @@
  *
  * Presentation only for /pages/student.html (H1 layout):
  * - "My Day" split view: today's to-do tasks + active homework, with a detail pane
- * - (The "Practice & More" tiles are now one Practice button in pages/student.html.)
+ * - "Practice & More" tiles
  * - "Coming up" panel: upcoming weekly tests, homework due dates, reminders
  *
  * It reads data that js/student.js already loads; it never writes data itself.
@@ -11,6 +11,9 @@
  * to-do and homework tracking parameters stay exactly as before.
  */
 
+import { getRoleNavItems } from './navConfig.js';
+import { PRACTICE_MODE_IDS } from './practiceHub.js';
+import { isHrefHiddenForStudent } from '../shared/featureFlags.js';
 import { escapeHtml } from './dashboardComponents.js';
 import { taskLink, isTaskActivityAvailable, flashSummary } from './todoForm.js';
 import { progressText } from './todoProgress.js';
@@ -78,6 +81,41 @@ export function renderHeroIdentity(profile) {
   if (firstEl) firstEl.textContent = first;
   const shortEl = document.getElementById('student-level-short');
   if (shortEl) shortEl.textContent = levelShort(profile?.level);
+}
+
+function allowedNavItems(profile) {
+  const access = profile?.practice_access || profile?.access || null;
+  return getRoleNavItems('student', null, access);
+}
+
+/* --------------------------------------------------------------------------
+ * Practice & More tiles
+ * ------------------------------------------------------------------------ */
+const TILES = [
+  { id: 'progress', label: 'Progress', icon: '📈', href: '/pages/progress.html' },
+  { id: 'journey', label: 'Journey', icon: '🏝️', href: '/pages/journey.html' },
+  // One Practice tile for every practice mode; the Practice page lists them (js/practiceHub.js)
+  { id: 'practice', label: 'Practice', icon: '✏️', href: '/pages/practice.html', practice: true },
+  { id: 'student-weekly-test', label: 'Weekly Test', icon: '📝' },
+  { id: 'student-leaderboard', label: 'Leaderboard', icon: '🏆' },
+  { id: 'student-monthly-report', label: 'Report', icon: '📊' },
+  { id: 'resources', label: 'Resources', icon: '📚', href: '/pages/resources.html' },
+];
+
+export function renderPracticeTiles(profile, containerId = 'sh-tiles') {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const byId = new Map(allowedNavItems(profile).map((i) => [i.id, i]));
+  const anyPractice = PRACTICE_MODE_IDS.some((id) => byId.has(id));
+  container.innerHTML = TILES.filter((t) => {
+    if (t.practice) return anyPractice;
+    return t.href ? !isHrefHiddenForStudent(t.href) : byId.has(t.id);
+  })
+    .map((t) => {
+      const href = t.href || byId.get(t.id).href;
+      return `<a class="sh-tile" href="${href}"><span class="art" aria-hidden="true">${t.icon}</span><span class="nm">${escapeHtml(t.label)}</span></a>`;
+    })
+    .join('');
 }
 
 /* --------------------------------------------------------------------------

@@ -248,9 +248,8 @@ describe('wiring', () => {
     assert.match(progress, /src="\/js\/progress\.js"/);
     const vite = fs.readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
     assert.match(vite, /pages\/progress\.html/);
-    // Progress is a card on the Practice page (opened from the dashboard's Practice button)
-    const hub = fs.readFileSync(new URL('../js/practiceHub.js', import.meta.url), 'utf8');
-    assert.match(hub, /label: 'Progress', href: '\/pages\/progress\.html'/);
+    const tiles = fs.readFileSync(new URL('../js/studentHome.js', import.meta.url), 'utf8');
+    assert.match(tiles, /label: 'Progress', icon: '📈', href: '\/pages\/progress\.html'/);
   });
 
   it('backs up the new tables and builds the new pages', () => {

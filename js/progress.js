@@ -4,7 +4,7 @@
  * The student's score sheet, progress charts, this week by section (Basics, Flash Anzan,
  * Elements, Memoriad, Attendance) and learning resources. This used to be the
  * "Score Sheet & Progress" view on the student home; it is reached from the
- * "Progress" card on the Practice page.
+ * "Progress" tile in Practice & More.
  *
  * Like /pages/student.html it ALWAYS shows the logged-in student's own data and
  * never reads a student id from the URL.
