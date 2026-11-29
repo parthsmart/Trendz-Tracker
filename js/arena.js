@@ -5,22 +5,19 @@
  * (same seeded 1-minute round for two classmates), Class vs class (average XP per
  * student) and Rewards (spend XP on small prizes collected at the centre).
  * Students play; teachers and admins can look at every league; admins run the shop.
- * Every number comes from the database; duels go through POST /api/drill.
- * pages/duels.html and pages/store.html reuse this file with only their own panel.
+ * Every number comes from the database.
+ * pages/store.html reuses this file with only its own panel; duels have js/duels.js.
  */
 
 import { requireAuth } from './guard.js';
 import { showToast } from './toast.js';
 import { getSupabase } from './supabaseClient.js';
-import { isSupabaseConfigured } from './config.js';
 import { ensureXpStyles, escapeXpHtml as esc } from './xpRewards.js';
 import { ensureAvatarStyles, signAvatarUrls } from './avatars.js';
 import { celebrate, celebrateOnce } from './motion.js';
 import { cue } from './feedback.js';
 import {
   buildClassVsClassHtml,
-  buildDuelFormHtml,
-  buildDuelListHtml,
   buildLeagueHtml,
   buildRewardAdminHtml,
   buildRewardShopHtml,
@@ -29,7 +26,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const ALL_TABS = ['league', 'duels', 'classes', 'rewards'];
-// The Arena page holds every panel; Duels (duels.html) and Store (store.html) hold one each.
+// The Arena page holds every panel; Store (store.html) holds one.
 let TABS = ALL_TABS;
 const state = { viewer: null, isStudent: false, isAdmin: false, loaded: new Set(), period: 'week', staffTier: 1, adminData: null };
 
@@ -44,21 +41,6 @@ async function rpc(name, args = {}) {
   } catch (err) {
     return { data: null, error: err?.message || 'Something went wrong.' };
   }
-}
-
-async function drillApi(body) {
-  if (!isSupabaseConfigured()) throw new Error('Duels need the online database.');
-  const supabase = await getSupabase();
-  const { data } = await supabase.auth.getSession();
-  const token = data?.session?.access_token;
-  const resp = await fetch('/api/drill', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(body),
-  });
-  const json = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(json.error || 'Something went wrong.');
-  return json;
 }
 
 /* --------------------------------------------------------------- Tabs */
@@ -111,56 +93,8 @@ async function loadLeague() {
 
 /* -------------------------------------------------------------- Duels */
 
-async function loadDuels() {
-  if (!state.isStudent) {
-    $('ar-duels-student').hidden = true;
-    $('ar-duels-staff').hidden = false;
-    return;
-  }
-  const [duels, options] = await Promise.all([rpc('my_duels'), rpc('duel_options')]);
-  const list = Array.isArray(duels.data) ? duels.data : [];
-  const urls = await signAvatarUrls(list.map((d) => d.other_avatar));
-  $('ar-duel-list').innerHTML = duels.error ? '<p class="ar-dim">Could not load your duels.</p>' : buildDuelListHtml(list, urls);
-  $('ar-duel-form-wrap').innerHTML = options.error ? '' : buildDuelFormHtml(options.data);
-}
-
-function setupDuelActions() {
-  if (!$('panel-duels')) return;
-  $('panel-duels').addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-duel-cancel]');
-    if (!btn) return;
-    btn.disabled = true;
-    try {
-      await drillApi({ action: 'duel_cancel', duel_id: btn.dataset.duelCancel });
-      showToast('success', 'Duel closed.');
-      await loadDuels();
-    } catch (err) {
-      showToast('error', err.message);
-      btn.disabled = false;
-    }
-  });
-  $('panel-duels').addEventListener('submit', async (e) => {
-    if (e.target.id !== 'ar-duel-form') return;
-    e.preventDefault();
-    const form = e.target;
-    const submit = form.querySelector('button[type="submit"]');
-    const opponent = form.elements.opponent?.value;
-    const category = form.elements.category?.value;
-    if (!opponent || !category) return;
-    submit.disabled = true;
-    try {
-      const res = await drillApi({ action: 'duel_create', opponent_id: opponent, category_id: category });
-      showToast('success', 'Duel sent! Play your round whenever you are ready.');
-      celebrate('small', submit);
-      if (res?.duel_id) {
-        await loadDuels();
-      }
-    } catch (err) {
-      showToast('error', err.message);
-      submit.disabled = false;
-    }
-  });
-}
+// Duels live on pages/duels.html (js/duels.js); the Arena tab only links there.
+async function loadDuels() {}
 
 /* ----------------------------------------------------- Class vs class */
 
@@ -317,7 +251,6 @@ async function initArenaPage() {
     state.staffTier = Number(btn.dataset.tier) || 1;
     loadLeague();
   });
-  setupDuelActions();
   setupPeriodButtons();
   setupRewardActions();
   if (TABS.length > 1) window.addEventListener('hashchange', () => showTab(window.location.hash.slice(1), { push: false }));

@@ -61,7 +61,7 @@
           <div id="config-banner-placeholder"></div>
           <header class="ar-hero">
             <h1>🏟️ Arena</h1>
-            <p class="ar-dim">Weekly leagues, duels with classmates, class vs class and rewards you can collect at the centre.</p>
+            <p class="ar-dim">Weekly leagues, class vs class and rewards you can collect at the centre. <a href="/pages/duels.html">Duels ›</a></p>
           </header>
           <nav class="ar-tabs" role="tablist" aria-label="Arena sections">
             <button type="button" role="tab" class="ar-tab" data-tab="league" id="tab-league" aria-controls="panel-league">🏅 League</button>
@@ -76,13 +76,11 @@
           </section>
 
           <section class="card ar-panel" role="tabpanel" id="panel-duels" aria-labelledby="tab-duels" hidden>
-            <div id="ar-duels-student">
-              <h2>My duels</h2>
-              <div id="ar-duel-list"><p class="ar-dim">Loading…</p></div>
-              <h2 class="ar-h2">Challenge a classmate</h2>
-              <div id="ar-duel-form-wrap"></div>
+            <div class="dl-empty-state">
+              <span aria-hidden="true">⚔️</span>
+              <p><b>Duels have their own page.</b> Challenge classmates and friends, play the duels waiting for you and see your results there.</p>
             </div>
-            <p class="ar-dim" id="ar-duels-staff" hidden>Students challenge classmates at their own level to the same 1-minute basics round. Correct answers decide the winner; time only breaks a tie.</p>
+            <a class="btn btn-primary btn-sm" href="/pages/duels.html">Open Duels ›</a>
           </section>
 
           <section class="card ar-panel" role="tabpanel" id="panel-classes" aria-labelledby="tab-classes" hidden>

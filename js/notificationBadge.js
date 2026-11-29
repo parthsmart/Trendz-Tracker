@@ -7,6 +7,7 @@
  *   "Round Scores" as a separate top-level link.
  * - Renders / updates the bell icon with a count badge in the student navigation
  *   (hides the badge at 0; shows "9+" above 9 via `badgeText(count)`).
+ * - Adds play-later duels waiting on the student (my_duels) as 'duel_turn' items.
  * - Fetches `my_notifications()` and caches the result in `sessionStorage` for 60 seconds
  *   to avoid repeated calls across page navigations.
  * - Refreshes the cache immediately after dismissing a notification.
@@ -17,6 +18,8 @@ import { isDemoMode } from './demoDb.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { badgeText, countActiveUnreadNotifications } from './notificationsView.js';
 import { syncHeaderMenuNotificationBadge, setupHeaderNavigation } from './headerNav.js';
+import { duelNotificationItems } from './duelNotifications.js';
+import { isFeatureVisible } from './featureFlags.js';
 
 const CACHE_KEY = 'tt_student_notifications_cache_v1';
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds
@@ -150,6 +153,16 @@ export async function fetchMyNotificationsCached({ studentId = null, forceRefres
             }
           } catch {
             // student_messages table may not yet be migrated
+          }
+          // Play-later duels waiting on this student (they leave once played, declined or expired).
+          try {
+            if (isFeatureVisible('duels', { role: 'student' })) {
+              const { data: duelRows } = await supabase.rpc('my_duels');
+              const duelItems = duelNotificationItems(duelRows);
+              if (duelItems.length) items = [...duelItems, ...items];
+            }
+          } catch {
+            // Duels are optional: never break the bell over them.
           }
         }
       } else if (isDemoMode() && DemoDB && typeof DemoDB.mockMyNotifications === 'function') {
