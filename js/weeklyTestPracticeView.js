@@ -12,6 +12,7 @@
  * - `standingHeadline(standing)`: the "where you'd have stood" sentence.
  */
 
+import { bandViewer, bandText, boardUsesBands, inBandPhrase, toFriendlyBand } from './friendlyBands.js';
 import { PRACTICE_LABEL } from './weeklyTestRunner.js';
 
 export { PRACTICE_LABEL };
@@ -83,19 +84,24 @@ export function practiceSectionRows(testSections, run) {
  * @param {object|null} standing  weekly_test_practice_standing() result
  * @returns {{ headline: string, detail: string }}
  */
-export function standingHeadline(standing) {
+export function standingHeadline(standing, viewer = bandViewer()) {
   if (!standing || !standing.practice) {
     return { headline: 'Finish a section to see where you would have stood.', detail: '' };
   }
   const p = standing.practice;
   const off = standing.official || {};
+  const young = boardUsesBands(viewer);
   const headline = p.rank
-    ? `You would have been #${p.rank} of ${p.out_of}.`
+    ? young
+      ? `You would have been ${inBandPhrase(toFriendlyBand(p.rank, p.out_of))}.`
+      : `You would have been #${p.rank} of ${p.out_of}.`
     : 'Your practice score is 0 points, so it would not have been ranked.';
   let detail;
   if (off.took_test) {
     detail = off.rank
-      ? `Your official result stays #${off.rank} (${off.points} points).`
+      ? young
+        ? `Your official result stays ${bandText(toFriendlyBand(off.rank, off.out_of || p.out_of))} (${off.points} points).`
+        : `Your official result stays #${off.rank} (${off.points} points).`
       : 'Your official result stays as it was.';
   } else {
     detail = 'You did not take this test, so you have no official rank.';

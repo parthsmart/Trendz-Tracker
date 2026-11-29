@@ -8,7 +8,8 @@
  * - Displays the top 3 names and a link to `/pages/leaderboard.html`.
  */
 
-import { fetchLeaderboard, fetchGlobalLeaderboardEnabled, formatLeaderboardValue } from './leaderboardData.js';
+import { fetchLeaderboard, fetchGlobalLeaderboardEnabled, fetchLeaderboardGroupSize, formatLeaderboardValue } from './leaderboardData.js';
+import { boardUsesBands, toFriendlyBand, bandSentence, rememberBoardPosition, improvementLine } from './friendlyBands.js';
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -60,6 +61,22 @@ export async function loadAndRenderLeaderboardCard(containerId = 'leaderboard-ca
     }
 
     const ownRow = Array.isArray(rows) ? rows.find(r => r.is_me === true) : null;
+    // KA levels see a friendly band ("🚀 Top 25%") instead of their exact place.
+    const young = boardUsesBands(callerProfile);
+    let ownBand = null;
+    let ownGain = '';
+    if (young && ownRow) {
+      ownBand = toFriendlyBand(ownRow.rank, await fetchLeaderboardGroupSize('level', callerProfile));
+      try {
+        ownGain = improvementLine(rememberBoardPosition(window.localStorage, {
+          studentId: callerProfile?.id,
+          boardKey: 'points:all:week:level',
+          rank: ownRow.rank
+        }));
+      } catch {
+        ownGain = '';
+      }
+    }
     const topThree = Array.isArray(rows)
       ? rows.filter(r => Number(r.rank) <= 3).slice(0, 3)
       : [];
@@ -71,11 +88,11 @@ export async function loadAndRenderLeaderboardCard(containerId = 'leaderboard-ca
         <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background-color: var(--color-primary-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
           <div>
             <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-primary-text);">
-              Your Rank This Week
+              ${ownBand ? 'This Week' : 'Your Rank This Week'}
             </div>
-            <div style="font-size: var(--text-lg); font-weight: 700; color: var(--text-main);" class="num">
-              #${escapeHtml(ownRow.rank)}
-            </div>
+            ${ownBand
+              ? `<div style="font-size: var(--text-base); font-weight: 700; color: var(--text-main);">${escapeHtml(bandSentence(ownBand))}</div>${ownGain ? `<div style="font-size: var(--text-xs); font-weight: 600; color: #047857;">${escapeHtml(ownGain)}</div>` : ''}`
+              : `<div style="font-size: var(--text-lg); font-weight: 700; color: var(--text-main);" class="num">#${escapeHtml(ownRow.rank)}</div>`}
           </div>
           <div style="text-align: right;">
             <div style="font-size: 11px; font-weight: 600; color: var(--text-muted);">
@@ -115,7 +132,7 @@ export async function loadAndRenderLeaderboardCard(containerId = 'leaderboard-ca
           <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px 8px; border-radius: var(--radius-sm); ${isMe ? 'background-color: var(--color-primary-subtle); font-weight: 700;' : 'border-bottom: 1px solid var(--border-hairline);'}">
             <div style="display: flex; align-items: center; gap: var(--space-2); min-width: 0;">
               <span class="num" style="font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); min-width: 24px;">
-                #${escapeHtml(row.rank)}
+                ${young ? (['🥇', '🥈', '🥉'][Number(row.rank) - 1] || '🏆') : `#${escapeHtml(row.rank)}`}
               </span>
               <span style="font-size: var(--text-sm); color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                 ${escapeHtml(row.display_name)}

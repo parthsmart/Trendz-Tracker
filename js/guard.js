@@ -17,6 +17,7 @@ import { formatShortFirstName } from './navConfig.js';
 import { readProfileCache } from './profileCache.js';
 import { markPerf, reportPagePerf } from './perf.js';
 import { applyFeatureSwitches, loadFeatureFlags } from './featureFlags.js';
+import { setBandViewer } from './friendlyBands.js';
 
 /**
  * Enforces production configuration lock:
@@ -132,6 +133,8 @@ export async function requireAuth(allowedRoles = ['student', 'teacher', 'admin']
   // Owner feature switches: hide switched-off blocks and links, and show "Coming soon"
   // instead of a page whose feature is hidden for this person.
   const pageAllowed = await applyFeatureSwitches(profile);
+  // Friendly leaderboard bands (KA levels) need to know who is looking.
+  setBandViewer(profile);
 
   // Mount Phase 14e header & mobile three-dot menu and populate user details
   setupHeaderNavigation(profile);

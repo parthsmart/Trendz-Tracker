@@ -8,6 +8,7 @@
  * Nothing is ranked or scored in JS.
  */
 
+import { bandViewer, rankOrBandHtml } from './friendlyBands.js';
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { callXpRpc, escapeXpHtml as esc, formatXp, levelName } from './xpRewards.js';
@@ -47,12 +48,13 @@ export function formatSeconds(value) {
 }
 
 /** Board rows -> <ol>. `urls` maps avatar_path -> signed URL. */
-export function buildChallengeBoardHtml(rows, urls = new Map()) {
+export function buildChallengeBoardHtml(rows, urls = new Map(), viewer = bandViewer()) {
   const list = Array.isArray(rows) ? rows : [];
+  const players = Math.max(list.length, ...list.map((r) => Number(r?.players) || 0));
   if (!list.length) return '<p class="gm-sub">Nobody has played today’s challenge yet. Be the first!</p>';
   return `<ol class="gm-board">${list
     .map((r) => `<li class="${r?.is_me ? 'me' : ''}">`
-      + `<span class="gm-rank">#${esc(r?.rank)}</span>`
+      + `<span class="gm-rank">${rankOrBandHtml(viewer, { rank: r?.rank, total: players, level: r?.level }, `#${esc(r?.rank)}`)}</span>`
       + avatarHtml(urls.get(r?.avatar_path) || null, r?.display_name, 26)
       + `<span class="gm-name">${esc(r?.display_name)}${r?.is_me ? ' (you)' : ''}</span>`
       + `<span class="gm-val"><b>${formatXp(r?.correct)}</b>/${formatXp(r?.total)}${r?.time_seconds != null ? ` · ${esc(formatSeconds(r.time_seconds))}` : ''}</span>`

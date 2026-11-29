@@ -40,6 +40,8 @@ import {
   seasonEnd,
 } from '../shared/world.js';
 import { STUDENT_LEVELS } from '../shared/levels.js';
+import { boardUsesBands, rankOrBandHtml } from './friendlyBands.js';
+import { fetchLeaderboardGroupSize } from './leaderboardData.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -334,12 +336,12 @@ function boardHtml() {
   const b = state.board;
   const cur = state.seasons?.current;
   if (!b) return '';
-  const rows = (b.rows || []).map((r) => `<tr class="${r.is_me ? 'is-me' : ''}"><td class="num">${r.rank}</td><td>${esc(r.display_name)}${r.is_me ? ' <span class="jy-chip">You</span>' : ''}</td><td class="num">${formatXp(r.xp)}</td></tr>`).join('');
+  const rows = (b.rows || []).map((r) => `<tr class="${r.is_me ? 'is-me' : ''}"><td class="num">${rankOrBandHtml(state.profile, { rank: r.rank, total: state.boardSize, level: b.level || state.profile?.level }, esc(r.rank))}</td><td>${esc(r.display_name)}${r.is_me ? ' <span class="jy-chip">You</span>' : ''}</td><td class="num">${formatXp(r.xp)}</td></tr>`).join('');
   const pods = state.seasons?.my_podiums || [];
   return `<section class="card jy-board">
     <div class="jy-row-head"><h2>🏆 Season board</h2><span class="jy-dim">${esc(b.level || '')}${cur?.name ? ` · ${esc(cur.name)}` : ''}</span></div>
     <p class="jy-dim">Students at your level in your centre. Season XP comes from every round you finish.</p>
-    ${rows ? `<table class="jy-table"><thead><tr><th>#</th><th>Name</th><th class="num">XP</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="jy-dim">No season XP yet. Finish a round to get on the board.</p>'}
+    ${rows ? `<table class="jy-table"><thead><tr><th>${boardUsesBands(state.profile) ? 'Band' : '#'}</th><th>Name</th><th class="num">XP</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="jy-dim">No season XP yet. Finish a round to get on the board.</p>'}
     ${pods.length ? `<div class="jy-outfits">${pods.map((p) => `<span class="jy-chip">${p.place === 1 ? '🥇' : p.place === 2 ? '🥈' : '🥉'} ${esc(p.name || fmtDate(p.season))}</span>`).join('')}</div>` : ''}
   </section>`;
 }
@@ -576,6 +578,8 @@ async function loadStudent() {
   state.seasons = seasons;
   state.board = board;
   state.xp = xp;
+  // KA levels see bands ("🚀 Top 25%") on the season board, so it needs the group size.
+  state.boardSize = boardUsesBands(state.profile) ? await fetchLeaderboardGroupSize('level', state.profile) : null;
   if (world?.mascot) writeMascotCache({ ...world.mascot, level: world.level });
   renderStudent();
 }

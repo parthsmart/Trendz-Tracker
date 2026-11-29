@@ -10,6 +10,7 @@
  * classes are not punished; duels reward correct answers first, time only breaks ties.
  */
 
+import { bandViewer, boardUsesBands, rankOrBandHtml, rankOrBandText, toFriendlyBand, bandText } from './friendlyBands.js';
 import { escapeXpHtml as esc, formatXp } from './xpRewards.js';
 import { avatarHtml } from './avatars.js';
 
@@ -29,11 +30,15 @@ export function tierById(tiers, tier) {
 /* ------------------------------------------------------------------ League */
 
 /** One friendly line about how last week went. */
-export function leagueLastText(last, tiers) {
+export function leagueLastText(last, tiers, viewer = bandViewer()) {
   if (!last) return '';
   const after = tierById(tiers, last.tier_after);
   const name = after ? `${after.icon} ${after.name}` : `league ${last.tier_after}`;
-  const place = last.rank && last.group_size ? ` You finished #${formatXp(last.rank)} of ${formatXp(last.group_size)}.` : '';
+  let place = last.rank && last.group_size ? ` You finished #${formatXp(last.rank)} of ${formatXp(last.group_size)}.` : '';
+  if (place && boardUsesBands(viewer)) {
+    const band = toFriendlyBand(last.rank, last.group_size);
+    place = band.key === 'growing' ? ` You are ${bandText(band)}.` : ` You finished in the ${bandText(band)} of your group.`;
+  }
   if (Number(last.tier_after) > Number(last.tier_before)) return `🎉 Promoted to ${name}!${place}`;
   if (Number(last.tier_after) < Number(last.tier_before)) return `Last week you moved to ${name}. A few rounds this week will lift you back up.${place}`;
   return `You stayed in ${name} last week.${place}`;
@@ -52,7 +57,7 @@ export function buildLeagueLadderHtml(tiers, currentTier) {
     .join('')}</ol>`;
 }
 
-export function buildLeagueHtml(board, avatarUrls = new Map()) {
+export function buildLeagueHtml(board, avatarUrls = new Map(), viewer = bandViewer()) {
   if (!board) return '<p class="ar-dim">Could not load the league right now.</p>';
   if (board.member === false) {
     return '<p class="ar-dim">Leagues are for students who appear on the leaderboard. Ask your trainer if you would like to join.</p>';
@@ -74,7 +79,11 @@ export function buildLeagueHtml(board, avatarUrls = new Map()) {
       group = r.group;
       html += `<li class="ar-group">${esc(group)}</li>`;
     }
-    html += `<li class="${r.is_me ? 'me' : ''}"><span class="ar-rank">#${formatXp(r.rank)}</span>`
+    // League groups are one level, so a KA child's group shows bands (staff see exact ranks).
+    const place = board.staff
+      ? `#${formatXp(r.rank)}`
+      : rankOrBandHtml(viewer, { rank: r.rank, total: rows.length, level: r.level || viewer?.level }, `#${formatXp(r.rank)}`);
+    html += `<li class="${r.is_me ? 'me' : ''}"><span class="ar-rank">${place}</span>`
       + `${avatarHtml(avatarUrls.get(r.avatar_path) || null, r.display_name, 28)}`
       + `<span class="ar-name">${esc(r.display_name)}${r.is_me ? ' (you)' : ''}</span>`
       + `${zoneLabel(r.zone, r.is_me || board.staff)}`
@@ -264,13 +273,14 @@ export function parseRewardItemForm(raw) {
 
 /* --------------------------------------------------------------- Home card */
 
-export function buildArenaSummaryHtml(s) {
+export function buildArenaSummaryHtml(s, viewer = bandViewer()) {
   if (!s) return '';
   const lg = s.league;
   const parts = [];
   if (lg) {
     const zone = lg.zone === 'up' ? ' · ⬆️ moving up' : '';
-    parts.push(`<a class="ar-chip" href="/pages/arena.html#league">${esc(lg.icon)} ${esc(lg.name)} league · #${formatXp(lg.rank)} of ${formatXp(lg.size)}${zone}</a>`);
+    const where = rankOrBandText(viewer, { rank: lg.rank, total: lg.size }, `#${formatXp(lg.rank)} of ${formatXp(lg.size)}`);
+    parts.push(`<a class="ar-chip" href="/pages/arena.html#league">${esc(lg.icon)} ${esc(lg.name)} league · ${esc(where)}${zone}</a>`);
   }
   const duels = Number(s.duels_to_play) || 0;
   parts.push(`<a class="ar-chip${duels ? ' is-hot' : ''}" href="/pages/duels.html">⚔️ ${duels ? `${formatXp(duels)} duel${duels === 1 ? '' : 's'} to play` : 'Challenge a classmate'}</a>`);
@@ -286,11 +296,13 @@ export function buildArenaSummaryHtml(s) {
  * League pill for the My XP panel on the student home: "🌱 Sprout league · #3 of 19 · ⬆️ moving up".
  * Links to the Arena page (league, class vs class, rewards). '' when the student has no league yet.
  */
-export function buildLeaguePillHtml(s) {
+export function buildLeaguePillHtml(s, viewer = bandViewer()) {
   const lg = s?.league;
   if (!lg) return '';
   const up = lg.zone === 'up';
-  return `<a class="xp-league${up ? ' is-up' : ''}" href="/pages/arena.html#league" title="Open the Arena">${esc(lg.icon)} ${esc(lg.name)} league · #${formatXp(lg.rank)} of ${formatXp(lg.size)}${up ? ' · ⬆️ moving up' : ''}</a>`;
+  // KA levels: "🌱 Sprout league · 🚀 Top 25%" instead of "#3 of 19".
+  const where = rankOrBandText(viewer, { rank: lg.rank, total: lg.size }, `#${formatXp(lg.rank)} of ${formatXp(lg.size)}`);
+  return `<a class="xp-league${up ? ' is-up' : ''}" href="/pages/arena.html#league" title="Open the Arena">${esc(lg.icon)} ${esc(lg.name)} league · ${esc(where)}${up ? ' · ⬆️ moving up' : ''}</a>`;
 }
 
 /* ------------------------------------------------------------ Certificates */
