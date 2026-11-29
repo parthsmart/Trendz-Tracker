@@ -3,7 +3,7 @@
  *
  * Implements:
  * 1. Curriculum level defaults & student overrides
- * 2. Section access checks (Basics, Elements, Flash Anzan, Memoriad, Main Round)
+ * 2. Section access checks (Basics, Elements, Flash Anzan, Memoriad, Jr.MCWC)
  * 3. Provenance tracking ('From Level X' vs 'Student override' vs 'Default (Full access)')
  * 4. Teacher bulk action ('Apply to my students in this level')
  * 5. Full parity between Supabase and DemoDB
@@ -49,7 +49,7 @@ export const PRESET_FULL_ACCESS = Object.freeze({
   simple_practice: Object.freeze({ allowed: true, activities: [...SIMPLE_ACTIVITY_KEYS] }),
 });
 
-/** Level 1 Starter for Oral Rounds: addition and subtraction with 1 and 2 digit numbers. */
+/** Level 1 Starter for Calling Rounds: addition and subtraction with 1 and 2 digit numbers. */
 export const ORAL_ROUNDS_LEVEL_1 = Object.freeze({
   allowed: true,
   operations: Object.freeze(['add', 'sub']),
@@ -212,7 +212,7 @@ export function isMemoriadAllowed(moduleKey, dates, memoriadRule) {
 }
 
 /**
- * Checks whether a Main Round category is allowed for a student.
+ * Checks whether a Jr.MCWC category is allowed for a student.
  */
 export function isMainRoundCategoryAllowed(categoryKey, mainRoundRule, isEligible = true) {
   if (!isEligible || (mainRoundRule && mainRoundRule.eligible === false)) return false;
@@ -223,7 +223,7 @@ export function isMainRoundCategoryAllowed(categoryKey, mainRoundRule, isEligibl
 }
 
 /**
- * Checks whether a Main Round full-paper start is allowed.
+ * Checks whether a Jr.MCWC full-paper start is allowed.
  * Requires access to ALL categories included in the paper.
  */
 export function isMainRoundFullPaperAllowed(paperCategories, mainRoundRule, isEligible = true) {
@@ -570,7 +570,7 @@ export function renderAccessEditorHtml({
     `;
   }).join('');
 
-  // 5. Main Round HTML
+  // 5. Jr.MCWC HTML
   const isRoundEligible = isEligibleForMainRound;
   const roundCount = !isRoundEligible
     ? 'Ineligible'
@@ -588,7 +588,7 @@ export function renderAccessEditorHtml({
     `;
   }).join('');
 
-  // 6. Oral Rounds HTML
+  // 6. Calling Rounds HTML
   const oralBadge = formatOralBadge(oral.allowed, oral.operations.length, oral.digits.length);
   const oralOpsHtml = ORAL_OPERATIONS.map((op) => `
       <label class="access-item-checkbox">
@@ -702,11 +702,11 @@ export function renderAccessEditorHtml({
         </div>
       </details>
 
-      <!-- Section 5: Main Round (Competition) -->
+      <!-- Section 5: Jr.MCWC (Competition) -->
       <details class="card access-section-card" open style="padding: 0; overflow: hidden;">
         <summary class="card-header" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
           <div>
-            <strong>Main Round (Competition)</strong>
+            <strong>Jr.MCWC (Competition)</strong>
             <span class="badge badge-neutral" id="summary-main-round-badge" style="margin-left: 8px;">${roundCount}</span>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation();">
@@ -721,10 +721,10 @@ export function renderAccessEditorHtml({
               <div>
                 <strong>Competition Eligibility:</strong>
                 <span style="font-size: 13px; color: ${isRoundEligible ? 'var(--color-primary)' : '#92400E'}; font-weight: 600;">
-                  ${isRoundEligible ? 'Eligible for competition simulator' : 'Not eligible for Main Round'}
+                  ${isRoundEligible ? 'Eligible for competition simulator' : 'Not eligible for Jr.MCWC'}
                 </span>
                 <span style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                  ${canToggleEligibility ? 'Admin can toggle eligibility.' : 'Main Round eligibility is managed by Administrators.'}
+                  ${canToggleEligibility ? 'Admin can toggle eligibility.' : 'Jr.MCWC eligibility is managed by Administrators.'}
                 </span>
               </div>
               ${canToggleEligibility ? `
@@ -748,11 +748,11 @@ export function renderAccessEditorHtml({
         </div>
       </details>
 
-      <!-- Section 6: Oral Rounds (listening practice, never on the leaderboard) -->
+      <!-- Section 6: Calling Rounds (listening practice, never on the leaderboard) -->
       <details class="card access-section-card" open style="padding: 0; overflow: hidden;" id="access-oral-rounds-section">
         <summary class="card-header" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
           <div>
-            <strong>Oral Rounds</strong>
+            <strong>Calling Rounds</strong>
             <span class="badge badge-neutral" id="summary-oral-rounds-badge" style="margin-left: 8px;">${escapeHtml(oralBadge)}</span>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation();">
@@ -768,7 +768,7 @@ export function renderAccessEditorHtml({
                 ${oral.allowed ? 'Allowed' : 'Hidden'}
               </span>
               <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px; margin: 0;">
-                <input type="checkbox" id="switch-oral-allowed" aria-label="Allow Oral Rounds" ${oral.allowed ? 'checked' : ''} style="opacity: 0; width: 0; height: 0;" />
+                <input type="checkbox" id="switch-oral-allowed" aria-label="Allow Calling Rounds" ${oral.allowed ? 'checked' : ''} style="opacity: 0; width: 0; height: 0;" />
                 <span class="slider round" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${oral.allowed ? 'var(--color-primary)' : '#ccc'}; transition: .3s; border-radius: 24px;"></span>
               </label>
             </div>
@@ -866,7 +866,7 @@ export function extractAccessSettingsFromEditor(containerEl) {
     calendar_variants: calVariantsChecked,
   };
 
-  // 5. Main Round
+  // 5. Jr.MCWC
   const eligibleSwitch = containerEl.querySelector('#switch-main-round-eligible');
   const isEligible = eligibleSwitch ? eligibleSwitch.checked : true;
   const roundChecked = Array.from(containerEl.querySelectorAll('input[name="access_main_round_cat"]:checked'))
@@ -879,7 +879,7 @@ export function extractAccessSettingsFromEditor(containerEl) {
     categories: roundChecked,
   };
 
-  // 6. Oral Rounds
+  // 6. Calling Rounds
   const oralSwitch = containerEl.querySelector('#switch-oral-allowed');
   const oral_rounds = {
     allowed: oralSwitch ? oralSwitch.checked : true,
@@ -966,7 +966,7 @@ export function wireAccessEditorEvents(containerEl, onSettingsChange = null) {
     containerEl.querySelectorAll('input[name="access_memoriad_cal_var"]').forEach((cb) => {
       cb.checked = cb.value === '25';
     });
-    // Oral Rounds: allowed, addition and subtraction, 1 and 2 digit numbers
+    // Calling Rounds: allowed, addition and subtraction, 1 and 2 digit numbers
     const oralCb = containerEl.querySelector('#switch-oral-allowed');
     if (oralCb) oralCb.checked = ORAL_ROUNDS_LEVEL_1.allowed;
     containerEl.querySelectorAll('input[name="access_oral_op"]').forEach((cb) => {
@@ -1052,7 +1052,7 @@ export function wireAccessEditorEvents(containerEl, onSettingsChange = null) {
     notify();
   });
 
-  // Oral Rounds switch, select all / clear
+  // Calling Rounds switch, select all / clear
   function updateOralVisuals() {
     const oralCb = containerEl.querySelector('#switch-oral-allowed');
     if (!oralCb) return;
@@ -1120,13 +1120,13 @@ export function wireAccessEditorEvents(containerEl, onSettingsChange = null) {
     notify();
   });
 
-  // Presets toggle every checkbox, so refresh the Oral Rounds and Simple visuals after them too.
+  // Presets toggle every checkbox, so refresh the Calling Rounds and Simple visuals after them too.
   ['#btn-preset-full-access', '#btn-preset-level-1', '#btn-preset-clear-all'].forEach((sel) => {
     containerEl.querySelector(sel)?.addEventListener('click', updateOralVisuals);
     containerEl.querySelector(sel)?.addEventListener('click', updateSimpleVisuals);
   });
 
-  // Main Round select all / clear
+  // Jr.MCWC select all / clear
   containerEl.querySelector('#btn-main-round-select-all')?.addEventListener('click', () => {
     containerEl.querySelectorAll('input[name="access_main_round_cat"]').forEach((cb) => {
       if (!cb.disabled) cb.checked = true;

@@ -12,8 +12,8 @@ export const FAVOURITE_LABELS = Object.freeze({
   flash: 'Flash Anzan',
   elements: 'Elements',
   memoriad: 'Memoriad',
-  main_round: 'Main round',
-  oral: 'Oral rounds',
+  main_round: 'Jr.MCWC',
+  oral: 'Calling rounds',
 });
 
 export const BADGE_CATEGORY_LABELS = Object.freeze({

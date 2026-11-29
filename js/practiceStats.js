@@ -13,6 +13,7 @@
  */
 
 import { getISTDateString } from './stats.js';
+import { isWebsitePracticeRow } from './recordSource.js';
 
 export const BASICS_QUESTION_COUNTS = [20, 50, 100, 200];
 export const BASICS_DEFAULT_QUESTIONS = 20;
@@ -398,7 +399,7 @@ export function bestForMode(rows = [], categoryId, mode = 'timed') {
   if (normalizedMode !== 'timed' && normalizedMode !== 'unlimited') return null;
 
   const candidates = rows.filter((row) => {
-    if (!isBasicsResultRow(row)) return false;
+    if (!isBasicsResultRow(row) || !isWebsitePracticeRow(row)) return false;
     if (categoryId !== undefined && categoryId !== null && String(categoryId).trim() !== '') {
       if (String(row.category_id) !== String(categoryId)) return false;
     }
@@ -430,7 +431,7 @@ export function bestByCategoryAndMode(rows = []) {
 
   const out = {};
   for (const row of rows) {
-    if (!isBasicsResultRow(row) || !row.category_id) continue;
+    if (!isBasicsResultRow(row) || !isWebsitePracticeRow(row) || !row.category_id) continue;
     const rowMode = String(row.practice_mode || row.mode || '').trim().toLowerCase();
     if (rowMode !== 'timed' && rowMode !== 'unlimited') continue;
     const key = `${row.category_id}|${rowMode}`;
@@ -458,7 +459,7 @@ export function bestResult(rows = [], categoryId, modeOrQuestionCount) {
   if (!Array.isArray(rows) || rows.length === 0) return null;
 
   const candidates = rows.filter((row) => {
-    if (!isBasicsResultRow(row)) return false;
+    if (!isBasicsResultRow(row) || !isWebsitePracticeRow(row)) return false;
     if (categoryId !== undefined && categoryId !== null && String(categoryId).trim() !== '') {
       if (String(row.category_id) !== String(categoryId)) return false;
     }
@@ -494,7 +495,7 @@ export function bestByCategoryAndCount(rows = []) {
 
   const out = {};
   for (const row of rows) {
-    if (!isBasicsResultRow(row) || !row.category_id) continue;
+    if (!isBasicsResultRow(row) || !isWebsitePracticeRow(row) || !row.category_id) continue;
     const key = `${row.category_id}|${Number(row.total)}`;
     if (!out[key] || comparePracticeResults(row, out[key]) < 0) {
       out[key] = formatBestRow(row);

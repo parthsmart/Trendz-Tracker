@@ -9,7 +9,7 @@
  *
  * Privacy & Eligibility Safeguards:
  * - Excludes profiles where active = false or leaderboard_visible = false
- * - Only completed online drills (drill_sessions.result_id link or session_id) or teacher-verified manual drills
+ * - Only practice completed on the website (drill_sessions link or session_id); offline-logged scores never count
  * - Permitted display name formatting (e.g. "Aarav S.")
  * - Genuine ties include all shared holders
  * - Authoritative RPC practice_highest_records with honest error states and zero client-side table fallbacks
@@ -19,6 +19,7 @@ import { isSupabaseConfigured, isDemoAllowedHost } from './config.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { DRILL_CATALOG_LIST } from './drillCatalog.js';
 import { MEMORIAD_MODULE_CATALOG } from './memoriadStats.js';
+import { isWebsitePracticeRow } from './recordSource.js';
 
 export const BASICS_RECORD_DURATIONS = Object.freeze([30, 60, 120, 300]);
 export const DEFAULT_BASICS_RECORD_DURATION = 60;
@@ -130,14 +131,11 @@ export function isStudentEligibleForRecords(profile) {
 }
 
 /**
- * Checks whether a drill score row is eligible:
- * Online drill (session_id present or verified via drill_sessions) or verified by teacher (verified = true).
+ * Checks whether a drill score row is eligible: only practice completed on the website.
+ * Offline-logged scores (typed, imported, paper) never count, even after a teacher verifies them.
  */
 export function isScoreEligibleForRecords(row) {
-  if (!row) return false;
-  const isOnline = row.source === 'site' || Boolean(row.session_id || row.settings?.session_id);
-  const isVerified = Boolean(row.verified);
-  return isOnline || isVerified;
+  return isWebsitePracticeRow(row);
 }
 
 /**

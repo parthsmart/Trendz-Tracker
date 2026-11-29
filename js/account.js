@@ -136,7 +136,7 @@ export function summarizeAccess(settings) {
   const nMr = count(mr.categories);
   rows.push({
     icon: '📝',
-    name: 'Main round',
+    name: 'Jr.MCWC',
     state: mr.all ? 'full' : nMr ? 'some' : 'none',
     text: mr.all ? 'All categories' : nMr ? plural(nMr, 'category', 'categories') : 'Not open yet',
   });

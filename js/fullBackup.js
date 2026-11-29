@@ -20,7 +20,7 @@ import { buildXlsx, readXlsx, XLSX_MAX_ROWS, XLSX_MAX_SHEET_NAME } from './xlsx.
 export const FULL_BACKUP_FORMAT_VERSION = 1;
 
 /** Latest migration file in supabase/migrations (kept in sync by tests/fullBackup.test.js). */
-export const FULL_BACKUP_SCHEMA_VERSION = '51_centre_reports_and_suspension';
+export const FULL_BACKUP_SCHEMA_VERSION = '53_website_only_records_and_round_names';
 
 export const FULL_BACKUP_PAGE_SIZE = 1000;
 
@@ -178,7 +178,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
 
 /** Tables whose rows are sensitive beyond normal student data (flagged in README). */
 export const FULL_BACKUP_SENSITIVE_TABLES = Object.freeze({
-  jmcwc_payloads: 'Main Round question papers with answer keys. Keep this file private.',
+  jmcwc_payloads: 'Jr.MCWC question papers with answer keys. Keep this file private.',
 });
 
 export const RESERVED_SHEETS = Object.freeze(['README', '_meta', '_tables', '_columns', '_auth_users', '_overflow', '_skipped']);

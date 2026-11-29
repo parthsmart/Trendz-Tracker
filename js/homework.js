@@ -5,7 +5,7 @@
  * Daily To-Do streaks.
  * - Permission-gated: teachers require can_manage_tasks permission.
  * - Teacher roster scoping: 'all' targets all authorized assigned students in roster.
- * - Supports all activity types including Main Round, Basics, Flash, Elements, Memoriad, Paper, Custom.
+ * - Supports all activity types including Jr.MCWC, Basics, Flash, Elements, Memoriad, Paper, Custom.
  * - Preserves assigned IST date, settings, duration, and full recipient history.
  * - Active vs History view toggles.
  */
@@ -135,7 +135,7 @@ async function loadCategories() {
     { id: 'cat-add', name: 'Addition & Subtraction', section: 'basics' },
     { id: 'cat-mul', name: 'Multiplication', section: 'basics' },
     { id: 'cat-div', name: 'Division', section: 'basics' },
-    { id: 'cat-rnd-1', name: 'Main Round Stage 1', section: 'round' },
+    { id: 'cat-rnd-1', name: 'Jr.MCWC Stage 1', section: 'round' },
   ];
   populateCategoryDropdown();
 }
@@ -424,7 +424,7 @@ function renderAssignmentsTable() {
         const dur = a.duration_seconds ? `${a.duration_seconds}s` : '60s';
         settingsDesc = `${catName} (${dur})`;
       } else if (a.activity_type === 'round') {
-        settingsDesc = a.category?.name || 'Main Round';
+        settingsDesc = a.category?.name || 'Jr.MCWC';
       } else if (a.activity_type === 'flash') {
         const s = a.settings || {};
         settingsDesc = `${s.digits || 2}d · ${s.count || 10}n · ${(s.speed_ms || 1000) / 1000}s`;

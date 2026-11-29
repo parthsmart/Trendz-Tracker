@@ -22,7 +22,7 @@ import { formatHomeworkTypeLabel } from './homeworkData.js';
 import { stageLabel, formatEventDateChipIST, sanitizeNotificationLink } from './notificationsView.js';
 
 const SECTION_LABELS = {
-  round: 'Main Round',
+  round: 'Jr.MCWC',
   basics: 'Basics drill',
   elements: 'Elements',
   memoriad: 'Memoriad',
@@ -30,7 +30,7 @@ const SECTION_LABELS = {
 };
 
 const SECTION_HINTS = {
-  round: 'Log your Main Round scores for today.',
+  round: 'Log your Jr.MCWC scores for today.',
   basics: 'Timed speed drill. Practise online, or log a result from paper.',
   elements: 'Timed Elements worksheet with fresh questions each time.',
   memoriad: 'Memoriad competition practice.',
@@ -97,9 +97,9 @@ const TILES = [
   { id: 'student-flash', label: 'Flash Anzan', icon: '⚡' },
   { id: 'student-elements', label: 'Elements', icon: '🧩' },
   { id: 'student-memoriad', label: 'Memoriad', icon: '🧠' },
-  { id: 'student-oral-rounds', label: 'Oral Rounds', icon: '🗣️' },
+  { id: 'student-oral-rounds', label: 'Calling Rounds', icon: '🗣️' },
   { id: 'student-simple', label: 'Simple', icon: '🔢' },
-  { id: 'student-round-scores', label: 'Main Round', icon: '🎯' },
+  { id: 'student-round-scores', label: 'Jr.MCWC', icon: '🎯' },
   { id: 'student-weekly-test', label: 'Weekly Test', icon: '📝' },
   { id: 'student-leaderboard', label: 'Leaderboard', icon: '🏆' },
   { id: 'student-monthly-report', label: 'Report', icon: '📊' },

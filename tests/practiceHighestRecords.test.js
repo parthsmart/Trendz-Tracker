@@ -44,12 +44,12 @@ test('Practice Highest Records — Eligibility & Privacy Filters', () => {
   assert.equal(isStudentEligibleForRecords({ active: true, leaderboard_visible: true }), true);
   assert.equal(isStudentEligibleForRecords({ active: true }), true); // default visible
 
-  // Score eligibility (online or teacher-verified)
+  // Score eligibility (website practice only; offline scores never count, even when verified)
   assert.equal(isScoreEligibleForRecords(null), false);
   assert.equal(isScoreEligibleForRecords({ source: 'paper', verified: false }), false);
   assert.equal(isScoreEligibleForRecords({ source: 'site', verified: false }), true);
   assert.equal(isScoreEligibleForRecords({ session_id: 'sess-123', verified: false }), true);
-  assert.equal(isScoreEligibleForRecords({ source: 'paper', verified: true }), true);
+  assert.equal(isScoreEligibleForRecords({ source: 'paper', verified: true }), false);
 });
 
 test('Practice Highest Records — Display Name Formatting', () => {

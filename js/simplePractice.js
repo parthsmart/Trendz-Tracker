@@ -19,8 +19,8 @@
  * The database function public.simple_practice_log uses the same activity keys
  * and limits (supabase/staging_simple_practice.sql).
  */
-
 import { generateSimpleQuestion } from './flashSimple.js';
+import { isWebsitePracticeRow } from './recordSource.js';
 
 export const SIMPLE_GROUPS = Object.freeze([
   Object.freeze({ key: 'sums', label: 'Simple sums', hint: 'No formula needed on the abacus.' }),
@@ -277,13 +277,14 @@ export function validateSimpleEntry(input, { todayIST = null, rule = null } = {}
 }
 
 /**
- * Best entry per activity: highest accuracy, then more questions, then less time.
+ * Best entry per activity (website practice only): highest accuracy, then more questions, then less time.
  * @returns {Map<string, object>}
  */
 export function bestSimpleByActivity(rows) {
   const best = new Map();
   for (const row of rows || []) {
     if (!row || !(Number(row.total) > 0)) continue;
+    if (!isWebsitePracticeRow(row)) continue; // offline paper scores never set a best
     const cur = best.get(row.activity_key);
     if (!cur || compareSimpleEntries(row, cur) < 0) best.set(row.activity_key, row);
   }

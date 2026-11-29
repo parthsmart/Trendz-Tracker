@@ -1093,7 +1093,7 @@ export async function executeBackupRunPass({
 }
 
 /**
- * Exports Main Round data and its homework links for private server-side admin backup.
+ * Exports Jr.MCWC data and its homework links for private server-side admin backup.
  */
 export async function handlePrivateJmcwcBackup({ supabase }) {
   const tables = {};

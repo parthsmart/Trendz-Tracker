@@ -91,17 +91,16 @@ describe('Phase 9a — js/practiceStats.js (Personal Bests & Weekly Sets in IST)
     assert.equal(best10.accuracy, 90);
     assert.equal(best10.time_seconds, 31);
 
+    // r4 (20/20) was logged offline, so it never counts as a best.
     const best20 = bestResult(sampleRows, 'cat-1d4r', 20);
-    assert.ok(best20);
-    assert.equal(best20.id, 'r4');
-    assert.equal(best20.accuracy, 100);
+    assert.equal(best20, null);
 
     const best5 = bestResult(sampleRows, 'cat-1d4r', 5);
     assert.equal(best5, null);
 
     const grouped = bestByCategoryAndCount(sampleRows);
     assert.equal(grouped['cat-1d4r|10'].id, 'r3');
-    assert.equal(grouped['cat-1d4r|20'].id, 'r4');
+    assert.equal(grouped['cat-1d4r|20'], undefined);
   });
 
   it('computes setsThisWeek in India time (Monday to Sunday in Asia/Kolkata)', () => {
@@ -194,6 +193,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'timed',
+        source: 'site',
         correct: 20,
         total: 25,
         time_seconds: 30,
@@ -204,6 +204,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'timed',
+        source: 'site',
         correct: 22,
         total: 25,
         time_seconds: 30,
@@ -214,6 +215,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'timed',
+        source: 'site',
         correct: 22,
         total: 22,
         time_seconds: 30,
@@ -224,6 +226,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'unlimited',
+        source: 'site',
         correct: 22,
         total: 25,
         time_seconds: 30,
@@ -234,6 +237,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'unlimited',
+        source: 'site',
         correct: 44,
         total: 50,
         time_seconds: 60,
@@ -244,6 +248,7 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
         category_id: 'cat-1d4r',
         student_round_id: null,
         practice_mode: 'unlimited',
+        source: 'site',
         correct: 22,
         total: 22,
         time_seconds: 30,

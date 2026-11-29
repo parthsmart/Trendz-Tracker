@@ -107,7 +107,7 @@ export async function fetchAllRowsBatched(fetchPageFn, { batchSize = 1000, maxRo
 /**
  * Resolves the authoritative entry source:
  * - 'site' ("Recorded by the site")
- * - 'typed' ("Typed")
+ * - 'typed' ("Logged offline")
  * - 'legacy' ("Legacy / Unspecified")
  *
  * Authoritative rules:
@@ -156,7 +156,7 @@ export function renderSourceChipHtml(source) {
     return `<span class="status-chip chip-verified" title="Completed online and recorded by the site">Recorded by site</span>`;
   }
   if (norm === 'typed') {
-    return `<span class="status-chip chip-unverified" title="Manually typed score entry">Typed</span>`;
+    return `<span class="status-chip chip-unverified" title="Score logged offline (typed or imported). It does not count toward highest records or personal bests.">Logged offline</span>`;
   }
   return `<span class="status-chip" style="background-color: var(--bg-surface-subtle); color: var(--text-muted); border: 1px solid var(--border-hairline);" title="Legacy or unspecified score entry">Legacy / Unspecified</span>`;
 }
@@ -701,7 +701,7 @@ export function renderHistoryFilterToolbarHtml({
             style="width: 100%; padding: 4px 8px; font-size: var(--text-xs); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm);"
           >
             <option value="all"${source === 'all' ? ' selected' : ''}>All Sources</option>
-            <option value="typed"${source === 'typed' ? ' selected' : ''}>Typed by Student</option>
+            <option value="typed"${source === 'typed' ? ' selected' : ''}>Logged offline</option>
             <option value="site"${source === 'site' ? ' selected' : ''}>Recorded by Site</option>
             <option value="legacy"${source === 'legacy' ? ' selected' : ''}>Legacy / Unspecified</option>
           </select>

@@ -325,7 +325,7 @@ function subtractDaysIST(dateStr, days) {
 }
 
 /**
- * Practice that is saved outside results/activity_results: Main Round score entries
+ * Practice that is saved outside results/activity_results: Jr.MCWC score entries
  * (student_rounds) and Weekly Test attempts. Each becomes { student_id, day, at } so it
  * can mark a student as entered today and move their last entry date. These rows have
  * no correct/total, so they never change 7-day entries or accuracy.
@@ -355,7 +355,7 @@ export function buildOtherPracticeRows(studentRoundRows, weeklyAttemptRows) {
 
 /**
  * Enriches admin_overview rows with recent activity_results (Elements, Flash Anzan, Memoriad),
- * 7-day results, and other saved practice (Main Round entries, Weekly Tests) so last_entry_date,
+ * 7-day results, and other saved practice (Jr.MCWC entries, Weekly Tests) so last_entry_date,
  * entered_today, entries_7d, and accuracy_7d reflect all practice.
  */
 export function enrichOverviewRows(overviewRows, activityRows, resultRows, currentTodayIST, otherPracticeRows = null) {
@@ -574,7 +574,7 @@ async function loadOverviewData() {
               return { data: null };
             }
           })(),
-          // Main Round score entries and Weekly Test attempts also count as practice today.
+          // Jr.MCWC score entries and Weekly Test attempts also count as practice today.
           (async () => {
             try {
               return await supabase

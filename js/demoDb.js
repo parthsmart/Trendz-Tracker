@@ -3922,7 +3922,7 @@ export const DemoDB = {
 
     const access = this.getStudentEffectiveAccess(studentId);
     if (access && (access.main_round_eligible === false || access.settings?.main_round?.eligible === false)) {
-      throw new Error('You are not currently eligible for Main Round competition practice.');
+      throw new Error('You are not currently eligible for Jr.MCWC competition practice.');
     }
     const roundRule = access?.settings?.main_round;
     if (roundRule && roundRule.all === false) {
