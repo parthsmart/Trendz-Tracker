@@ -11,6 +11,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { mountSkillPanel } from './skillPanel.js';
 import './infoTooltip.js';
 import { fetchStudentDashboardData, fetchStudentScoreSheetData } from './dashboardData.js';
 import {
@@ -64,6 +65,7 @@ async function initProgressPage() {
 
   renderHeaderUser(profile);
   setupProgressWeekTabs();
+  mountSkillPanel(document.getElementById('skill-panel'), { studentId, level: profile.level, viewer: profile, canDrill: true });
 
   try {
     const [data, scoreSheetData] = await Promise.all([

@@ -9,6 +9,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { mountSkillPanel } from './skillPanel.js';
 import { isSupabaseConfigured } from './config.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { isDemoMode } from './demoDb.js';
@@ -118,6 +119,9 @@ async function initStudentDetail() {
 
   // Render Student Hero Details
   renderStudentDetails(currentStudentProfile);
+  mountSkillPanel(document.getElementById('skill-panel'), {
+    studentId: currentStudentProfile.id, level: currentStudentProfile.level, viewer: loggedInProfile,
+  });
 
   // Initialize shared profile editor & change history drawer
   initProfileEditor({

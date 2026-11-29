@@ -110,6 +110,7 @@ export default defineConfig(({ command }) => {
           simple: path.resolve(__dirname, 'pages/simple.html'),
           rush: path.resolve(__dirname, 'pages/rush.html'),
           abacus: path.resolve(__dirname, 'pages/abacus.html'),
+          skills: path.resolve(__dirname, 'pages/skills.html'),
           admin: path.resolve(__dirname, 'pages/admin.html'),
           students: path.resolve(__dirname, 'pages/students.html'),
           categories: path.resolve(__dirname, 'pages/categories.html'),

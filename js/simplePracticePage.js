@@ -20,6 +20,7 @@ import { fetchStudentEffectiveAccess } from './studentAccess.js';
 import { formatSecondsToMMSS, parseTimeToSeconds } from './timeUtils.js';
 import { showToast } from './toast.js';
 import { practiceStarted, practiceEnded } from './feedback.js';
+import { logSkillAnswers } from './skillData.js';
 import {
   SIMPLE_GROUPS,
   SIMPLE_LIMITS,
@@ -27,6 +28,7 @@ import {
   SIMPLE_DEFAULT_TIME_KEY,
   allowedSimpleActivities,
   bestSimpleByActivity,
+  checkSimpleAnswer,
   formatSimpleQuestion,
   generateSimplePracticeQuestion,
   getSimpleActivity,
@@ -173,6 +175,7 @@ function renderQuestion() {
     el.removeAttribute('aria-label');
   }
   $('play-progress').textContent = `Answered ${run.attempts.length}`;
+  run.shownAt = performance.now();
   $('play-answer').value = '';
   $('play-answer').focus();
 }
@@ -234,7 +237,11 @@ function answerCurrent(raw, skipped = false) {
     return;
   }
   $('play-feedback').textContent = '';
-  run.attempts.push({ question: run.question, given: skipped ? null : String(raw).trim() });
+  run.attempts.push({
+    question: run.question,
+    given: skipped ? null : String(raw).trim(),
+    ms: skipped || !run.shownAt ? null : Math.round(performance.now() - run.shownAt),
+  });
   run.question = generateSimplePracticeQuestion(run.activity, { previous: run.question });
   renderQuestion();
 }
@@ -248,6 +255,11 @@ async function finishRun() {
   const limit = run.seconds || SIMPLE_LIMITS.maxSeconds;
   const seconds = Math.min(limit, Math.round(elapsedSeconds(run)));
   const marked = markSimpleRound(run.attempts.slice(0, SIMPLE_LIMITS.maxTotal));
+  logSkillAnswers('simple', run.attempts.slice(0, SIMPLE_LIMITS.maxTotal).map((a) => ({
+    question: a.question,
+    correct: a.given !== null && checkSimpleAnswer(a.question, a.given),
+    ms: a.ms,
+  })));
   const answered = marked.total;
 
   setPickerDisabled(false);

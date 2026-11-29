@@ -35,6 +35,7 @@ export const NAV_STAGE_AND_PUBLIC_ALLOWLIST = Object.freeze([
   '/index.html',
   '/landing.html',
   '/pages/basics-practice.html',
+  '/pages/skills.html', // weak-spot drill, opened from Progress (feature switch weak_spot_drills)
   '/pages/element-drill.html',
   '/pages/memoriad-play.html',
   '/pages/live-room.html',

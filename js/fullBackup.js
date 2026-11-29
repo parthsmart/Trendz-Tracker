@@ -174,6 +174,9 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'journey_level_starts',
   'journey_sessions',
   'journey_levelup_flags',
+  // Skill training: per-skill answers and weak-spot drill boxes.
+  'skill_attempts',
+  'skill_srs',
 ]);
 
 /** Tables whose rows are sensitive beyond normal student data (flagged in README). */
