@@ -47,8 +47,8 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'weak_spot_drills', label: 'Weak-spot drills', group: 'Coming soon', default: 'owner_only', paths: [] },
   { key: 'skill_heatmap', label: 'Skill heatmap', group: 'Coming soon', default: 'owner_only', paths: [] },
   { key: 'exam_readiness', label: 'Exam readiness', group: 'Coming soon', default: 'owner_only', paths: [] },
-  { key: 'rush_mode', label: 'Rush mode', group: 'Coming soon', default: 'owner_only', paths: [] },
-  { key: 'virtual_abacus', label: 'Virtual abacus', group: 'Coming soon', default: 'owner_only', paths: [] },
+  { key: 'rush_mode', label: 'Rush mode', group: 'Coming soon', default: 'owner_only', paths: ['/pages/rush.html'] },
+  { key: 'virtual_abacus', label: 'Virtual abacus', group: 'Coming soon', default: 'owner_only', paths: ['/pages/abacus.html'] },
 ]);
 
 const BY_KEY = new Map(FEATURE_REGISTRY.map((f) => [f.key, f]));

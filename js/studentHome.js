@@ -98,6 +98,8 @@ const TILES = [
   { id: 'student-elements', label: 'Elements', icon: '🧩' },
   { id: 'student-memoriad', label: 'Memoriad', icon: '🧠' },
   { id: 'student-oral-rounds', label: 'Oral Rounds', icon: '🗣️' },
+  { id: 'student-rush', label: 'Rush', icon: '⚡' },
+  { id: 'student-abacus', label: 'Abacus', icon: '🧮' },
   { id: 'student-simple', label: 'Simple', icon: '🔢' },
   { id: 'student-round-scores', label: 'Main Round', icon: '🎯' },
   { id: 'student-weekly-test', label: 'Weekly Test', icon: '📝' },
