@@ -10,6 +10,7 @@
 import { showToast } from './toast.js';
 import { claimChest, loadAvatarState, saveAvatarLook, saveProfileStyle } from './avatarStore.js';
 import { BANNERS, NAME_COLORS, RARITY_LABELS, avatarSvg, cardArtSvg, chestSvg } from '../shared/avatarArt.js';
+import { petSvg } from '../shared/storeArt.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -60,9 +61,10 @@ function applyHeroStyle(d) {
   }
   if (name) {
     const c = NAME_COLORS[st.name_color] || 'inherit';
-    name.classList.toggle('px-rainbow', st.name_color === 'rainbow');
-    name.style.color = st.name_color === 'rainbow' || c === 'inherit' ? '' : c;
-    name.style.backgroundImage = st.name_color === 'rainbow' ? c : '';
+    const grad = c.startsWith('linear-gradient');
+    name.classList.toggle('px-rainbow', grad);
+    name.style.color = grad || c === 'inherit' ? '' : c;
+    name.style.backgroundImage = grad ? c : '';
   }
   let tag = $('px-hero-extra');
   if (!tag && name) {
@@ -74,7 +76,9 @@ function applyHeroStyle(d) {
   if (tag) {
     const title = (d.titles || []).find((t) => t.key === st.title && t.earned);
     const badges = (st.showcase || []).map((k) => (d.badges || []).find((b) => b.key === k)).filter(Boolean);
-    tag.innerHTML = (title ? `<span class="px-title-chip">🏅 ${esc(title.name)}</span>` : '')
+    const pet = st.extras?.pet ? (d.items || []).find((i) => i.key === `pet.${st.extras.pet}` && i.owned) : null;
+    tag.innerHTML = (pet ? `<span class="px-pet" title="${esc(pet.name)}">${petSvg(st.extras.pet, pet.name)}</span>` : '')
+      + (title ? `<span class="px-title-chip">🏅 ${esc(title.name)}</span>` : '')
       + badges.map((b) => `<span class="px-show-badge" title="${esc(b.name)}"><span aria-hidden="true">${esc(b.icon)}</span><span class="sr-only">${esc(b.name)}</span></span>`).join('');
     tag.hidden = !tag.innerHTML;
   }
@@ -127,7 +131,8 @@ function oddsTable(kind, odds) {
   const o = odds?.[kind];
   if (!o) return '';
   const coins = kind === 'levelup' ? `${o.coins_per_tier} coins × tier number` : `${o.coins_min}–${o.coins_max} coins`;
-  const cardLine = o.card_chance >= 100 ? '1 card, every time' : `${o.card_chance}% chance of a card`;
+  const cardLine = (o.card_chance >= 100 ? '1 card, every time' : `${o.card_chance}% chance of a card`)
+    + (o.item_chance ? ` · ${o.item_chance}% chance of a store item you do not have yet (same rarity odds)` : '');
   const rows = ['common', 'rare', 'epic', 'legendary'].map((r) => `<tr><td><span class="px-dot r-${r}"></span>${RARITY_LABELS[r]}</td><td class="num">${o.rarity[r]}%</td></tr>`).join('');
   return `<details class="px-odds"><summary>What's inside and the odds</summary>
     <p><b>${esc(coins)}</b> · ${esc(cardLine)}</p>
@@ -174,7 +179,7 @@ function revealHtml(r) {
   const coins = (r.coins || 0) + (r.duplicate_coins || 0);
   const card = r.card ? `<div class="px-reveal-card">${cardHtml({ ...r.card, copies: 1 }, true)}<p>${r.duplicate ? `You already had this card, so it became <b>${r.duplicate_coins}</b> bonus coins.` : 'New card for your collection!'}</p></div>` : '';
   return `<div class="px-reveal-in"><h3>${r.already ? 'You already opened this chest' : 'Chest opened!'}</h3>
-    <p class="px-reveal-coins">🪙 +${fmt(coins)} coins</p>${card}
+    <p class="px-reveal-coins">🪙 +${fmt(coins)} coins</p>${card}${r.item ? `<p class="px-reveal-item">🎁 Bonus store item: <b>${esc(r.item.name)}</b> (${esc(RARITY_LABELS[r.item.rarity] || '')}). Find it in the <a href="/pages/store.html#avatar">store</a>.</p>` : ''}
     <button type="button" class="btn btn-outline btn-sm" data-px-close>Done</button></div>`;
 }
 
@@ -278,6 +283,10 @@ function ensureExtrasStyles() {
   .px-card { margin-top: 0; }
   .px-note { font-size: 13px; margin: 4px 0 12px; }
   .px-hero-extra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; }
+  .px-pet { width: 44px; height: 44px; display: inline-block; animation: px-pet-bob 2.4s ease-in-out infinite; }
+  .px-pet svg { width: 100%; height: 100%; }
+  @keyframes px-pet-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .px-pet { animation: none; } }
   .px-title-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-weight: 700; font-size: 13px; border: 1px solid #FCD34D; }
   .px-show-badge { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid #E5E7EB; font-size: 16px; }
   .pf-hero.px-has-banner { color: #fff; border-color: transparent; }

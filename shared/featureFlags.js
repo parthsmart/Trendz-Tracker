@@ -27,6 +27,7 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'leagues', label: 'Leagues', group: 'Play', default: 'everyone', paths: ['/pages/arena.html'] },
   { key: 'avatar_store', label: 'Avatar store and chests', group: 'Rewards', default: 'everyone', paths: ['/pages/store.html'] },
   { key: 'collectible_cards', label: 'Collectible cards', group: 'Rewards', default: 'everyone', paths: [] },
+  { key: 'store_extras', label: 'Store extras', group: 'Rewards', default: 'everyone', paths: [] },
   { key: 'friends_feed', label: 'Friends and class feed', group: 'Social', default: 'everyone', paths: ['/pages/friends.html'] },
   { key: 'journey_map', label: 'Journey and mascot', group: 'World', default: 'everyone', paths: ['/pages/journey.html'] },
   { key: 'seasons', label: 'Seasons', group: 'World', default: 'everyone', paths: [] },
