@@ -5,6 +5,7 @@
  * No DOM access here so tests can check the markup.
  */
 
+import { bandViewer, rankOrBandHtml } from './friendlyBands.js';
 import { LIVE_DUEL_EMOTES, liveDuelTier, raceLanePercent } from '../shared/liveDuel.js';
 import { avatarHtml } from './avatars.js';
 
@@ -178,11 +179,14 @@ export function buildOnlinePlayersHtml(players = [], { loading = false } = {}) {
     .join('')}</ul>`;
 }
 
-export function buildBoardHtml(board = []) {
+export function buildBoardHtml(board = [], viewer = bandViewer(), total = null) {
   if (!board.length) return '<p class="ar-dim">Nobody has a duel rating yet. Be the first!</p>';
   const medal = ['🥇', '🥈', '🥉'];
+  const size = Math.max(board.length, Number(total) || 0);
+  // Ratings are numbers, not places: KA viewers see bands instead of "17".
+  const place = (b, i) => medal[i] || rankOrBandHtml(viewer, { rank: b.rank || i + 1, total: size, level: b.level }, `<span class="num">${i + 1}</span>`);
   return `<ol class="ld-top">${board
-    .map((b, i) => `<li class="${b.me ? 'me' : ''}"><span class="ld-rank">${medal[i] || `<span class="num">${i + 1}</span>`}</span><span class="ld-top-name">${esc(b.display_name)}${b.me ? ' <small>(you)</small>' : ''}</span><span class="ld-top-r num">${Number(b.rating)}</span></li>`)
+    .map((b, i) => `<li class="${b.me ? 'me' : ''}"><span class="ld-rank">${place(b, i)}</span><span class="ld-top-name">${esc(b.display_name)}${b.me ? ' <small>(you)</small>' : ''}</span><span class="ld-top-r num">${Number(b.rating)}</span></li>`)
     .join('')}</ol>`;
 }
 

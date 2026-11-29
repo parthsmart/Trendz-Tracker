@@ -10,6 +10,7 @@
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { celebrate, celebrateOnce, countUpWithin } from './motion.js';
 import { cue } from './feedback.js';
+import { bandViewer, shouldUseBands, toFriendlyBand, bandText } from './friendlyBands.js';
 
 const STYLE_ID = 'xp-rewards-style';
 const CARD_CLASS = 'xp-round-card';
@@ -125,10 +126,25 @@ export function streakLine(streak) {
   return `${base}${shieldText}`;
 }
 
+/**
+ * "🚀 Top 25%" when `viewer` (default: the signed-in student) gets friendly bands for a
+ * position at `level` (KA-1 to KA-3), otherwise null and callers show the exact rank.
+ */
+export function friendlyPlaceText(rank, of, level, viewer = bandViewer()) {
+  if (!Number(rank) || !shouldUseBands(viewer, { level: level || viewer?.level || null })) return null;
+  return bandText(toFriendlyBand(rank, of));
+}
+
 /** "18 XP behind Riya S." / "You lead your level this week" / '' when unranked. */
-export function rankLine(weekRank) {
+export function rankLine(weekRank, viewer = bandViewer()) {
   const r = weekRank || {};
   if (!r.rank) return '';
+  const band = friendlyPlaceText(r.rank, r.of, r.level, viewer);
+  if (band) {
+    const where = `${band} in ${levelName(r.level)} this week`;
+    if (Number(r.rank) === 1) return `${where}. You are on top!`;
+    return r.above_name ? `${where} · ${formatXp(r.gap)} XP behind ${r.above_name}` : `${where}. Keep going!`;
+  }
   const of = Number(r.of) > 0 ? ` of ${formatXp(r.of)}` : '';
   const pos = `#${r.rank}${of} in ${levelName(r.level)} this week`;
   if (r.rank === 1 || !r.above_name) return `🏆 ${pos}. You are on top!`;
@@ -313,6 +329,8 @@ export function buildProgressCardHtml(summary) {
     ? `${formatXp(tp.toNext)} XP to ${tierIcon(tp.nextName)} ${escapeXpHtml(tp.nextName)}`
     : 'Top tier reached';
   const rankText = rankLine(rank);
+  const sBand = friendlyPlaceText(sRank.rank, sRank.of, sRank.level || rank.level);
+  const wBand = friendlyPlaceText(rank.rank, rank.of, rank.level || sRank.level);
 
   return `
     <div class="xp-head">
@@ -325,9 +343,13 @@ export function buildProgressCardHtml(summary) {
     </div>
     <div class="xp-stats">
       <div class="xp-stat"><span class="xp-dim">This week</span><b>${formatXp(summary.week_xp)} XP</b><span class="xp-dim">Today ${formatXp(summary.today_xp)}</span></div>
-      <div class="xp-stat"><span class="xp-dim">Season rank</span><b>${sRank.rank ? `#${formatXp(sRank.rank)}` : '—'}</b><span class="xp-dim">${sRank.of ? `of ${formatXp(sRank.of)} · ${escapeXpHtml(levelName(sRank.level || rank.level))}` : ''}</span></div>
+      ${sBand
+        ? `<div class="xp-stat"><span class="xp-dim">Season</span><b>${escapeXpHtml(sBand)}</b><span class="xp-dim">${escapeXpHtml(levelName(sRank.level || rank.level))}</span></div>`
+        : `<div class="xp-stat"><span class="xp-dim">Season rank</span><b>${sRank.rank ? `#${formatXp(sRank.rank)}` : '—'}</b><span class="xp-dim">${sRank.of ? `of ${formatXp(sRank.of)} · ${escapeXpHtml(levelName(sRank.level || rank.level))}` : ''}</span></div>`}
       <div class="xp-stat"><span class="xp-dim">Streak</span><b>🔥 ${formatXp(streak.current)}</b><span class="xp-dim">${Number(streak.shields) > 0 ? `🛡️ ${formatXp(streak.shields)} shield${Number(streak.shields) === 1 ? '' : 's'}` : `Best ${formatXp(streak.best)}`}</span></div>
-      <div class="xp-stat"><span class="xp-dim">Week rank</span><b>${rank.rank ? `#${formatXp(rank.rank)}` : '—'}</b><span class="xp-dim">${rank.of ? `of ${formatXp(rank.of)} · ${escapeXpHtml(levelName(rank.level || sRank.level))}` : ''}</span></div>
+      ${wBand
+        ? `<div class="xp-stat"><span class="xp-dim">This week</span><b>${escapeXpHtml(wBand)}</b><span class="xp-dim">${escapeXpHtml(levelName(rank.level || sRank.level))}</span></div>`
+        : `<div class="xp-stat"><span class="xp-dim">Week rank</span><b>${rank.rank ? `#${formatXp(rank.rank)}` : '—'}</b><span class="xp-dim">${rank.of ? `of ${formatXp(rank.of)} · ${escapeXpHtml(levelName(rank.level || sRank.level))}` : ''}</span></div>`}
     </div>
     ${rankText ? `<div class="xp-meta"><span>${escapeXpHtml(rankText)}</span></div>` : ''}
     <div class="xp-meta">${sLine ? `<span>${escapeXpHtml(sLine)}</span>` : ''}<span class="xp-dim">Career ${formatXp(careerXp(summary))} XP</span></div>
@@ -365,8 +387,11 @@ export function buildSeasonRecapHtml(recap) {
   const name = seasonName(recap.season, { short: true }) || 'Last';
   const tier = recap.tier || {};
   const icon = tierIcon(tier.name);
+  const recapBand = friendlyPlaceText(recap.level_rank, recap.level_size, recap.level);
   const rank = Number(recap.level_rank) > 0
-    ? `#${formatXp(recap.level_rank)} of ${formatXp(recap.level_size)} in ${escapeXpHtml(levelName(recap.level))}`
+    ? recapBand
+      ? `${recapBand.includes('Growing') ? '' : 'in the '}${escapeXpHtml(recapBand)} ${recapBand.includes('Growing') ? 'in' : 'of'} ${escapeXpHtml(levelName(recap.level))}`
+      : `#${formatXp(recap.level_rank)} of ${formatXp(recap.level_size)} in ${escapeXpHtml(levelName(recap.level))}`
     : '';
   const badges = Array.isArray(recap.badges) ? recap.badges : [];
   const stat = (label, value) => `<div class="xp-stat"><span class="xp-dim">${label}</span><b>${value}</b></div>`;

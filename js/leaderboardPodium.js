@@ -7,6 +7,8 @@
  * Shown by CSS when the side menu is mounted (body.has-app-rail), for students and staff.
  */
 
+import { bandByKey, bandText } from '../shared/leaderboardBands.js';
+
 const TOP_N = 5;
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -37,7 +39,8 @@ function initialOf(name) {
 export function readRow(tr) {
   const cells = tr.querySelectorAll('td');
   if (cells.length < 3) return null;
-  const rank = (cells[0].textContent || '').trim();
+  // Friendly bands (KA levels) replace the rank text with a chip, so the rank rides on data-rank.
+  const rank = (tr.getAttribute('data-rank') || cells[0].textContent || '').trim();
   if (!/^#?\d+/.test(rank)) return null;
   // leaderboard.js puts the display name on the row; the cell also holds the avatar initial,
   // a level chip and a "You" badge, so its text is only a fallback.
@@ -55,6 +58,7 @@ export function readRow(tr) {
     name,
     value,
     level: (tr.getAttribute('data-level') || '').trim(),
+    band: (tr.getAttribute('data-band') || '').trim(),
     photo,
     me: tr.getAttribute('data-is-me') === 'true',
   };
@@ -86,7 +90,9 @@ export function buildPodiumHtml(rows, metric) {
     .map((i) => {
       const r = list[i];
       const place = i + 1;
-      const tip = `#${r.rank} ${r.name}${r.me ? ' (you)' : ''}: ${r.value} ${metric}`;
+      // A banded row below the podium places (a KA child) shows its band, never its number.
+      const placeLabel = r.band && r.rank > 3 ? bandText(bandByKey(r.band)) : `#${r.rank}`;
+      const tip = `${placeLabel} ${r.name}${r.me ? ' (you)' : ''}: ${r.value} ${metric}`;
       const medal = MEDALS[r.rank - 1] ? `<span class="lb-medal" aria-hidden="true">${MEDALS[r.rank - 1]}</span>` : '';
       return `<li class="lb-col lb-place-${place}${r.me ? ' is-me' : ''}" title="${esc(tip)}" aria-label="${esc(tip)}">
         <div class="lb-who" aria-hidden="true">
@@ -98,7 +104,7 @@ export function buildPodiumHtml(rows, metric) {
           <span class="lb-val num">${esc(r.value)}</span>
         </div>
         <div class="lb-step" style="--step:${STEP_HEIGHTS[i]}px" aria-hidden="true">
-          <span class="lb-rank num">${medal}#${esc(r.rank)}</span>
+          <span class="lb-rank num">${medal}${esc(placeLabel)}</span>
         </div>
       </li>`;
     })
@@ -138,8 +144,10 @@ function decorateRestRow(tr, row, scale) {
 function render(graph, restTitle, tbody) {
   const trs = Array.from(tbody.querySelectorAll('tr'));
   const ranked = trs.map((tr) => ({ tr, row: readRow(tr) })).filter((x) => x.row);
-  const top = ranked.slice(0, TOP_N);
-  const rest = ranked.slice(TOP_N);
+  // Young levels keep only the top-3 podium; everyone else is grouped by band below it.
+  const size = Number(tbody.getAttribute('data-podium-size')) || TOP_N;
+  const top = (size < TOP_N ? ranked.filter((x) => x.row.rank <= size) : ranked).slice(0, size);
+  const rest = ranked.filter((x) => !top.includes(x));
 
   trs.forEach((tr) => tr.classList.remove('lb-on-podium'));
   top.forEach((x) => x.tr.classList.add('lb-on-podium'));

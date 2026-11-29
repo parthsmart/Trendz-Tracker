@@ -5,6 +5,7 @@
  * pages/live-duel.html. No DOM access here so tests can check the markup.
  */
 
+import { bandViewer, boardUsesBands, inBandPhrase, rankOrBandText, toFriendlyBand } from './friendlyBands.js';
 import { ROYALE_MAX_PLAYERS, ROYALE_MIN_TO_START, ordinal } from '../shared/royale.js';
 import { avatarHtml } from './avatars.js';
 import { esc } from './liveDuelView.js';
@@ -38,6 +39,11 @@ export function royalePhase(state, nowMs) {
   return { phase: 'settling', secs: 0 };
 }
 
+/** "4th" for older students and staff; "🚀 Top 25%" (or a medal) for KA players. */
+function placeText(place, size, viewer = bandViewer()) {
+  return rankOrBandText(viewer, { rank: place, total: size }, ordinal(place));
+}
+
 /** The Battle royale tab: join card, the waiting lobby at my level, my recent places. */
 export function buildRoyaleHomeHtml(home, { disabled = false } = {}) {
   const waiting = home?.waiting;
@@ -49,8 +55,8 @@ export function buildRoyaleHomeHtml(home, { disabled = false } = {}) {
   const recent = Array.isArray(home?.recent) ? home.recent : [];
   const list = recent.length
     ? `<ul class="br-recent">${recent.map((r) => `
-        <li><span class="br-place num${Number(r.place) === 1 ? ' is-win' : ''}">${esc(ordinal(r.place))}</span>
-          <span>of ${Number(r.size) || 0}</span><span class="ar-dim">${esc(r.category_name || '')}</span>
+        <li><span class="br-place num${Number(r.place) === 1 ? ' is-win' : ''}">${esc(placeText(r.place, r.size))}</span>
+          ${boardUsesBands(bandViewer()) ? '' : `<span>of ${Number(r.size) || 0}</span>`}<span class="ar-dim">${esc(r.category_name || '')}</span>
           <span class="br-xp num">+${Number(r.xp) || 0} XP</span></li>`).join('')}</ul>`
     : '<p class="ar-dim">No battle royales yet. Your places will show here.</p>';
   return `
@@ -76,9 +82,9 @@ export function buildRoyaleStripHtml(players = [], avatarUrls = new Map()) {
   const alive = players.filter((p) => p.alive).length;
   const items = players.map((p) => {
     const cls = ['br-player', p.alive ? 'is-in' : 'is-out', p.me ? 'is-me' : ''].filter(Boolean).join(' ');
-    const tag = p.alive ? '' : `<span class="br-tag num">${esc(ordinal(p.place))}</span>`;
+    const tag = p.alive ? '' : `<span class="br-tag num">${esc(placeText(p.place, players.length))}</span>`;
     const name = p.me ? 'You' : p.name;
-    return `<li class="${cls}" title="${esc(name)}${p.alive ? '' : ` · out, ${ordinal(p.place)}`}">
+    return `<li class="${cls}" title="${esc(name)}${p.alive ? '' : ` · out, ${placeText(p.place, players.length)}`}">
       ${avatarHtml(avatarUrls.get(p.avatar) || null, p.name, 40)}${tag}
       <span class="br-name">${esc(name)}</span></li>`;
   }).join('');
@@ -113,7 +119,9 @@ export function buildRoyaleNoteHtml(state, { phase, secs }) {
   }
   if (!me.alive && phase !== 'done') {
     return `<div class="br-note is-out"><div class="br-big">💫</div>
-      <p>You're out in <b>${esc(ordinal(me.place))}</b> place. Watch who wins, or head back.</p>
+      <p>${boardUsesBands(bandViewer())
+        ? `You're out, and you finished <b>${esc(inBandPhrase(toFriendlyBand(me.place, (state?.players || []).length)))}</b>. Great effort! Watch who wins, or head back.`
+        : `You're out in <b>${esc(ordinal(me.place))}</b> place. Watch who wins, or head back.`}</p>
       <button type="button" class="btn btn-outline" data-royale-back>Back to Live Duel</button></div>`;
   }
   if (phase === 'countdown') return `<div class="br-note"><div class="br-big num">${secs}</div><p>Get ready…</p></div>`;
@@ -127,13 +135,13 @@ export function buildRoyaleNoteHtml(state, { phase, secs }) {
 }
 
 /** Final screen: my place, XP, and the winner. */
-export function buildRoyaleFinalHtml(state) {
+export function buildRoyaleFinalHtml(state, viewer = bandViewer()) {
   const me = state?.me || {};
   const won = Number(me.place) === 1;
   const size = Array.isArray(state?.players) ? state.players.length : 0;
   return `<div class="br-final${won ? ' is-win' : ''}">
     <div class="br-big" aria-hidden="true">${won ? '👑' : Number(me.place) <= 3 ? '🏅' : '💪'}</div>
-    <h2>${won ? 'You won the battle royale!' : `You came ${esc(ordinal(me.place))} of ${size}`}</h2>
+    <h2>${won ? 'You won the battle royale!' : (boardUsesBands(viewer) ? (toFriendlyBand(me.place, size).key === 'growing' ? `Great effort! You're ${esc(inBandPhrase(toFriendlyBand(me.place, size)))}` : `You finished ${esc(inBandPhrase(toFriendlyBand(me.place, size)))}!`) : `You came ${esc(ordinal(me.place))} of ${size}`)}</h2>
     ${won ? '<p class="ld-pb">New badge: 👑 Royale winner</p>' : `<p>Winner: <b>${esc(state?.winner || '—')}</b></p>`}
     <div class="ld-rewards"><span class="ld-chip">+<span class="num">${Number(me.xp) || 0}</span> XP</span>
       <span class="ld-chip"><span class="num">${Number(me.total_correct) || 0}</span> correct</span><span class="ld-chip">Not rated</span></div>

@@ -36,6 +36,7 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'weekly_test_practice', label: 'Weekly-test practice', group: 'Practice', default: 'everyone', paths: [] },
   { key: 'progress', label: 'Progress', group: 'Practice', default: 'everyone', paths: ['/pages/progress.html'] },
   { key: 'sound_music', label: 'Sound and music', group: 'Comfort', default: 'everyone', paths: [] },
+  { key: 'friendly_bands_young_levels', label: 'Friendly leaderboard bands (KA)', group: 'Comfort', default: 'everyone', paths: [] },
   { key: 'dash_live_duels', label: 'Live duels card', group: 'Home blocks', default: 'everyone', paths: [] },
   { key: 'dash_my_xp', label: 'My XP', group: 'Home blocks', default: 'everyone', paths: [] },
   { key: 'dash_my_day', label: 'My Day', group: 'Home blocks', default: 'everyone', paths: [] },
