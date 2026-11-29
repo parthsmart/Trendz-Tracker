@@ -1598,6 +1598,10 @@ body.nav-menu-open .app-header {
 .login-points strong { font: 700 19px/1.2 var(--lp-display); letter-spacing: -0.01em; color: #fff; }
 .login-points span { font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, .62); }
 .login-brand-foot { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .5); }
+.login-photo { position: relative; margin: 34px 0 0; max-width: 560px; }
+.login-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 55%; border-radius: 18px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .75); }
+.login-photo figcaption { position: absolute; left: 12px; bottom: 12px; right: 12px; width: fit-content; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(15, 27, 61, .72); backdrop-filter: blur(6px); }
+.login-photo figcaption span { color: #ffb070; margin-right: 4px; }
 
 /* Right: form card */
 .login-card {
@@ -1660,6 +1664,9 @@ body.nav-menu-open .app-header {
   .login-brand { padding: 22px 20px 76px; gap: 18px; }
   .login-brand-copy { max-width: none; }
   .login-eyebrow, .login-lede, .login-points, .login-brand-foot { display: none; }
+  .login-photo { margin-top: 16px; }
+  .login-photo img { aspect-ratio: 16 / 7; border-radius: 14px; }
+  .login-photo figcaption { font-size: 11px; left: 8px; bottom: 8px; }
   .login-brand-title { font-size: clamp(30px, 8vw, 44px); }
   .login-card {
     align-self: start;
