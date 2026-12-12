@@ -916,3 +916,13 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
      - `createJmcwcSaveQueue` enforces at most one save request in flight per attempt, coalesces dirty question edits while a request is in flight, retries the exact same patch and `save_seq` on transient failures before advancing to the next sequence number, and resets `save_seq` to `0` on each newly issued `lease_id`.
   5. **Atomic Submission & Idempotent Grading Settlement (`settleGradingAttempt` -> `jmcwc_finalize`)**:
      - When `submit` is called (or when `jmcwc_tick` transitions a 2-hour flat round to `'grading'` at `7,200,000 ms`, rejecting any post-expiry answer patch), the server grades the frozen database `answers` snapshot against persisted private `jmcwc_payloads.questions` using `gradeFrozenAttemptForFinalize` (which matches PostgreSQL `coalesce(btrim(a.answers->>(q->>'id')), '') = ''` blank semantics and `m / 2` partial awards) and calls `jmcwc_finalize(p_student, p_attempt, a.revision, items)`. If `jmcwc_finalize` fails transiently, the attempt remains safely in `'grading'` and settles idempotently on any subsequent `submit`, `read`, `list`, or `status` call.
+
+---
+
+### ADR-035: Simple login IDs made by the database (migration 58)
+- **Date**: 2026-12-12
+- **Context**: Login IDs were typed by hand and had become a mix (STU101, STUD_04, BARAN_1, BARAN_02, TEACH_01, a phone number). Parth asked for simple, automatic IDs like BAR_01 while old IDs keep working.
+- **Choice**: Students `<CENTRE>_<nn>`, staff in a centre `<CENTRE>_T<nn>`, owners/directors `TZ_<nn>`; one counter per prefix taken under a row lock; IDs never change when someone moves centre. Existing people renumbered by join date, old ID kept in `legacy_code`.
+- **Why not change the sign-in emails**: changing `auth.users` emails touches Supabase Auth internals and every session. Instead `login_email_for()` maps old or new IDs to the existing email; new people simply get `newid@trendz.local`.
+- **Trade-off**: An anonymous caller can learn whether an ID exists (IDs are sequential anyway). The function never returns real email addresses, so accounts that sign in with a real email keep using it.
+

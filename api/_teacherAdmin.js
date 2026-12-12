@@ -4,7 +4,8 @@
  *
  * Implements:
  * 1. createTeacher:
- *    - Validates inputs (teacher_code, full_name, password >= 6 chars)
+ *    - Validates inputs (full_name, password >= 6 chars)
+ *    - Takes the next login ID from the database (BAR_T01, migration 58)
  *    - Creates Auth user with service role (email = <code lower>@trendz.local)
  *    - Initializes the new teacher through the service client and records the verified admin
  *    - Executes compensating cleanup (deletes Auth user) if database initialization fails
@@ -27,6 +28,7 @@
 import { getAdminClient, getCallerClient, verifyAdminCaller, verifyStaffCaller } from './_supabaseAdmin.js';
 import { getTeacherWebinarEmail, normalizeCohostEmail } from './_teacherWebinarEmail.js';
 import { createStaff } from './_networkStaff.js';
+import { loginEmailForCode, nextUserCode } from './_userCodes.js';
 import { assertStudentsInCentre, canManageTarget, isNetworkCaller, resolveCreateCentre } from './_centreScope.js';
 
 // Management actions with a centre-scoped database function for centre heads
@@ -52,7 +54,6 @@ export async function createTeacher(req, res, adminCaller = null) {
   const caller = adminCaller || (await verifyAdminCaller(req));
 
   const {
-    teacher_code,
     full_name,
     password,
     webinar_email,
@@ -61,9 +62,9 @@ export async function createTeacher(req, res, adminCaller = null) {
     centre_id
   } = req.body || {};
 
-  if (!teacher_code || !full_name || !password) {
+  if (!String(full_name || '').trim() || !password) {
     return res.status(400).json({
-      error: 'Teacher code, full name, and initial password are required.'
+      error: 'Full name and initial password are required.'
     });
   }
 
@@ -73,9 +74,7 @@ export async function createTeacher(req, res, adminCaller = null) {
     });
   }
 
-  const cleanCode = teacher_code.trim().toUpperCase();
   const cleanName = full_name.trim();
-  const email = `${cleanCode.toLowerCase()}@trendz.local`;
   const webinarEmail = normalizeCohostEmail(webinar_email);
   if (webinar_email && (!webinarEmail || webinarEmail === normalizeCohostEmail(process.env.WEBINAR_GG_HOST_EMAIL))) {
     return res.status(400).json({ error: 'Enter the teacher’s own email for Webinar.gg.' });
@@ -94,6 +93,15 @@ export async function createTeacher(req, res, adminCaller = null) {
   } catch (err) {
     return res.status(err.statusCode || 400).json({ error: err.message });
   }
+
+  // Next free staff ID for this centre, e.g. BAR_T02 (migration 58).
+  let cleanCode;
+  try {
+    cleanCode = await nextUserCode(supabaseAdmin, 'teacher', centreId);
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message });
+  }
+  const email = loginEmailForCode(cleanCode);
 
   // 1. Create user in Supabase Auth (server-side administrative Auth)
   const { data: authUser, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
@@ -448,7 +456,7 @@ export async function teacherEndpointHandler(req, res) {
     const adminCaller = await verifyStaffCaller(req, { minRole: 'vice_centre_head' });
 
     // Creation dispatch: explicit action or creation payload fields
-    if (action === 'create' || action === 'create_teacher' || (!action && body.teacher_code && body.password)) {
+    if (action === 'create' || action === 'create_teacher' || (!action && (body.teacher_code || body.full_name) && body.password)) {
       return await createTeacher(req, res, adminCaller);
     }
 

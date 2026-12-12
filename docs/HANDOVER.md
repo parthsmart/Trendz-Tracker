@@ -8,6 +8,21 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Simple login IDs: BAR_01, BAR_T01, TZ_01)
+
+#### Summary
+- Login IDs (`profiles.student_code`) are now made by the database, never typed: students `<CENTRE_CODE>_<nn>` (BAR_01), staff in a centre `<CENTRE_CODE>_T<nn>` (BAR_T01), owners/directors `TZ_<nn>`. Two digits, more past 99 (BAR_100). One counter per prefix in `user_code_counters`; `next_user_code(role, centre)` takes the next number under a row lock and skips any ID already used as someone's current or old ID. Decided with Parth on 2026-12-12; IDs never change when a person moves centre.
+- Migration `58_simple_user_ids.sql` renumbers everyone already there by join date (deleted people too) and keeps each old ID in `profiles.legacy_code`. Sign-in emails in `auth.users` are unchanged.
+- Login: `resolveLoginEmail()` in `js/auth.js` calls `login_email_for(id)` (anon may call it) so old and new IDs both work. It only answers for `@trendz.local` accounts, so real email addresses are never handed out. If the function is missing (migration not applied yet), login works as before.
+- Add-person forms (Students page, Teachers page, Centre panel, Network panel) no longer have an ID box; the toast shows the new ID after saving. The API ignores any code the browser sends (`api/_userCodes.js`).
+- Demo mode mirrors the format with `shared/userCodes.js`.
+- The migration also makes TEACH_02, TEACH_03 and TEACH_04 (Baran) teachers with default permissions; they had been added as students by mistake (confirmed by Parth 2026-12-12). Their past practice results stay.
+- Rollback: `supabase/rollbacks/58_simple_user_ids_rollback.sql` gives the old IDs back.
+- Applied and checked on staging (`trendz-tracker-staging`). Not applied to production; the owner applies it after a backup.
+- After applying on production, list old and new IDs for the centre with:
+  `SELECT legacy_code AS old_id, student_code AS new_id, full_name, role FROM profiles WHERE deleted_at IS NULL ORDER BY role <> 'student', student_code;`
+- Tests: `tests/simpleUserIds.test.js` (migration on PGlite, login lookup, rollback, helpers); create-staff and create-teacher tests now expect database-made IDs.
+
 ### Session: 2026-11-26 (JMCWC online practice matches the official simulator workbooks + custom practice sets)
 
 #### Summary

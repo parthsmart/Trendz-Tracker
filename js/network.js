@@ -374,7 +374,6 @@ function openStaffModal() {
   const roles = creatableStaffRoles(realRole(state.actor));
   $('staff-role').innerHTML = roles.map((r) => `<option value="${r}">${esc(roleName(r))}</option>`).join('');
   $('staff-centre').innerHTML = centreOptions(state.activeCentre && state.activeCentre !== 'network' ? state.activeCentre : '');
-  $('staff-code').value = '';
   $('staff-name').value = '';
   $('staff-password').value = '';
   syncStaffCentre();
@@ -387,7 +386,6 @@ async function submitStaff(e) {
   const payload = {
     role,
     centre_id: needsCentre(role) ? $('staff-centre').value || null : null,
-    staff_code: $('staff-code').value.trim().toUpperCase(),
     full_name: $('staff-name').value.trim(),
     password: $('staff-password').value,
   };
@@ -404,7 +402,10 @@ async function submitStaff(e) {
       }
     }
     closeModal('staff-modal');
-    showToast('success', `${payload.full_name} can now sign in as ${roleName(role)} with code ${payload.staff_code}.`);
+    const newCode = result?.staff?.student_code || '';
+    showToast('success', newCode
+      ? `${payload.full_name} can now sign in as ${roleName(role)} with login ID ${newCode}.`
+      : `${payload.full_name} can now sign in as ${roleName(role)}.`);
     await reload();
   } catch (err) {
     showFormError('staff-form-error', err.message);

@@ -110,7 +110,7 @@ export function buildModalLiveSummary(kind, values = {}) {
     }
 
     case 'studentCreate': {
-      const codeText = trimStr(v.student_code) || 'New ID';
+      const codeText = trimStr(v.student_code) || 'ID made on save';
       const nameText = trimStr(v.full_name) || 'new student';
       const levelText = trimStr(v.level) || 'no level assigned';
       return `New student: ${nameText} (${codeText}), ${levelText}`;
