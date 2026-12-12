@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from './config.js';
 import { openModal, closeModal, setupModalListeners } from './modal.js';
 import { showToast } from './toast.js';
 import { createStaff } from './api.js';
+import { openMoveStudentDialog } from './moveStudent.js';
 import { isNetworkRole } from './roles.js';
 import {
   assignableRoles,
@@ -233,7 +234,8 @@ function renderPeople() {
     const manage = canManagePerson(state.actor, p);
     const role = realRole(p);
     const actions = manage
-      ? `<button type="button" class="btn btn-outline btn-sm" data-person-action="role" data-person-id="${esc(p.id)}">Role / centre</button>
+      ? `${role === 'student' && p.active !== false ? `<button type="button" class="btn btn-outline btn-sm" data-person-action="move" data-person-id="${esc(p.id)}">Move</button>` : ''}
+         <button type="button" class="btn btn-outline btn-sm" data-person-action="role" data-person-id="${esc(p.id)}">Role / centre</button>
          <button type="button" class="btn btn-ghost btn-sm" data-person-action="${p.active === false ? 'activate' : 'deactivate'}" data-person-id="${esc(p.id)}">${p.active === false ? 'Activate' : 'Deactivate'}</button>`
       : '';
     return `<tr>
@@ -447,7 +449,11 @@ async function submitPerson(e) {
       Object.assign(person, { role, centre_id: centre });
     } else {
       const supabase = await getSupabase();
-      const { error } = await supabase.rpc('set_person_role', { p_target: person.id, p_role: role, p_centre: centre });
+      // A student who only changes centre goes through move_student(), so old
+      // teachers lose them too (migration 59).
+      const { error } = role === 'student' && realRole(person) === 'student'
+        ? await supabase.rpc('move_student', { p_student: person.id, p_teacher: null, p_centre: centre })
+        : await supabase.rpc('set_person_role', { p_target: person.id, p_role: role, p_centre: centre });
       if (error) throw new Error(error.message);
     }
     closeModal('person-modal');
@@ -458,6 +464,31 @@ async function submitPerson(e) {
   } finally {
     $('person-submit').disabled = false;
   }
+}
+
+function openMovePerson(person) {
+  openMoveStudentDialog({
+    student: person,
+    centres: state.centres,
+    teachers: state.people.filter((p) => realRole(p) === 'teacher').map((p) => ({ ...p, role: 'teacher' })),
+    canChangeCentre: true,
+    loadTeacherIds: async (studentId) => {
+      if (state.demo) return [];
+      const supabase = await getSupabase();
+      const { data } = await supabase.from('teacher_student_assignments').select('teacher_id').eq('student_id', studentId);
+      return (data || []).map((a) => a.teacher_id);
+    },
+    rpc: state.demo ? null : async (fn, args) => {
+      const supabase = await getSupabase();
+      const { data, error } = await supabase.rpc(fn, args);
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    onDone: async ({ centreId }) => {
+      if (state.demo) person.centre_id = centreId;
+      await reload();
+    },
+  });
 }
 
 async function setPersonActive(person, active) {
@@ -583,6 +614,7 @@ function setupListeners() {
       const person = state.people.find((x) => x.id === p.dataset.personId);
       if (!person) return;
       if (p.dataset.personAction === 'role') openPersonModal(person);
+      else if (p.dataset.personAction === 'move') openMovePerson(person);
       else setPersonActive(person, p.dataset.personAction === 'activate');
       return;
     }
