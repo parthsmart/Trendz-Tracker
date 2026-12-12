@@ -25,7 +25,7 @@
 .app-rail .rail-top { display: grid; justify-items: center; gap: 8px; margin-bottom: 10px; }
 .app-rail .rail-brand { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--color-primary); color: #fff; font-weight: 800; text-decoration: none; flex: none; }
 .app-rail .rail-title { display: none; font-weight: 800; font-size: 16px; color: var(--text-main); }
-.app-rail .rail-toggle { width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--text-muted); font-size: 15px; cursor: pointer; }
+.app-rail .rail-toggle { width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--text-muted); font-size: 15px; cursor: pointer; display: grid; place-items: center; }
 .app-rail .rail-toggle:hover { background: var(--bg-surface-subtle); color: var(--text-main); }
 
 .app-rail .rail-links { display: grid; gap: 2px; justify-items: center; }
@@ -139,10 +139,9 @@ body.rail-expanded .app-rail .rail-fly-link.is-current { background: var(--color
     border-top: 1px solid var(--border-hairline); box-shadow: 0 -4px 16px rgba(15, 23, 42, .05);
   }
   .app-mtabs .mtab { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 0; background: none; border-radius: 12px; font: inherit; font-size: 11px; font-weight: 700; color: var(--text-muted); text-decoration: none; cursor: pointer; min-height: 48px; }
-  .app-mtabs .mtab .ic { font-size: 19px; line-height: 1; filter: grayscale(.6); opacity: .85; }
+  .app-mtabs .mtab .ic { font-size: 19px; line-height: 1; }
   .app-mtabs .mtab.is-current, .app-mtabs .mtab.is-open { color: var(--color-primary-text); }
-  .app-mtabs .mtab.is-current .ic, .app-mtabs .mtab.is-open .ic { filter: none; opacity: 1; }
-  .app-mtabs .mtab.is-current { background: var(--color-primary-subtle); }
+    .app-mtabs .mtab.is-current { background: var(--color-primary-subtle); }
 
   body.has-app-rail .app-msheets { display: block; }
   .msheet-backdrop { position: fixed; inset: 0; z-index: 65; background: rgba(15, 23, 42, .35); }

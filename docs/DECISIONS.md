@@ -971,3 +971,8 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Privacy (Parth, 2026-12-12)**: public share images show the first name and centre only. The full name is on the certificate only; the certificate page's Share button opens the first-name share card, not the certificate.
 - **Not alerted**: everyday personal bests (only the record badges), badges earned more than a day before (backfills) and awards for periods that ended over 45 days ago.
 - **Switches**: `achievement_sharing` and `achievement_alerts`, both `owner_only` at first.
+
+### ADR-042: Line icons for the interface, emoji only for rewards
+- **Context**: Navigation, tiles, tabs and headings used emoji as icons (UI UX Pro Max: top style anti-pattern; Taste: reads as AI-made). Emoji render differently per phone and can't take the theme colour.
+- **Decision**: Interface icons are inline SVG line icons from `js/icons.js` (Lucide shapes, ISC, vendored as path data; no dependency). Emoji stay for game and reward content (medals, streak flames in text, stickers, store art).
+- **Consequences**: Icons follow `currentColor` (blue when current). New nav entries keep an emoji in config; `uiIcon` maps it, and the test fails if a rail emoji has no icon.
