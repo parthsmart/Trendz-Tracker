@@ -82,12 +82,47 @@ export function validateTeacherHomeworkAuthorization(
  * @param {string|null} studentLevel
  * @returns {Promise<Array<Object>>}
  */
+/**
+ * Migration 69 (switch `homework_auto`): credit Basics / Flash practice the student
+ * already finished to their open homework. The server checks everything and does
+ * nothing while the switch is off. Runs at most once per page load.
+ */
+let autoCreditOnce = null;
+let autoCreditOn = false;
+export function autoCreditHomework(supabase) {
+  if (!supabase) return Promise.resolve(null);
+  if (!autoCreditOnce) {
+    autoCreditOnce = supabase
+      .rpc('homework_auto_credit')
+      .then(({ data, error }) => {
+        const out = error ? null : data || null;
+        autoCreditOn = Boolean(out && !out.off);
+        return out;
+      })
+      .catch(() => null);
+  }
+  return autoCreditOnce;
+}
+
+/** True once the server said auto-credit is on for this student. */
+export function isAutoCreditOn() {
+  return autoCreditOn;
+}
+
+/** Card hint for homework that counts practice done anywhere. */
+export function autoCreditHint(activityType) {
+  return activityType === 'basics' || activityType === 'flash'
+    ? 'Practice with these settings counts automatically, from any practice page.'
+    : '';
+}
+
 export async function fetchStudentHomework(studentId, studentLevel = null) {
   if (!studentId) return [];
 
   if (isSupabaseConfigured()) {
     const supabase = await getSupabase();
     if (supabase) {
+      await autoCreditHomework(supabase);
       try {
         // Fetch all completions for this student to lock in recipient history
         const { data: completions, error: cError } = await supabase
