@@ -98,6 +98,7 @@ export default defineConfig(({ command }) => {
           about: path.resolve(__dirname, 'about.html'),
           achievements: path.resolve(__dirname, 'achievements.html'),
           franchise: path.resolve(__dirname, 'franchise.html'),
+          privacy: path.resolve(__dirname, 'privacy.html'),
           student: path.resolve(__dirname, 'pages/student.html'),
           progress: path.resolve(__dirname, 'pages/progress.html'),
           journey: path.resolve(__dirname, 'pages/journey.html'),

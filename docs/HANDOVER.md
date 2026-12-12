@@ -8,6 +8,12 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Privacy policy page for the Play Store)
+
+#### Summary
+- New public page `/privacy.html` (vite input + `NAV_STAGE_AND_PUBLIC_ALLOWLIST`), linked from the footers of about/achievements/franchise. Needed for the Android app's Google Play listing. Contact uses the existing public email/phone from the site footer.
+- Android app work lives in parthsmart/trendz_android (branch `claude/project-thread-honxkp`); the live Android build talks to https://trendz-tracker.vercel.app.
+
 ### Session: 2026-12-12 (Move a student to another teacher or centre)
 
 #### Summary

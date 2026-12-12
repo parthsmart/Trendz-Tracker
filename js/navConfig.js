@@ -34,6 +34,7 @@ export const SETTINGS_SUBPAGE_PATHS = Object.freeze([
 export const NAV_STAGE_AND_PUBLIC_ALLOWLIST = Object.freeze([
   '/index.html',
   '/landing.html',
+  '/privacy.html', // public privacy policy, linked from site footers and the Play Store listing
   '/pages/basics-practice.html',
   '/pages/practice.html', // Practice page, opened from the student sidebar's one Practice button
   '/pages/skills.html', // weak-spot drill, opened from Progress (feature switch weak_spot_drills)
