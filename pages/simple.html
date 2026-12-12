@@ -303,11 +303,11 @@
           <div style="margin-bottom: var(--space-4);">
             <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: 4px;">
               <span class="badge badge-role">Practice</span>
-              <span style="font-size: var(--text-xs); color: var(--text-muted);">No formula · Tables dodging</span>
+              <span style="font-size: var(--text-xs); color: var(--text-muted);">No formula · Tables dodging · Division</span>
             </div>
             <h1 style="margin-bottom: 4px;">Simple</h1>
             <p style="font-size: var(--text-sm); color: var(--text-muted); margin: 0;">
-              Simple sums you can do on the abacus without any formula, and tables in random order. Practise online or log a score from paper.
+              Simple sums you can do on the abacus without any formula, tables in random order and division. Practise online or log a score from paper.
             </p>
           </div>
 
@@ -321,6 +321,7 @@
                 <li><strong>Simple sums (1D 4R, 2D 2R, 3D 2R):</strong> every row can be added or taken away on the abacus directly, with no small or big friends. Plus and minus rows are mixed.</li>
                 <li><strong>Tables dodging:</strong> one table (2 to 9) with the multipliers 1 to 10 in random order, for example 2 × 3, then 2 × 7.</li>
                 <li><strong>Advanced:</strong> 2–5 mix and 2–9 mix ask from several tables at random.</li>
+                <li><strong>Division:</strong> the same tables turned round (÷ 2 to ÷ 9, 2–5 mix, 2–9 mix). Every answer is a whole number from 1 to 10. Choose the format before you start: 18 ÷ 2 = _ or 2 × _ = 18.</li>
                 <li><strong>Online:</strong> pick how long the round runs (30 seconds to 5 minutes, or unlimited) and answer as many questions as you can. Answers are marked at the end, not one by one. When time runs out, the question on screen does not count. Your score is saved when the round ends.</li>
                 <li><strong>Offline:</strong> did a sheet on paper? Log the score from the last 7 days.</li>
               </ul>
@@ -349,6 +350,10 @@
                 <div id="simple-activity-groups"></div>
 
                 <div id="panel-online" role="tabpanel" aria-labelledby="tab-online">
+                  <div class="simple-group" id="simple-div-format" hidden>
+                    <span class="simple-label" id="simple-div-format-label">Division format</span>
+                    <div class="simple-chips" id="simple-div-format-choices" role="radiogroup" aria-labelledby="simple-div-format-label"></div>
+                  </div>
                   <div class="simple-group">
                     <span class="simple-label" id="simple-time-label">Time</span>
                     <div class="simple-chips" id="simple-time-choices" role="radiogroup" aria-labelledby="simple-time-label"></div>

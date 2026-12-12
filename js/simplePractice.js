@@ -8,6 +8,10 @@
  * - Tables dodging: the table of 2 to 9, asked with random multipliers
  *   (2 × 3, then 2 × 7, ...).
  * - Advanced: mixed tables, 2 to 5 and 2 to 9.
+ * - Division: the same tables turned round (table of 2 to 9, 2–5 mix and 2–9
+ *   mix). Every question comes from a multiplication fact, so the answer is
+ *   always a whole number from 1 to 10. Two formats: "18 ÷ 2 = _" and
+ *   "2 × _ = 18" (the student picks one before the round).
  *
  * Every activity can be practised online (questions on screen, checked straight
  * away) or logged offline (the student types the score from paper).
@@ -26,13 +30,25 @@ export const SIMPLE_GROUPS = Object.freeze([
   Object.freeze({ key: 'sums', label: 'Simple sums', hint: 'No formula needed on the abacus.' }),
   Object.freeze({ key: 'tables', label: 'Tables dodging', hint: 'One table, random order.' }),
   Object.freeze({ key: 'advanced', label: 'Advanced', hint: 'Mixed tables, random order.' }),
+  Object.freeze({ key: 'division', label: 'Division', hint: 'Tables turned round. Answers are whole numbers.' }),
 ]);
+
+/** Question formats for division: "18 ÷ 2 = _" or "2 × _ = 18". */
+export const DIVISION_FORMATS = Object.freeze([
+  Object.freeze({ key: 'divide', label: '18 ÷ 2 = _' }),
+  Object.freeze({ key: 'missing', label: '2 × _ = 18' }),
+]);
+export const DIVISION_DEFAULT_FORMAT = 'divide';
+
+export function normalizeDivisionFormat(format) {
+  return DIVISION_FORMATS.some((f) => f.key === format) ? format : DIVISION_DEFAULT_FORMAT;
+}
 
 function sum(key, label, digits, rows) {
   return Object.freeze({ key, label, group: 'sums', kind: 'sum', digits, rows });
 }
 function table(n) {
-  return Object.freeze({ key: `table_${n}`, label: `Table of ${n}`, group: 'tables', kind: 'table', from: n, to: n });
+  return Object.freeze({ key: `table_${n}`, label: `Table of ${n}`, short: String(n), group: 'tables', kind: 'table', from: n, to: n });
 }
 function mix(from, to) {
   return Object.freeze({
@@ -45,6 +61,21 @@ function mix(from, to) {
   });
 }
 
+function divTable(n) {
+  return Object.freeze({ key: `div_table_${n}`, label: `Division by ${n}`, short: `÷ ${n}`, group: 'division', kind: 'division', from: n, to: n });
+}
+function divMix(from, to) {
+  return Object.freeze({
+    key: `div_mix_${from}_${to}`,
+    label: `${from}–${to} mix division`,
+    short: `${from}–${to} mix`,
+    group: 'division',
+    kind: 'division',
+    from,
+    to,
+  });
+}
+
 export const SIMPLE_ACTIVITIES = Object.freeze([
   sum('simple_1d4r', '1D 4R', 1, 4),
   sum('simple_2d2r', '2D 2R', 2, 2),
@@ -52,6 +83,9 @@ export const SIMPLE_ACTIVITIES = Object.freeze([
   ...[2, 3, 4, 5, 6, 7, 8, 9].map(table),
   mix(2, 5),
   mix(2, 9),
+  ...[2, 3, 4, 5, 6, 7, 8, 9].map(divTable),
+  divMix(2, 5),
+  divMix(2, 9),
 ]);
 
 export const SIMPLE_ACTIVITY_KEYS = Object.freeze(SIMPLE_ACTIVITIES.map((a) => a.key));
@@ -133,10 +167,12 @@ export function allowedSimpleActivities(rule) {
  * Builds one question for an activity.
  * Sums: `{ kind: 'sum', numbers: [3, -1, 5, ...], answer }`.
  * Tables: `{ kind: 'table', a: 7, b: 4, answer: 28 }`.
+ * Division: `{ kind: 'division', op: 'div', format, a: 18, b: 2, answer: 9 }`
+ * (a ÷ b; built from b × answer, so a is always a multiple of b).
  * @param {string|object} activityOrKey
- * @param {{ random?: () => number, previous?: object|null }} [options]
+ * @param {{ random?: () => number, previous?: object|null, format?: string }} [options]
  */
-export function generateSimplePracticeQuestion(activityOrKey, { random = Math.random, previous = null } = {}) {
+export function generateSimplePracticeQuestion(activityOrKey, { random = Math.random, previous = null, format = DIVISION_DEFAULT_FORMAT } = {}) {
   const activity = typeof activityOrKey === 'object' && activityOrKey ? activityOrKey : getSimpleActivity(activityOrKey);
   if (!activity) throw new Error(`Unknown Simple activity: ${activityOrKey}`);
 
@@ -150,6 +186,23 @@ export function generateSimplePracticeQuestion(activityOrKey, { random = Math.ra
   }
 
   const span = TABLE_MULTIPLIER_MAX - TABLE_MULTIPLIER_MIN + 1;
+  if (activity.kind === 'division') {
+    let divisor = activity.from;
+    let quotient = TABLE_MULTIPLIER_MIN;
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      divisor = activity.from + Math.floor(random() * (activity.to - activity.from + 1));
+      quotient = TABLE_MULTIPLIER_MIN + Math.floor(random() * span);
+      if (!previous || previous.kind !== 'division' || previous.b !== divisor || previous.answer !== quotient) break;
+    }
+    return {
+      kind: 'division',
+      op: 'div',
+      format: normalizeDivisionFormat(format),
+      a: divisor * quotient,
+      b: divisor,
+      answer: quotient,
+    };
+  }
   let a = activity.from;
   let b = TABLE_MULTIPLIER_MIN;
   for (let attempt = 0; attempt < 10; attempt += 1) {
@@ -161,13 +214,21 @@ export function generateSimplePracticeQuestion(activityOrKey, { random = Math.ra
   return { kind: 'table', a, b, answer: a * b };
 }
 
-/** Text of a question for review lists, e.g. "7 × 4" or "3 − 1 + 5 + 2". */
+/** Text of a question for review lists, e.g. "7 × 4", "18 ÷ 2", "2 × _ = 18" or "3 − 1 + 5 + 2". */
 export function formatSimpleQuestion(q) {
   if (!q) return '';
   if (q.kind === 'table') return `${q.a} × ${q.b}`;
+  if (q.kind === 'division') return q.format === 'missing' ? `${q.b} × _ = ${q.a}` : `${q.a} ÷ ${q.b}`;
   return q.numbers
     .map((n, i) => (i === 0 ? String(n) : `${n < 0 ? '−' : '+'} ${Math.abs(n)}`))
     .join(' ');
+}
+
+/** The question with its answer filled in, e.g. "7 × 4 = 28", "18 ÷ 2 = 9", "2 × 9 = 18". */
+export function formatSimpleSolution(q) {
+  if (!q) return '';
+  if (q.kind === 'division' && q.format === 'missing') return `${q.b} × ${q.answer} = ${q.a}`;
+  return `${formatSimpleQuestion(q)} = ${q.answer}`;
 }
 
 /** Parses a typed answer; returns an integer or null. */
