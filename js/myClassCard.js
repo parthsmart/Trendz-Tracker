@@ -17,7 +17,7 @@ export function buildMyClassCardHtml({ items = [], reactionsEnabled = true, inco
   const list = items.length
     ? `<ul class="sc-list">${items.slice(0, MY_CLASS_LIMIT).map((i) => feedItemHtml(i, { reactionsEnabled, showReport: false, now })).join('')}</ul>`
     : '<p class="sc-empty">When someone at your level levels up or earns a badge, it shows here.</p>';
-  return `<h2 id="my-class-title"><span>👥 My class</span><a class="btn btn-ghost btn-sm" href="/pages/friends.html">Friends${badge} ›</a></h2>${list}`;
+  return `<h2 id="my-class-title"><span>My class</span><a class="btn btn-ghost btn-sm" href="/pages/friends.html">Friends${badge} ›</a></h2>${list}`;
 }
 
 export async function renderMyClassCard(container, viewer) {

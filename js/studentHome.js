@@ -21,6 +21,7 @@ import { isBasicsOnlineAvailable } from './practiceStats.js';
 import { getPracticeLinkForActivity } from './studentHomeworkView.js';
 import { formatHomeworkTypeLabel } from './homeworkData.js';
 import { stageLabel, formatEventDateChipIST, sanitizeNotificationLink } from './notificationsView.js';
+import { uiIcon } from './icons.js';
 
 const SECTION_LABELS = {
   round: 'Jr.MCWC',
@@ -113,7 +114,7 @@ export function renderPracticeTiles(profile, containerId = 'sh-tiles') {
   })
     .map((t) => {
       const href = t.href || byId.get(t.id).href;
-      return `<a class="sh-tile" href="${href}"><span class="art" aria-hidden="true">${t.icon}</span><span class="nm">${escapeHtml(t.label)}</span></a>`;
+      return `<a class="sh-tile" href="${href}"><span class="art" aria-hidden="true">${uiIcon(t.icon, { size: 26 })}</span><span class="nm">${escapeHtml(t.label)}</span></a>`;
     })
     .join('');
 }
@@ -353,14 +354,14 @@ export function renderComingUp({ activeTest = null, upcomingTests = [], homework
       sub = isOnline ? `${total} ${total === 1 ? 'section' : 'sections'} to do` : 'With your trainer';
       action = 'Start';
     }
-    rows.push(`<div class="cu-row cu-active"><span class="ic blue" aria-hidden="true">📝</span>
+    rows.push(`<div class="cu-row cu-active"><span class="ic blue" aria-hidden="true">${uiIcon('📝', { size: 18 })}</span>
       <span class="t" title="Weekly test"><b>${escapeHtml(test.title || 'Weekly Test')}</b><span class="cu-sub">${pill}<span>${escapeHtml(sub)}</span></span></span>
       <a href="/pages/weekly-test.html" class="btn ${action === 'View' ? 'btn-outline' : 'btn-primary'} btn-sm">${action}</a></div>`);
   }
 
   upcomingTests.slice(0, 2).forEach((t) => {
     const d = daysUntil(t.test_date, today);
-    rows.push(`<div class="cu-row"><span class="ic" aria-hidden="true">📝</span>
+    rows.push(`<div class="cu-row"><span class="ic" aria-hidden="true">${uiIcon('📝', { size: 18 })}</span>
       <span class="t"><b>${escapeHtml(t.title || 'Weekly Test')}</b>Weekly test · ${escapeHtml(formatYmdShort(t.test_date))}</span>
       ${pillForDays(d)}</div>`);
   });
@@ -371,7 +372,7 @@ export function renderComingUp({ activeTest = null, upcomingTests = [], homework
     .slice(0, 3)
     .forEach((h) => {
       const d = daysUntil(h.due_date, today);
-      rows.push(`<div class="cu-row"><span class="ic amber" aria-hidden="true">📚</span>
+      rows.push(`<div class="cu-row"><span class="ic amber" aria-hidden="true">${uiIcon('📚', { size: 18 })}</span>
         <span class="t"><b>${escapeHtml(h.title || 'Homework')}</b>Homework · due ${escapeHtml(formatYmdShort(h.due_date))}</span>
         ${d === 0 ? '<span class="cu-pill today">Due today</span>' : pillForDays(d)}</div>`);
     });
@@ -383,7 +384,7 @@ export function renderComingUp({ activeTest = null, upcomingTests = [], homework
     );
     const stage = stageLabel(item.days_left);
     const chip = formatEventDateChipIST(item.event_date || item.created_at);
-    rows.push(`<div class="cu-row"><span class="ic blue" aria-hidden="true">🔔</span>
+    rows.push(`<div class="cu-row"><span class="ic blue" aria-hidden="true">${uiIcon('🔔', { size: 18 })}</span>
       <span class="t"><b>${escapeHtml(item.title || 'Reminder')}</b>${escapeHtml([stage, chip].filter(Boolean).join(' · ') || 'Reminder')}</span>
       <a href="${escapeHtml(link)}" class="btn btn-outline btn-sm">View</a></div>`);
   });

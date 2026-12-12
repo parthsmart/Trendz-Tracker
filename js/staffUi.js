@@ -6,6 +6,8 @@
  *  - Settings entries get an icon tile
  */
 
+import { uiIcon, iconizeLeadingEmoji } from './icons.js';
+
 export const STAFF_PAGE_ICONS = Object.freeze({
   'todos.html': '☑️', 'targets.html': '🎯', 'categories.html': '🗂️', 'resources.html': '📁',
   'homework.html': '📚', 'student-access.html': '🔐', 'competition.html': '🏁', 'rounds.html': '🔁',
@@ -35,9 +37,20 @@ function decorate(root) {
   root.querySelectorAll('.settings-entry-link:not([data-sf-ic])').forEach((a) => {
     a.dataset.sfIc = '1';
     const icon = STAFF_PAGE_ICONS[(a.getAttribute('href') || '').split('/').pop()] || '⚙️';
-    a.insertAdjacentHTML('afterbegin', `<span class="sf-entry-ic" aria-hidden="true">${icon}</span>`);
+    a.insertAdjacentHTML('afterbegin', `<span class="sf-entry-ic" aria-hidden="true">${uiIcon(icon)}</span>`);
   });
+  // Interface icons: emoji in icon slots and at the start of labels become line icons (js/icons.js).
+  // Reward and status emoji in running text are left as they are.
+  root.querySelectorAll(ICON_SLOTS).forEach((el) => iconizeLeadingEmoji(el, { whole: true, size: 20 }));
+  root.querySelectorAll(ICON_LEADS).forEach((el) => iconizeLeadingEmoji(el, { size: 16 }));
 }
+
+const ICON_SLOTS = [
+  '.sf-tile .ic', '.pn-av', '.pn-link > span[aria-hidden="true"]:first-child', '.pn-alert > span[aria-hidden="true"]:first-child',
+  '[role="tab"] > span[aria-hidden="true"]:first-child', '[role="menuitem"] > span[aria-hidden="true"]:first-child',
+  '.sf-hero .emblem b',
+].map((s) => `${s}:not([data-ui-iconized])`).join(', ');
+const ICON_LEADS = ['.pn-kpi .lbl', '.sf-hero .facts > span', '.btn'].map((s) => `${s}:not([data-ui-iconized])`).join(', ');
 
 // Wide tables that become one card per row on phones (css/staffPages.css .sf-stack).
 const STACK_TABLES = '#students-table, #review-table, #attendance-marks-table, #overview-table';

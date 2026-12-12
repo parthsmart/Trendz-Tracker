@@ -18,6 +18,7 @@
  */
 
 import { STAFF_PAGE_ICONS, enhanceStaffUi } from './staffUi.js';
+import { uiIcon, hydrateIcons } from './icons.js';
 import { getRoleNavItems, isNavItemCurrent } from './navConfig.js';
 import { isNetworkRole } from './roles.js';
 import { isOwnerProfile } from '../shared/featureFlags.js';
@@ -264,11 +265,11 @@ export function buildRailLinksHtml(layout, byId) {
         .map((k) => {
           const item = byId.get(k.id);
           const label = k.label || item.label;
-          return `<a href="${item.href}" class="rail-fly-link${item.current ? ' is-current' : ''}"${item.current ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${k.icon}</span><span class="lbl">${esc(label)}</span></a>`;
+          return `<a href="${item.href}" class="rail-fly-link${item.current ? ' is-current' : ''}"${item.current ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${uiIcon(k.icon)}</span><span class="lbl">${esc(label)}</span></a>`;
         })
         .join('');
       out.push(`${groupHtml(r.group)}<button type="button" class="rail-link rail-fly${cur ? ' is-current' : ''}" id="btn-rail-fly-${key}" data-rail-pop="${key}" aria-expanded="false" aria-controls="rail-fly-${key}" title="${esc(f.label)}">
-          <span class="ic" aria-hidden="true">${f.icon}</span><span class="short">${esc(f.short)}</span><span class="full">${esc(f.label)}</span><span class="chev full" aria-hidden="true">›</span></button>
+          <span class="ic" aria-hidden="true">${uiIcon(f.icon)}</span><span class="short">${esc(f.short)}</span><span class="full">${esc(f.label)}</span><span class="chev full" aria-hidden="true">›</span></button>
         <div class="rail-pop rail-flyout" id="rail-fly-${key}" role="group" aria-label="${esc(f.label)}" data-inline="1" hidden>
           <p class="rail-pop-h">${esc(f.label)}</p>
           <div class="rail-fly-grid">${kidsHtml}</div>
@@ -278,7 +279,7 @@ export function buildRailLinksHtml(layout, byId) {
     const item = byId.get(r.id);
     const label = r.label || item.label;
     out.push(`${groupHtml(r.group)}<a href="${item.href}" class="rail-link${item.current ? ' is-current' : ''}" title="${esc(label)}"${item.current ? ' aria-current="page"' : ''}>
-          <span class="ic" aria-hidden="true">${r.icon}</span><span class="short">${esc(r.short)}</span><span class="full">${esc(label)}</span></a>`);
+          <span class="ic" aria-hidden="true">${uiIcon(r.icon)}</span><span class="short">${esc(r.short)}</span><span class="full">${esc(label)}</span></a>`);
   }
   return out.join('');
 }
@@ -484,11 +485,11 @@ export function mountAppRail(profile, { onAccount } = {}) {
     <div class="rail-top">
       <a href="${layout.home}" class="rail-brand" aria-label="Trendz Tracker home">T</a>
       <span class="rail-title">Trendz Tracker${role !== 'student' ? `<small>${esc(layout.label)}</small>` : ''}</span>
-      <button type="button" class="rail-toggle" id="btn-rail-toggle" aria-label="Expand menu" aria-expanded="false" title="Show or hide menu labels">☰</button>
+      <button type="button" class="rail-toggle" id="btn-rail-toggle" aria-label="Expand menu" aria-expanded="false" title="Show or hide menu labels">${uiIcon('☰', { size: 18 })}</button>
     </div>
     <div class="rail-links">${linksHtml}</div>
     <div class="rail-bottom">
-      ${bellItem ? `<a href="${bellItem.href}" class="rail-bell${bellItem.current ? ' is-current' : ''}" aria-label="Notifications" title="Notifications"><span aria-hidden="true">🔔</span><span class="full">Notifications</span><span class="nav-notifications-badge num" style="display: none;" aria-hidden="true"></span></a>` : ''}
+      ${bellItem ? `<a href="${bellItem.href}" class="rail-bell${bellItem.current ? ' is-current' : ''}" aria-label="Notifications" title="Notifications"><span aria-hidden="true">${uiIcon('🔔', { size: 18 })}</span><span class="full">Notifications</span><span class="nav-notifications-badge num" style="display: none;" aria-hidden="true"></span></a>` : ''}
       <button type="button" class="rail-avatar" id="btn-rail-account" data-rail-pop="profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="rail-account-menu" title="Profile: ${esc(name)}"><span class="av">${esc(initial)}</span><span class="full">${esc(name)}</span></button>
       ${buildProfilePreviewHtml(profile, layout, { name, initial, who })}
     </div>`;
@@ -530,6 +531,7 @@ export function mountAppRail(profile, { onAccount } = {}) {
     decorateStaffPageHeader(layout, byId);
     enhanceStaffUi();
   }
+  hydrateIcons(document);
   document.body.classList.add('has-app-rail');
   document.body.classList.toggle('has-student-rail', role === 'student');
   document.body.classList.toggle('has-staff-rail', role !== 'student');
@@ -556,7 +558,7 @@ function decorateStaffPageHeader(layout, byId) {
   let title = h1;
   while (title.parentElement && title.parentElement !== head) title = title.parentElement;
   title.classList.add('sf-page-title');
-  if (icon) title.insertAdjacentHTML('beforebegin', `<span class="sf-page-emblem" aria-hidden="true">${icon}</span>`);
+  if (icon) title.insertAdjacentHTML('beforebegin', `<span class="sf-page-emblem" aria-hidden="true">${uiIcon(icon, { size: 22 })}</span>`);
 }
 
 /**
@@ -615,7 +617,7 @@ function mountMobileBars(profile, layout, byId, { name, initial, who }) {
     const badge = id === 'student-notifications'
       ? '<span class="nav-notifications-badge num" style="display: none;" aria-hidden="true"></span>'
       : '';
-    return `<a href="${item.href}" role="menuitem" class="msheet-link${cur ? ' is-current' : ''}"${cur ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${meta.icon}</span><span class="lbl">${esc(label)}</span>${badge}</a>`;
+    return `<a href="${item.href}" role="menuitem" class="msheet-link${cur ? ' is-current' : ''}"${cur ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${uiIcon(meta.icon)}</span><span class="lbl">${esc(label)}</span>${badge}</a>`;
   };
   const bellItem = byId.get('student-notifications');
   const accountId = accountIdFor(profile.role);
@@ -624,7 +626,7 @@ function mountMobileBars(profile, layout, byId, { name, initial, who }) {
   top.innerHTML = `
     <a href="${layout.home}" class="mbar-brand"><span class="mbar-logo" aria-hidden="true">T</span><span>Trendz Tracker</span>${profile.role !== 'student' ? `<span class="mbar-role">${esc(layout.label)}</span>` : ''}</a>
     <div class="mbar-actions">
-      ${bellItem ? `<a href="${bellItem.href}" class="mbar-bell${bellItem.current ? ' is-current' : ''}" aria-label="Notifications"><span aria-hidden="true">🔔</span><span class="nav-notifications-badge num" style="display: none;" aria-hidden="true"></span></a>` : ''}
+      ${bellItem ? `<a href="${bellItem.href}" class="mbar-bell${bellItem.current ? ' is-current' : ''}" aria-label="Notifications"><span aria-hidden="true">${uiIcon('🔔', { size: 20 })}</span><span class="nav-notifications-badge num" style="display: none;" aria-hidden="true"></span></a>` : ''}
       <a href="/pages/account.html" class="mbar-av${isCur(accountId) ? ' is-current' : ''}" aria-label="My account" title="${esc(name)}">${esc(initial)}</a>
     </div>`;
 
@@ -647,10 +649,10 @@ function mountMobileBars(profile, layout, byId, { name, initial, who }) {
     const item = byId.get(id);
     if (!item) return '';
     const cur = item.current;
-    return `<a href="${item.href}" class="mtab${cur ? ' is-current' : ''}"${cur ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${icon}</span><span>${esc(label)}</span></a>`;
+    return `<a href="${item.href}" class="mtab${cur ? ' is-current' : ''}"${cur ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${uiIcon(icon, { size: 22 })}</span><span>${esc(label)}</span></a>`;
   };
   const sheetBtn = (key, icon, label, cur) =>
-    `<button type="button" class="mtab${cur ? ' is-current' : ''}" data-msheet="${key}" aria-haspopup="true" aria-expanded="false" aria-controls="app-msheet-${key}"><span class="ic" aria-hidden="true">${icon}</span><span>${esc(label)}</span></button>`;
+    `<button type="button" class="mtab${cur ? ' is-current' : ''}" data-msheet="${key}" aria-haspopup="true" aria-expanded="false" aria-controls="app-msheet-${key}"><span class="ic" aria-hidden="true">${uiIcon(icon, { size: 22 })}</span><span>${esc(label)}</span></button>`;
 
   const tabs = ensure('app-mtabs', 'nav', 'app-mtabs', `${layout.label} navigation`);
   tabs.innerHTML = `
