@@ -12,6 +12,7 @@ import {
   bestSimpleByActivity,
   checkSimpleAnswer,
   formatSimpleQuestion,
+  formatSimpleSolution,
   generateSimplePracticeQuestion,
   getSimpleTimeMode,
   isSimpleActivityAllowed,
@@ -41,20 +42,32 @@ function seeded(seed) {
 }
 
 describe('Simple activities', () => {
-  it('has the sums, every table from 2 to 9 and the two mixes', () => {
+  it('has the sums, every table from 2 to 9, the two mixes and the same for division', () => {
     assert.deepEqual(SIMPLE_ACTIVITY_KEYS, [
       'simple_1d4r', 'simple_2d2r', 'simple_3d2r',
       'table_2', 'table_3', 'table_4', 'table_5', 'table_6', 'table_7', 'table_8', 'table_9',
       'mix_2_5', 'mix_2_9',
+      'div_table_2', 'div_table_3', 'div_table_4', 'div_table_5',
+      'div_table_6', 'div_table_7', 'div_table_8', 'div_table_9',
+      'div_mix_2_5', 'div_mix_2_9',
     ]);
+    assert.equal(simpleActivityLabel('div_table_6'), 'Division by 6');
+    assert.equal(simpleActivityLabel('div_mix_2_9'), '2–9 mix division');
     assert.equal(simpleActivityLabel('simple_2d2r'), 'Simple 2D 2R');
     assert.equal(simpleActivityLabel('table_7'), 'Table of 7');
     assert.equal(simpleActivityLabel('mix_2_5'), '2–5 mix dodging');
   });
 
-  it('the migration accepts exactly the same keys', () => {
+  it('the migrations accept exactly the same keys', () => {
     const sql = read('supabase/staging_simple_practice.sql');
-    for (const key of SIMPLE_ACTIVITY_KEYS) assert.ok(sql.includes(`'${key}'`), key);
+    for (const key of SIMPLE_ACTIVITY_KEYS.filter((k) => !k.startsWith('div_'))) assert.ok(sql.includes(`'${key}'`), key);
+    const div = read('supabase/migrations/64_simple_division.sql');
+    const check = div.slice(div.indexOf('ADD CONSTRAINT'), div.indexOf(']));'));
+    const fn = div.slice(div.indexOf('IF v_key NOT IN'), div.indexOf(') THEN', div.indexOf('IF v_key NOT IN')));
+    for (const part of [check, fn]) {
+      const keys = [...part.matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
+      assert.deepEqual(keys, [...SIMPLE_ACTIVITY_KEYS]);
+    }
   });
 });
 
@@ -99,6 +112,43 @@ describe('questions', () => {
       }
       assert.equal(tables.size, hi - lo + 1, key);
     }
+  });
+
+  it('division comes from the tables: whole answers 1 to 10, never the same twice in a row', () => {
+    for (const [key, lo, hi] of [['div_table_7', 7, 7], ['div_mix_2_5', 2, 5], ['div_mix_2_9', 2, 9]]) {
+      const random = seeded(hi * 13);
+      let prev = null;
+      const divisors = new Set();
+      const answers = new Set();
+      for (let i = 0; i < 500; i += 1) {
+        const q = generateSimplePracticeQuestion(key, { random, previous: prev, format: 'missing' });
+        assert.equal(q.kind, 'division');
+        assert.equal(q.format, 'missing');
+        assert.ok(q.b >= lo && q.b <= hi);
+        assert.ok(Number.isInteger(q.answer) && q.answer >= 1 && q.answer <= 10);
+        assert.equal(q.a, q.b * q.answer);
+        if (prev) assert.ok(!(prev.b === q.b && prev.answer === q.answer));
+        divisors.add(q.b);
+        answers.add(q.answer);
+        prev = q;
+      }
+      assert.equal(divisors.size, hi - lo + 1, key);
+      assert.equal(answers.size, 10, key);
+    }
+    assert.equal(generateSimplePracticeQuestion('div_table_2').format, 'divide');
+    assert.equal(generateSimplePracticeQuestion('div_table_2', { format: 'bogus' }).format, 'divide');
+  });
+
+  it('shows division in both formats', () => {
+    const divide = { kind: 'division', format: 'divide', a: 18, b: 2, answer: 9 };
+    const missing = { ...divide, format: 'missing' };
+    assert.equal(formatSimpleQuestion(divide), '18 ÷ 2');
+    assert.equal(formatSimpleSolution(divide), '18 ÷ 2 = 9');
+    assert.equal(formatSimpleQuestion(missing), '2 × _ = 18');
+    assert.equal(formatSimpleSolution(missing), '2 × 9 = 18');
+    assert.equal(formatSimpleSolution({ kind: 'table', a: 7, b: 4, answer: 28 }), '7 × 4 = 28');
+    assert.equal(checkSimpleAnswer(missing, '9'), true);
+    assert.equal(checkSimpleAnswer(missing, '18'), false);
   });
 
   it('formats and checks answers', () => {
