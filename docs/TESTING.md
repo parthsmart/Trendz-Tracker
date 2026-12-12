@@ -1643,3 +1643,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
    - **Review & History Isolation**: Verifies frozen attempt `max_marks` display, `"One valid answer"` label on alternative-answer items (`sum_squares`), and `Online` vs `Manual` history rows without polluting legacy manual accuracy, Points leaderboard, or weekly-test scores.
    - **Admin Deletion & Backup Safety**: Verifies `JMCWC_BACKUP_TABLES` and `RESTORE_TABLE_ORDER` FK order, strict exclusion of `jmcwc_payloads` and `answer_key` from public backups and Google Sheets mirrors, rejection of standalone attempt-deletion shortcuts (`403 ATTEMPT_DELETE_SHORTCUT_FORBIDDEN`), and student-scoped deletion preserving shared `jmcwc_papers`, `jmcwc_categories`, and `jmcwc_targets`.
 
+
+## Achievement sharing (migration 62)
+- `node --test tests/achievementSharing.test.js`: migration 62 on PGlite (alerts per badge / level-up / award, who sees what, seen and cheer, share info, owner_only start, rollback) plus the share card and alert helpers.
+- Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 / student123 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 / teacher123 for the Achievements card on Home.

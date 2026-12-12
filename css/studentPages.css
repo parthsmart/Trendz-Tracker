@@ -604,7 +604,7 @@ body.has-app-rail .lb-rest-note td { text-align: center; color: var(--text-muted
 .ar-chip.is-hot { background: #fff7ed; border-color: #fdba74; }
 .pf-cert { font-size: 12px; font-weight: 700; margin-top: 4px; }
 
-.ce-actions { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0; }
+.ce-actions { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .ce-sheet { background: #fff; padding: 18px; border-radius: 6px; box-shadow: 0 2px 14px rgba(15, 23, 42, .12); margin: 0 auto; max-width: 900px; aspect-ratio: 1.414 / 1; box-sizing: border-box; }
 .ce-sheet[hidden] { display: none; }
 .ce-border { height: 100%; box-sizing: border-box; border: 6px double #b45309; border-radius: 4px; padding: 4% 6%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; background: radial-gradient(circle at top, #fffbeb, #fff 60%); }
@@ -1016,3 +1016,46 @@ body.has-app-rail .lb-rest-note td { text-align: center; color: var(--text-muted
   .dl-row.is-turn .dl-row-act { flex: 1 1 100%; }
   .dl-row.is-turn .dl-row-act .btn-primary { flex: 1; }
 }
+
+/* Game-like badge wall (motion level full / lite only; see js/motion.js) */
+.pf-badge { position: relative; overflow: hidden; }
+.pf-badge-new { position: absolute; top: 8px; left: -22px; transform: rotate(-35deg); width: 80px; padding: 1px 0;
+  background: #EF4444; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-align: center; }
+.pf-badge.is-new { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, .25); }
+html[data-motion="full"] .pf-badge.is-earned, html[data-motion="lite"] .pf-badge.is-earned {
+  animation: pf-badge-in .55s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+  transition: transform .18s ease, box-shadow .18s ease; }
+html[data-motion="full"] .pf-badge.is-earned:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 10px 22px rgba(109, 40, 217, .18); }
+html[data-motion="full"] .pf-badge.is-earned:hover .pf-badge-ic { animation: pf-wiggle .6s ease; }
+html[data-motion="full"] .pf-badge.is-earned::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .8) 50%, transparent 65%); transform: translateX(-130%); }
+html[data-motion="full"] .pf-badge.is-earned:hover::after { transition: transform .7s ease; transform: translateX(130%); }
+html[data-motion="full"] .pf-badge.is-new { animation: pf-badge-in .55s cubic-bezier(.2, 1.5, .4, 1) both, pf-new-glow 2s 1s ease-in-out infinite; }
+html[data-motion="full"] .pf-badge.is-new .pf-badge-ic { animation: pf-wiggle 1.2s 1.2s ease-in-out infinite; }
+@keyframes pf-badge-in { 0% { transform: scale(.4) rotate(-8deg); opacity: 0 } 70% { transform: scale(1.06) rotate(1deg); opacity: 1 } 100% { transform: none } }
+@keyframes pf-wiggle { 0%, 100% { transform: none } 25% { transform: rotate(-12deg) scale(1.15) } 50% { transform: rotate(10deg) scale(1.15) } 75% { transform: rotate(-4deg) } }
+@keyframes pf-new-glow { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .18), 0 0 18px rgba(245, 158, 11, .35) } }
+
+/* Collection cards: lift and holo shine on hover */
+html[data-motion="full"] .px-mcard:not(.is-missing) { transition: transform .2s ease, box-shadow .2s ease; }
+html[data-motion="full"] .px-mcard:not(.is-missing):hover { transform: translateY(-6px) rotate(-1.5deg) scale(1.02); box-shadow: 0 14px 28px rgba(15, 23, 42, .2); }
+html[data-motion="full"] .px-mcard.r-epic:not(.is-missing) .px-art,
+html[data-motion="full"] .px-mcard.r-legendary:not(.is-missing) .px-art { position: relative; overflow: hidden; }
+html[data-motion="full"] .px-mcard.r-epic:not(.is-missing) .px-art::after,
+html[data-motion="full"] .px-mcard.r-legendary:not(.is-missing) .px-art::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, rgba(253, 230, 138, .4) 52%, transparent 65%);
+  transform: translateX(-130%); animation: pf-holo 3.5s ease-in-out infinite; }
+@keyframes pf-holo { 60%, 100% { transform: translateX(130%) } }
+@media (prefers-reduced-motion: reduce) { .pf-badge, .pf-badge *, .px-mcard, .px-mcard * { animation: none !important; transition: none !important; } }
+
+/* Certificate: buttons, logo and a little ceremony when it opens */
+.ce-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ce-brand img { height: clamp(40px, 7vw, 70px); width: auto; display: block; margin: 0 auto; }
+.ce-icon { display: inline-block; }
+html[data-motion="full"] .ce-sheet:not([hidden]), html[data-motion="lite"] .ce-sheet:not([hidden]) { animation: ce-unroll .8s cubic-bezier(.2, 1.2, .4, 1) both; transform-origin: top center; }
+html[data-motion="full"] .ce-sheet:not([hidden]) .ce-icon { animation: ce-stamp .6s .7s cubic-bezier(.2, 1.8, .4, 1) both; }
+html[data-motion="full"] .ce-sheet:not([hidden]) .ce-name { animation: ce-rise .6s .45s ease-out both; }
+@keyframes ce-unroll { from { transform: perspective(900px) rotateX(-70deg) scaleY(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes ce-stamp { 0% { transform: scale(3) rotate(-20deg); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes ce-rise { from { transform: translateY(12px); opacity: 0 } }
+@media print { .ce-sheet, .ce-sheet * { animation: none !important; } }

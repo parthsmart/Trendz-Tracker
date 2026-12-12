@@ -945,3 +945,11 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Every leaderboard covered one centre (Q5, migration 37). Parth asked that Master and Grandmaster level students be shown to every centre, on every centre's leaderboard, while their full profile stays with their own centre.
 - **Choice**: Only `leaderboard()` and `leaderboard_group_size()` change: the centre filter becomes "my centre, or a Master/Grandmaster of any centre". Rows from another centre carry a `centre_code` chip. Student ids stay owner/director only, so no profile links cross centres.
 - **Why not weekly-test or speed-task boards**: those rank one centre's tests and tasks, so other centres' students have nothing comparable there.
+
+### ADR-038: Shareable achievements, certificates and staff achievement alerts (migration 62)
+- **Date**: 2026-12-12
+- **Context**: Parth wants the site to advertise itself: students share small wins on social media, big wins (Star of the Month, Champion of the Week, rank tiers, leagues, class level-ups) get a certificate, and every achievement reaches the student's teacher(s), centre head and vice head.
+- **Choice**: Reuse badges, `xp_awards` and the level column. New `achievement_alerts` (written only by triggers on `student_badges`, `profiles.level` and `xp_awards`) and `achievement_alert_reads` (seen / cheered per staff member). Share images and certificates are drawn in the browser with `<canvas>` (no library); Web Share API with a download fallback.
+- **Privacy (Parth, 2026-12-12)**: public share images show the first name and centre only. The full name is on the certificate only; the certificate page's Share button opens the first-name share card, not the certificate.
+- **Not alerted**: everyday personal bests (only the record badges), badges earned more than a day before (backfills) and awards for periods that ended over 45 days ago.
+- **Switches**: `achievement_sharing` and `achievement_alerts`, both `owner_only` at first.

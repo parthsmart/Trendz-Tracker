@@ -29,6 +29,8 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'collectible_cards', label: 'Collectible cards', group: 'Rewards', default: 'everyone', paths: [] },
   { key: 'store_extras', label: 'Store extras', group: 'Rewards', default: 'everyone', paths: [] },
   { key: 'friends_feed', label: 'Friends and class feed', group: 'Social', default: 'everyone', paths: ['/pages/friends.html'] },
+  { key: 'achievement_sharing', label: 'Share cards and certificates', group: 'Social', default: 'owner_only', paths: [] },
+  { key: 'achievement_alerts', label: 'Achievement alerts for staff', group: 'Social', default: 'owner_only', paths: [] },
   { key: 'journey_map', label: 'Journey and mascot', group: 'World', default: 'everyone', paths: ['/pages/journey.html'] },
   { key: 'seasons', label: 'Seasons', group: 'World', default: 'everyone', paths: [] },
   { key: 'memoriad', label: 'Memoriad', group: 'Practice', default: 'everyone', paths: ['/pages/memoriad.html', '/pages/memoriad-play.html'] },
