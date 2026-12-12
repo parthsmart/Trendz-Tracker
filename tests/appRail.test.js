@@ -131,6 +131,9 @@ test('the Practice page only shows the modes a student may use', async () => {
   assert.ok(html.includes('href="/pages/basics.html"'));
   assert.ok(html.includes('Jr.MCWC'));
   assert.match(buildPracticeHubHtml([]), /No practice is open for you right now/);
+  assert.doesNotMatch(html, /Fix my weak spots/);
+  const withWeak = buildPracticeHubHtml(getRoleNavItems('student', null, null), { weakSpots: true });
+  assert.match(withWeak, /href="\/pages\/skills\.html"[\s\S]*Fix my weak spots/);
 });
 
 test('student dashboard has one Practice tile in place of the practice mode tiles', async () => {

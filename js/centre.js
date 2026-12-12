@@ -23,6 +23,7 @@ import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/user
 import { renderStaffHome } from './staffHome.js';
 import { markCentreRailSection } from './appRail.js';
 import { setupPanelMenus } from './panelMenu.js';
+import { loadPracticePulse, weekPulse, weekPulseHtml } from './practicePulse.js';
 import {
   PERMISSION_FIELDS,
   SETTINGS_FIELDS,
@@ -168,6 +169,8 @@ async function loadData() {
   } catch {
     state.todayData = null;
   }
+  // Migration 65: this week vs last week (null until it is on the server).
+  state.pulse = await loadPracticePulse(await getSupabase(), state.centre?.id || state.centreId);
   state.audit = [];
   if (state.caps.audit && state.centre?.id) {
     const supabase = await getSupabase();
@@ -236,7 +239,7 @@ function whoCell(p, sub = '') {
 }
 
 function summary() {
-  return centreHomeSummary({ people: state.people, assignments: state.assignments, todayData: state.todayData });
+  return centreHomeSummary({ people: state.people, assignments: state.assignments, todayData: state.todayData, pulse: state.pulse });
 }
 
 function renderHome() {
@@ -261,6 +264,13 @@ function renderHome() {
       ? kpi('🔍 Waiting for review', esc(sum.pendingReview), { sub: 'Scores from the last 7 days' })
       : kpi('🎖️ Head', esc(splitPeople(state.people).head?.full_name || 'None')),
   ].join('');
+
+  const wk = weekPulse(state.pulse);
+  const pulseEl = $('centre-pulse');
+  if (pulseEl) {
+    pulseEl.hidden = !wk;
+    pulseEl.innerHTML = wk ? weekPulseHtml(wk) : '';
+  }
 
   $('centre-alerts').innerHTML = sum.unassigned.length
     ? `<div class="pn-alert" role="status"><span aria-hidden="true">🧭</span><span><b>${esc(sum.unassigned.length)} active student${sum.unassigned.length === 1 ? ' has' : 's have'} no teacher.</b> Give them a teacher so someone follows their practice.</span>
@@ -292,7 +302,7 @@ function teacherCard(c, hasToday) {
   const t = c.teacher;
   const pct = hasToday && c.students ? Math.round((100 * c.practisedToday) / c.students) : 0;
   const meta = c.students
-    ? `${c.students} student${c.students === 1 ? '' : 's'}${hasToday ? ` · ${c.practisedToday} practised today` : ''}`
+    ? `${c.students} student${c.students === 1 ? '' : 's'}${hasToday ? ` · ${c.practisedToday} practised today` : ''}${c.pendingReview ? ` · <span class="pn-warn-text">${c.pendingReview} to review</span>` : ''}`
     : '<span class="pn-warn-text">No students yet</span>';
   return `<div class="pn-tcard${t.active ? '' : ' is-off'}">
       <span class="pn-av" aria-hidden="true">${esc(initial(t.full_name))}</span>
