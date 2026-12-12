@@ -17,6 +17,7 @@ import { showToast } from './toast.js';
 import { createStudent, createTeacher, resetStudentPassword } from './api.js';
 import { isNetworkRole } from './roles.js';
 import { buildXlsx } from './xlsx.js';
+import { openMoveStudentDialog } from './moveStudent.js';
 import { describeAudit, readActiveCentre, roleName } from './networkModel.js';
 import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import { renderStaffHome } from './staffHome.js';
@@ -325,6 +326,7 @@ function personActions(p) {
     return caps.deleteRestore ? `<button type="button" class="btn btn-outline btn-sm" data-action="restore" data-id="${esc(p.id)}">Restore</button>` : '';
   }
   const items = [];
+  if (p.role === 'student' && p.active) items.push(item('move', 'Move to another teacher', '🔀'));
   if (p.role === 'teacher') items.push(item('teacher', 'Students and permissions', '🧑‍🏫'));
   items.push(item('edit', p.role === 'teacher' ? 'Edit name' : 'Edit name or level', '✏️'));
   items.push(item('password', 'Reset password', '🔑'));
@@ -337,6 +339,26 @@ function personActions(p) {
 function statusBadge(p) {
   if (p.deleted_at) return '<span class="badge badge-neutral">Deleted</span>';
   return p.active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Paused</span>';
+}
+
+function openMoveModal(p) {
+  openMoveStudentDialog({
+    student: { ...p, centre_id: state.centreId },
+    centres: state.centre ? [{ id: state.centreId, name: state.centre.name, status: 'active' }] : [],
+    teachers: state.people.filter((t) => t.role === 'teacher').map((t) => ({ ...t, centre_id: state.centreId })),
+    currentTeacherIds: state.assignments.filter((a) => a.student_id === p.id).map((a) => a.teacher_id),
+    canChangeCentre: false,
+    rpc: state.demo ? null : rpc,
+    onDone: async ({ teacherId }) => {
+      if (state.demo) {
+        state.assignments = state.assignments.filter((a) => a.student_id !== p.id)
+          .concat(teacherId ? [{ teacher_id: teacherId, student_id: p.id }] : []);
+        renderAll();
+      } else {
+        await reload();
+      }
+    },
+  });
 }
 
 function renderStudents() {
@@ -858,6 +880,7 @@ function setupListeners() {
     if (action === 'edit') openEditModal(p);
     else if (action === 'password') openPasswordModal(p);
     else if (action === 'teacher') openTeacherModal(p);
+    else if (action === 'move') openMoveModal(p);
     else runPersonAction(action, p);
   });
 }

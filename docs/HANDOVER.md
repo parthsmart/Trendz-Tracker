@@ -27,6 +27,24 @@
 - Migration `60_centre_today.sql`: read-only `centre_today(centre)` (counts and dates only). Without it the Home leaves out practice numbers. Rollback `supabase/rollbacks/60_centre_today_rollback.sql`.
 - Tests: `tests/centrePanel.test.js` (migration 60 on PGlite, home summary helpers), `tests/appRail.test.js` (centre menu).
 
+### Session: 2026-12-12 (Masters and Grandmasters of every centre on all leaderboards)
+
+#### Summary
+- Parth (2026-12-12): leaderboards stay centre-only, except that **Master and Grandmaster level students of every centre appear on every centre's leaderboard**. Their full profile (practice scores and so on) stays visible to their own centre only.
+- Migration `61_network_masters_on_leaderboards.sql` (59 and 60 are taken by the Move students and Centre panel work): new `is_network_level(level)`; `leaderboard()` widens only its centre filter to `centre_id = my centre OR is_network_level(level)` and gains a `centre_code` column (the other centre's code, NULL for your own centre), so it was dropped and created again from the live production body. `leaderboard_group_size()` counts the same group so friendly bands stay right.
+- What students see: a Master's (or Grandmaster's) own-level board ranks the Masters of all centres; "All levels (your centre)" shows the centre plus every centre's Masters and Grandmasters; other levels' own-level boards are unchanged. Other-centre rows show a 🏫 centre chip (table and podium) and a note under the board. `student_id` is still returned to owners/directors only, so nobody else gets a profile link to another centre's student.
+- Not changed: weekly-test, speed-task, league and daily-challenge boards (their tests and tasks belong to one centre).
+- Checked on staging inside a rolled-back transaction with a second centre (results as expected), then on prod after a `backup_pre61` copy of the two function definitions.
+- Rollback: `supabase/rollbacks/61_network_masters_on_leaderboards_rollback.sql`.
+- Tests: `tests/networkMastersLeaderboard.test.js`.
+### Session: 2026-12-12 (Move a student to another teacher or centre)
+
+#### Summary
+- New `move_student(p_student, p_teacher, p_centre)` (migration `59_move_students.sql`, rollback in `supabase/rollbacks/`). Heads and vice heads change a student's teacher inside their centre; owners and directors can also move the student to another active centre. Old teachers lose the student; audit rows in `teacher_audit_log` (and `role_audit` "transfer" for centre moves).
+- Login ID, XP, results, attendance and fees stay with the student (all keyed by student id). Leaderboards follow `profiles.centre_id`.
+- UI: one shared dialog `js/moveStudent.js` (builds its own modal). Used by the centre panel (new Teacher column + "Move" per active student), the network panel ("Move" for students; "Role / centre" for a student who only changes centre now also goes through `move_student`) and the student page for owners/directors.
+- Tests: `tests/moveStudent.test.js` (PGlite on migrations 30/32/33/36/59 + helpers).
+
 ### Session: 2026-12-12 (Simple login IDs: BAR_01, BAR_T01, TZ_01)
 
 #### Summary

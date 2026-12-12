@@ -4104,6 +4104,7 @@ export const DemoDB = {
     const STATIC_FIXTURES = {
       points: {
         week: [
+          { student_id: 'usr-901', name_initial: 'Riya M.', code: 'KOT901', level: 'Grandmaster', value: 130, centre_code: 'KOTA' },
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 112 },
           { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 96 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 84 },
@@ -4276,7 +4277,8 @@ export const DemoDB = {
       display_name: useCode ? item.code : item.name_initial,
       value: item.value,
       is_me: !isAdmin && item.student_id === callerId,
-      level: item.level
+      level: item.level,
+      centre_code: item.centre_code || null
     }));
 
     if (isAdmin) {
