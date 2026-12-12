@@ -22,6 +22,7 @@
  *     shared score colour, "tries n of m" for Flash, and "Reset" by section_id
  */
 
+import { latestTest, nextWeekDraft } from './weeklyTestReuse.js';
 import { requireAuth } from './guard.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
@@ -634,6 +635,11 @@ async function selectTest(testId) {
     btnEdit.style.display = 'inline-block';
     btnEdit.onclick = () => openTestModal(activeTest);
   }
+  const btnReuse = document.getElementById('btn-reuse-active-test');
+  if (btnReuse) {
+    btnReuse.style.display = 'inline-block';
+    btnReuse.onclick = () => openTestModal(null, { copyFrom: activeTest });
+  }
   if (btnRemove) {
     btnRemove.style.display = 'inline-block';
     btnRemove.onclick = () => openRemoveTestModal(activeTest);
@@ -742,6 +748,8 @@ function clearTestDetail() {
   if (typeChipEl) typeChipEl.style.display = 'none';
   if (metaEl) metaEl.textContent = 'Select a test from the left to view or enter scores.';
   if (btnEdit) btnEdit.style.display = 'none';
+  const btnReuseHide = document.getElementById('btn-reuse-active-test');
+  if (btnReuseHide) btnReuseHide.style.display = 'none';
   if (btnRemove) btnRemove.style.display = 'none';
   if (tbody) {
     tbody.innerHTML = `
@@ -2605,6 +2613,14 @@ export async function executeSaveWeeklyTest({
 }
 
 function setupTestModalHandlers() {
+  const btnReuseLatest = document.getElementById('btn-reuse-latest-test');
+  if (btnReuseLatest) {
+    btnReuseLatest.onclick = () => {
+      const last = latestTest(allTests);
+      if (last) openTestModal(null, { copyFrom: last });
+      else openTestModal(null);
+    };
+  }
   const btnCreate = document.getElementById('btn-create-test');
   if (btnCreate) {
     btnCreate.onclick = () => openTestModal(null);
@@ -2803,7 +2819,7 @@ function friendlyDbErrorMessage(err) {
   return raw;
 }
 
-async function openTestModal(test = null) {
+async function openTestModal(test = null, { copyFrom = null } = {}) {
   if (test && currentProfile?.role === 'teacher') {
     if (test.created_by && test.created_by !== currentProfile.id) {
       showToast('error', 'You can only edit tests that you created.');
@@ -3004,6 +3020,39 @@ async function openTestModal(test = null) {
 
     const moreDetails = document.getElementById('test-more-options');
     setMoreOptionsOpen(moreDetails, false);
+
+    // "Use again next week": same sections and settings, one week (or more) later.
+    if (copyFrom) {
+      const draft = nextWeekDraft(copyFrom, testSectionsByTestId.get(copyFrom.id) || [], getISTDateString(new Date()));
+      if (modalTitle) modalTitle.textContent = 'Next week\'s test (check, then save)';
+      if (dateInput) dateInput.value = draft.test_date;
+      if (titleInput) titleInput.value = draft.title;
+      if (notesInput) notesInput.value = draft.notes;
+      if (levelInput) levelInput.value = draft.audience_level;
+      if (remindInput) remindInput.value = String(draft.remind_days_before);
+      const isOnline = draft.test_type === 'online';
+      if (offlineRadio) offlineRadio.checked = !isOnline;
+      if (onlineRadio) onlineRadio.checked = isOnline;
+      if (opensInput) opensInput.value = isOnline ? isoToIstDatetimeLocal(draft.opens_at) : '';
+      if (closesInput) closesInput.value = isOnline ? isoToIstDatetimeLocal(draft.closes_at) : '';
+      if (draft.sections.length) {
+        modalSectionsDraft = draft.sections.map((s) => ({
+          kind: s.kind || 'basics',
+          category_id: s.category_id || null,
+          activity_key: s.activity_key || null,
+          seconds: s.seconds ?? null,
+          flash_digits: s.flash_digits ?? 1,
+          flash_count: s.flash_count ?? 20,
+          flash_speed_ms: s.flash_speed_ms ?? 800,
+          flash_speed_seconds: speedMsToSecondsText(s.flash_speed_ms ?? 800),
+          flash_mode: s.flash_mode || 'add',
+          question_count: s.question_count ?? 5,
+        }));
+      }
+      if (btnSaveAnother) btnSaveAnother.style.display = 'none';
+      setMoreOptionsOpen(moreDetails, Boolean(draft.audience_level || draft.notes || draft.opens_at));
+      showToast('info', `Copied from "${copyFrom.title || 'last test'}". Students get new numbers in every section. Check the date, then save.`);
+    }
   }
 
   updateOnlineFieldsVisibility();

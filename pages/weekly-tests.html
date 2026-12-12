@@ -68,6 +68,9 @@
                 Recently removed
                 <span id="removed-count-badge" class="status-chip chip-unverified" style="margin-left: var(--space-2); display: none;">0</span>
               </button>
+              <button type="button" id="btn-reuse-latest-test" class="btn btn-outline" title="Copy the latest test to next week; students get new numbers">
+                Repeat last test next week
+              </button>
               <button type="button" id="btn-create-test" class="btn btn-primary">
                 + New Weekly Test
               </button>
@@ -101,6 +104,9 @@
                     <span id="active-test-type-chip" class="status-chip" style="display: none;">Offline</span>
                     <button type="button" id="btn-edit-active-test" class="btn btn-outline btn-sm">
                       Edit details
+                    </button>
+                    <button type="button" id="btn-reuse-active-test" class="btn btn-outline btn-sm" style="display: none;">
+                      Use again next week
                     </button>
                     <button type="button" id="btn-remove-active-test" class="btn btn-danger btn-sm">
                       Remove this test
