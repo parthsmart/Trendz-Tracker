@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Teacher panel made simpler, part 2 of the panels work)
+
+#### Summary
+- Teacher Home (`pages/teacher.html`, `js/teacherOverview.js`): greeting with a "Mark attendance" button, a "Today" row of four tappable tiles (not practised, scores to verify, flagged, upcoming tests), then "Not practised today" (each row opens the profile), "Needs a look" (flagged first, then unverified scores) and upcoming tests as short lists. The seven tiles at the top moved to a small "More tools" row at the bottom. Tiles and blocks the teacher has no permission for are hidden (`data-perm`, `js/staffHome.js`).
+- Teacher side menu: Home, Students, Attendance, Review, Tests, Homework first; Tasks, Live, Reports, News, Resources under "More" (a thin line separates them when the menu is collapsed).
+- Phones: the Students, Review and Attendance tables become one card per row (`labelStackTable` in `js/staffUi.js`, `.sf-stack` in `css/staffPages.css`). This also applies to admins on those pages.
+- Tests: `tests/appRail.test.js` (teacher menu order, teacher Home ids).
+
 ### Session: 2026-12-12 (Centre head panel redesign, part 1 of the panels work)
 
 #### Summary
