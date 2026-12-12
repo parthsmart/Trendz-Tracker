@@ -15,10 +15,9 @@ body.has-staff-rail .main-content .container > .page-header p { margin: 0; font-
 
 /* ---------- Page header card (js/appRail.js adds .sf-page-head): same look as the student Home header ---------- */
 body.has-staff-rail .main-content .container > .sf-page-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 18px 22px; margin-bottom: var(--space-5) !important;
-  border: 1px solid #BFDBFE; border-bottom: 3px solid var(--color-primary); border-radius: 16px;
-  background: radial-gradient(circle at 100% 0, rgba(37, 99, 235, .10), transparent 45%), linear-gradient(180deg, #F5F9FF, #FFFFFF); }
+  border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--bg-surface); }
 body.has-staff-rail .sf-page-head > .sf-page-title { flex: 1 1 320px; min-width: 0; }
-body.has-staff-rail .main-content .container > .sf-page-head h1 { color: #1E40AF; }
+body.has-staff-rail .main-content .container > .sf-page-head h1 { color: var(--text-main); }
 body.has-staff-rail .sf-page-head > .sf-page-title ~ * { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 body.has-staff-rail .sf-page-head > .sf-page-title ~ div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 body.has-staff-rail .sf-page-emblem { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: var(--color-primary); background: var(--color-primary-subtle); }
@@ -61,32 +60,29 @@ body.has-staff-rail .table tbody tr:last-child td { border-bottom: 0; }
 body.has-staff-rail .data-table td:last-child .btn,
 body.has-staff-rail .table td:last-child .btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
 
-/* ---------- Stat tiles: colour accent per tile, bigger numbers ---------- */
+/* ---------- Stat tiles: plain cards, bigger numbers (colour only for states, via the value) ---------- */
 body.has-staff-rail .main-content .stats-grid > .stat-card,
-body.has-staff-rail .main-content .summary-strip > .stat-card { --sf-accent: #2563EB; --sf-tint: #EFF6FF; position: relative; overflow: hidden; padding: 16px 18px 16px 20px;
-  background: linear-gradient(135deg, var(--sf-tint), #fff 62%); border: 1px solid var(--border-hairline); }
-body.has-staff-rail .main-content .stats-grid > .stat-card::before,
-body.has-staff-rail .main-content .summary-strip > .stat-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--sf-accent); }
-body.has-staff-rail .main-content .stats-grid > .stat-card:nth-child(5n+2) { --sf-accent: #059669; --sf-tint: #ECFDF5; }
-body.has-staff-rail .main-content .stats-grid > .stat-card:nth-child(5n+3) { --sf-accent: #D97706; --sf-tint: #FFFBEB; }
-body.has-staff-rail .main-content .stats-grid > .stat-card:nth-child(5n+4) { --sf-accent: #7C3AED; --sf-tint: #F5F3FF; }
-body.has-staff-rail .main-content .stats-grid > .stat-card:nth-child(5n+5) { --sf-accent: #DB2777; --sf-tint: #FDF2F8; }
+body.has-staff-rail .main-content .summary-strip > .stat-card { position: relative; overflow: hidden; padding: 16px 18px;
+  background: var(--bg-surface); border: 1px solid var(--border-hairline); }
 body.has-staff-rail .main-content .stat-card .stat-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 
-/* ---------- Card headers: tinted strip with a bolder title ---------- */
-body.has-staff-rail .main-content .card > .card-header { background: linear-gradient(180deg, #F8FBFF, #FFFFFF); padding-top: 14px; padding-bottom: 14px; }
+/* ---------- Card headers: plain, with a bolder title ---------- */
+body.has-staff-rail .main-content .card > .card-header { background: var(--bg-surface); padding-top: 14px; padding-bottom: 14px; }
 body.has-staff-rail .main-content .card-title,
 body.has-staff-rail .main-content .card > .card-header h2,
 body.has-staff-rail .main-content .card > .card-header h3 { font-size: 15.5px; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; }
 
 /* ---------- Tables: student initials, cleaner row buttons, pill chips ---------- */
 .sf-av { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; flex: none; vertical-align: middle; border-radius: 50%;
-  font-size: 13px; font-weight: 800; color: #1E40AF; background: linear-gradient(135deg, #DBEAFE, #EDE9FE); }
+  font-size: 13px; font-weight: 700; color: var(--color-primary-text); background: var(--color-primary-subtle); }
 body.has-staff-rail td .student-name-link { display: inline-flex; align-items: center; }
 body.has-staff-rail .main-content td .btn.btn-outline { background: #fff; border-color: var(--border-hairline); color: var(--text-main); font-weight: 600; }
 body.has-staff-rail .main-content td .btn.btn-outline:hover { border-color: #93C5FD; background: #F5F9FF; color: var(--color-primary); }
 body.has-staff-rail .main-content .btn:not(.btn-danger):not(.btn-primary)[data-sf-tone="danger"] { color: #B91C1C !important; }
 body.has-staff-rail .main-content .btn:not(.btn-danger):not(.btn-primary)[data-sf-tone="danger"]:hover { background: #FEF2F2 !important; border-color: #FCA5A5 !important; }
+/* A row of buttons in a table: Delete is quiet until hovered, so it doesn't shout on every row */
+body.has-staff-rail .main-content .table td .btn.btn-danger.btn-sm { background: var(--bg-surface); color: #B91C1C; border: 1px solid #FCA5A5; }
+body.has-staff-rail .main-content .table td .btn.btn-danger.btn-sm:hover { background: #B91C1C; color: #fff; border-color: #B91C1C; }
 body.has-staff-rail .main-content .btn.btn-outline[data-sf-tone="positive"] { color: #047857; }
 body.has-staff-rail .main-content .btn.btn-outline[data-sf-tone="positive"]:hover { background: #ECFDF5; border-color: #6EE7B7; }
 body.has-staff-rail .main-content .status-chip,
@@ -114,7 +110,7 @@ body.has-staff-rail .test-item-btn { position: relative; transition: background-
 body.has-staff-rail .session-list-item:hover,
 body.has-staff-rail .test-item-btn:hover { background: #F5F9FF !important; }
 body.has-staff-rail .session-list-item.active,
-body.has-staff-rail .test-item-btn.active { background: linear-gradient(90deg, #EFF6FF, #FFFFFF) !important; box-shadow: inset 4px 0 0 var(--color-primary); border-left-color: transparent !important; }
+body.has-staff-rail .test-item-btn.active { background: var(--color-primary-subtle) !important; box-shadow: inset 4px 0 0 var(--color-primary); border-left-color: transparent !important; }
 body.has-staff-rail .session-list-item.active strong,
 body.has-staff-rail .test-item-btn.active strong { color: #1E40AF; }
 
