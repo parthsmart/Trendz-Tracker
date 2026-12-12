@@ -109,7 +109,7 @@
 .limca-book { margin: 0; text-align: center; }
 .limca-open { all: unset; display: block; cursor: pointer; border-radius: 4px 10px 10px 4px; transition: transform .25s; }
 .limca-open img { width: 100%; aspect-ratio: 36 / 46; object-fit: cover; border-radius: 4px 10px 10px 4px; box-shadow: -3px 0 0 rgba(0, 0, 0, .14) inset, 0 18px 30px -16px rgba(0, 0, 0, .5); }
-.limca-open:hover { transform: translateY(-6px) rotate(-1.5deg); }
+.limca-open:hover { transform: translateY(-2px); }
 .limca-open:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
 .limca-book figcaption { margin-top: 14px; color: var(--ink-soft); font-size: 15px; }
 .limca-book figcaption strong { color: var(--ink); font: 800 20px var(--font-display); }

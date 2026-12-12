@@ -1566,17 +1566,7 @@ body.nav-menu-open .app-header {
   gap: 40px;
   padding: 36px clamp(28px, 5vw, 72px);
   color: #fff;
-  background:
-    radial-gradient(60% 70% at 85% 30%, rgba(255, 122, 26, .22), rgba(255, 122, 26, 0) 70%),
-    radial-gradient(50% 60% at 0% 100%, rgba(80, 120, 255, .18), rgba(80, 120, 255, 0) 70%),
-    var(--lp-ink);
-}
-.login-brand::after { /* faint dot grid, like abacus beads */
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background-image: radial-gradient(rgba(255, 255, 255, .09) 1.2px, transparent 1.4px);
-  background-size: 26px 26px;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 60%);
-  mask-image: linear-gradient(90deg, #000 0%, transparent 60%);
+  background: var(--lp-ink);
 }
 .login-brand > * { position: relative; z-index: 1; }
 .login-brand-top { display: flex; align-items: center; gap: 12px; font: 800 20px/1 var(--lp-display); letter-spacing: -0.02em; }
@@ -1589,15 +1579,12 @@ body.nav-menu-open .app-header {
 .login-pill {
   display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
   font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  padding: 6px 12px; border-radius: 999px;
 }
-.login-eyebrow::before,
-.login-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.login-eyebrow { color: #ffb070; background: rgba(255, 122, 26, .14); }
-.login-pill { color: var(--lp-orange-deep); background: var(--lp-orange-tint); margin-bottom: 14px; }
+.login-eyebrow { color: #ffb070; }
+.login-pill { color: var(--lp-orange-deep); margin-bottom: 10px; }
 .login-brand-title {
   margin: 0; color: #fff;
-  font: 800 clamp(40px, 5vw, 72px)/.98 var(--lp-display); letter-spacing: -0.045em;
+  font: 800 clamp(40px, 5vw, 72px)/1 var(--lp-display); letter-spacing: -0.03em;
 }
 .login-brand-title em { font-style: normal; color: var(--lp-orange); }
 .login-lede { margin: 22px 0 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: rgba(255, 255, 255, .76); max-width: 36ch; }
@@ -1658,7 +1645,7 @@ body.nav-menu-open .app-header {
   min-height: 56px; border-radius: 16px; border: 0;
   background: var(--lp-orange); color: #fff;
   font: 700 16px var(--lp-body);
-  box-shadow: 0 10px 24px -10px rgba(255, 122, 26, .8);
+  box-shadow: none;
   transition: background-color .2s, transform .2s;
 }
 .login-card .login-submit:hover:not(:disabled) { background: var(--lp-orange-deep); transform: translateY(-1px); }
