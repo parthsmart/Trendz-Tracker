@@ -953,7 +953,12 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Fair start**: the clock is the latest of last practice, account creation, last reactivation and the day the switch was turned on, so new and reactivated students always get 7 days, and nobody was paused on launch day (Parth's choice). Switching Off and On again restarts everyone's clock (holidays).
 - **Why pg_cron, not a Vercel cron**: the Hobby plan has a 12-function limit and only daily crons; the job is pure SQL, so running it in the database needs no API key or endpoint.
 
-### ADR-039: Shareable achievements, certificates and staff achievement alerts (migration 62)
+### ADR-039: One type system, fonts served from our own site
+- **Context**: Public pages loaded Bricolage Grotesque + Inter from the Google Fonts CDN; app pages named 'Plus Jakarta Sans' but never loaded it, so they used the system font. Two different looks.
+- **Decision**: Self-host Inter (text) and Bricolage Grotesque (display headings) as latin-subset variable woff2 files in `public/fonts`, declared once in `css/fonts.css` (imported by `variables.css`, linked by the public pages). App keeps its blue primary (Parth, 2026-12-12); navy + orange stays on public pages.
+- **Consequences**: No third-party font requests; same type on every page. Both fonts are SIL OFL 1.1.
+
+### ADR-040: Shareable achievements, certificates and staff achievement alerts (migration 62)
 - **Date**: 2026-12-12
 - **Context**: Parth wants the site to advertise itself: students share small wins on social media, big wins (Star of the Month, Champion of the Week, rank tiers, leagues, class level-ups) get a certificate, and every achievement reaches the student's teacher(s), centre head and vice head.
 - **Choice**: Reuse badges, `xp_awards` and the level column. New `achievement_alerts` (written only by triggers on `student_badges`, `profiles.level` and `xp_awards`) and `achievement_alert_reads` (seen / cheered per staff member). Share images and certificates are drawn in the browser with `<canvas>` (no library); Web Share API with a download fallback.

@@ -4,6 +4,8 @@
  * All body and helper text tokens maintain >= 4.5:1 WCAG AA contrast on #FFFFFF and #F6F8FB.
  */
 
+@import './fonts.css';
+
 :root {
   /* --------------------------------------------------------------------------
      1. Spacing Scale (4, 8, 12, 16, 24, 32 px)
@@ -23,7 +25,9 @@
   /* --------------------------------------------------------------------------
      2. Typography Scale (14, 16, 18, 22, 28 px; body line-height 1.5)
      -------------------------------------------------------------------------- */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Inter for text, Bricolage Grotesque for page and section headings (self-hosted, css/fonts.css) */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Bricolage Grotesque', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-sm: 14px;    /* Small / labels / helpers / table text */
