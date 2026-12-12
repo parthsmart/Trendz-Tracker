@@ -15,6 +15,14 @@
 - Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
 - Tests: `tests/simplePractice.test.js`.
 
+### Session: 2026-12-12 (Level presets open online Basics practice; "My level" records)
+
+#### Summary
+- Bug: the Basics page (`js/basics.js`) checked a student's level preset by category *name*, but the access editor saves category *ids*. Every student whose level limits Basics (Level 1, 2, 3, KA-3 on prod) saw "No permitted basics categories", so no online practice button. Now the whole category (id + name) is checked, for the dropdown and for typed scores. No data change was needed: prod presets were already correct.
+- Highest Records card (`js/practiceRecordsCard.js`): a third toggle with the student's own level (e.g. "Level 1") shows the fastest students in that level per category. It sends `scope: 'level'` to `practice_highest_records`, which already supported it (no migration). Staff and students with no level don't see it.
+- Note: Highest Records are not centre-scoped (they never were). Only one centre is live, so this is the same as centre-only today; if more centres go live, scope them like the leaderboards (Master/Grandmaster cross-centre).
+- Tests: `tests/basicsLevelPresetAccess.test.js`.
+
 ### Session: 2026-12-12 (Pause students after 7 days without practice)
 
 #### Summary
