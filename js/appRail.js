@@ -126,6 +126,31 @@ const ROLE_LAYOUTS = {
   },
 };
 
+// Centre heads and vice heads: one page (centre.html) whose sections open by #hash,
+// plus the shared staff pages they may use. `headOnly` entries are hidden for vice heads.
+const CENTRE_LAYOUT = {
+  label: 'Centre',
+  home: '/pages/centre.html',
+  rail: [
+    { id: 'centre-home', href: '/pages/centre.html#home', label: 'Home', short: 'Home', icon: '🏠', group: '' },
+    { id: 'centre-students', href: '/pages/centre.html#students', label: 'Students', short: 'Students', icon: '👥', group: 'Centre' },
+    { id: 'centre-teachers', href: '/pages/centre.html#teachers', label: 'Teachers', short: 'Teachers', icon: '🧑‍🏫', group: 'Centre' },
+    { id: 'centre-staff', href: '/pages/centre.html#staff', label: 'Head and vice heads', short: 'Heads', icon: '🎖️', group: 'Centre' },
+    { id: 'centre-fair-play', href: '/pages/fair-play.html', label: 'Fair play checks', short: 'Fair play', icon: '⚖️', group: 'Watch' },
+    { id: 'centre-community', href: '/pages/community.html', label: 'Community', short: 'Community', icon: '🛡️', group: 'Watch' },
+    { id: 'centre-settings', href: '/pages/centre.html#settings', label: 'Centre settings', short: 'Settings', icon: '⚙️', group: 'Manage', headOnly: true },
+    { id: 'centre-backup', href: '/pages/centre.html#backup', label: 'Backup and log', short: 'Backup', icon: '💾', group: 'Manage', headOnly: true },
+  ],
+  tabs: [
+    { id: 'centre-students', icon: '👥', label: 'Students' },
+    { id: 'centre-teachers', icon: '🧑‍🏫', label: 'Teachers' },
+    { id: 'centre-fair-play', icon: '⚖️', label: 'Fair play' },
+  ],
+  more: ['centre-staff', 'centre-community', 'centre-settings', 'centre-backup', 'centre-account'],
+};
+ROLE_LAYOUTS.centre_head = CENTRE_LAYOUT;
+ROLE_LAYOUTS.vice_centre_head = { ...CENTRE_LAYOUT, label: 'Vice head' };
+
 const EXTRA_META = new Map([
   ['student-notifications', { icon: '🔔' }],
   ['student-account', { icon: '👤' }],
@@ -133,7 +158,15 @@ const EXTRA_META = new Map([
   ['student-profile', { icon: '🏅', sheetLabel: 'My profile & badges' }],
   ['admin-account', { icon: '👤' }],
   ['teacher-account', { icon: '👤' }],
+  ['centre-account', { icon: '👤', sheetLabel: 'My account' }],
 ]);
+
+const CENTRE_ROLES = new Set(['centre_head', 'vice_centre_head']);
+
+/** The rail id of the signed-in person's account link. */
+function accountIdFor(role) {
+  return CENTRE_ROLES.has(role) ? 'centre-account' : `${role}-account`;
+}
 
 function esc(str) {
   return String(str ?? '')
@@ -167,8 +200,10 @@ export function resolveRailItems(profile, pathname) {
 
   const permissions = role === 'teacher' ? profile.permissions || null : null;
   const access = role === 'student' ? profile.practice_access || profile.access || null : null;
-  const navItems = getRoleNavItems(role, permissions, access);
+  const isCentre = CENTRE_ROLES.has(role);
+  const navItems = isCentre ? [] : getRoleNavItems(role, permissions, access);
   const byId = new Map(navItems.map((i) => [i.id, { ...i }]));
+  if (isCentre) byId.set('centre-account', { id: 'centre-account', label: 'My account', href: '/pages/account.html', group: '' });
 
   // Staff shortcuts that are not part of NAV_CONFIG
   for (const r of layout.rail) {
@@ -176,11 +211,21 @@ export function resolveRailItems(profile, pathname) {
     if (r.perm && permissions && permissions[r.perm] === false) continue;
     if (r.network && !isNetworkRole(profile.network_role)) continue;
     if (r.owner && !isOwnerProfile(profile)) continue;
+    if (r.headOnly && role !== 'centre_head') continue;
     byId.set(r.id, { id: r.id, label: r.label, href: r.href, group: r.group });
   }
 
   // Current page: an exact shortcut match wins over the Settings hub's sub-page match.
   const clean = String(pathname || '').split('?')[0].split('#')[0];
+  if (isCentre) {
+    // Sections of centre.html share one path: the page marks the open one (markCentreRailSection).
+    const hash = String(pathname || '').split('#')[1] || 'home';
+    for (const item of byId.values()) {
+      const [file, section] = String(item.href || '').split('#');
+      item.current = clean.endsWith(file) && (section ? section === hash : true);
+    }
+    return { layout, byId };
+  }
   const exact = [...byId.values()].some((i) => !i.isHub && i.href && !i.href.startsWith('#') && clean.endsWith(i.href));
   for (const item of byId.values()) {
     item.current = item.isHub && exact ? false : isNavItemCurrent(item, clean);
@@ -412,7 +457,7 @@ function wireRailPopovers(rail, { onAccount }) {
  */
 export function mountAppRail(profile, { onAccount } = {}) {
   if (typeof document === 'undefined' || !profile) return;
-  const resolved = resolveRailItems(profile, window.location.pathname || '');
+  const resolved = resolveRailItems(profile, (window.location.pathname || '') + (window.location.hash || ''));
   if (!resolved) return;
   const { layout, byId } = resolved;
   const role = profile.role;
@@ -514,6 +559,21 @@ function decorateStaffPageHeader(layout, byId) {
   if (icon) title.insertAdjacentHTML('beforebegin', `<span class="sf-page-emblem" aria-hidden="true">${icon}</span>`);
 }
 
+/**
+ * Centre panel: marks the rail, tab bar and sheet links of the open #section as current.
+ * @param {string} section - e.g. 'home', 'students'
+ */
+export function markCentreRailSection(section) {
+  if (typeof document === 'undefined') return;
+  const want = `/pages/centre.html#${section || 'home'}`;
+  document.querySelectorAll('#app-rail a[href*="centre.html#"], #app-mtabs a[href*="centre.html#"], #app-msheets a[href*="centre.html#"]').forEach((a) => {
+    const on = a.getAttribute('href') === want;
+    a.classList.toggle('is-current', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
 /** @deprecated kept for older imports; use mountAppRail. */
 export const mountStudentRail = mountAppRail;
 
@@ -558,7 +618,7 @@ function mountMobileBars(profile, layout, byId, { name, initial, who }) {
     return `<a href="${item.href}" role="menuitem" class="msheet-link${cur ? ' is-current' : ''}"${cur ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${meta.icon}</span><span class="lbl">${esc(label)}</span>${badge}</a>`;
   };
   const bellItem = byId.get('student-notifications');
-  const accountId = `${profile.role}-account`;
+  const accountId = accountIdFor(profile.role);
 
   const top = ensure('app-mbar', 'header', 'app-mbar', `${layout.label} top bar`);
   top.innerHTML = `
