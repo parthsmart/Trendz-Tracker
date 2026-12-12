@@ -200,3 +200,20 @@ test('Duels has its own page script; Store reuses the Arena script with only its
   const vite = read('vite.config.ts');
   assert.ok(vite.includes("pages/duels.html") && vite.includes("pages/store.html"));
 });
+
+test('teacher rail puts the six daily pages first and the rest under More', () => {
+  const { layout } = resolveRailItems({ role: 'teacher', permissions: {} }, '/pages/teacher.html');
+  const main = layout.rail.filter((r) => !r.group).map((r) => r.id);
+  assert.deepEqual(main, ['teacher-overview', 'teacher-students', 'teacher-attendance', 'teacher-review', 'teacher-weekly-tests', 'teacher-homework']);
+  assert.ok(layout.rail.filter((r) => r.group).every((r) => r.group === 'More'));
+});
+
+test('teacher Home keeps the ids teacherOverview.js fills', () => {
+  const teacher = read('pages/teacher.html');
+  for (const id of ['stat-assigned-students', 'stat-not-practiced', 'stat-pending-review', 'stat-needs-attention',
+    'container-not-practiced', 'container-needs-attention', 'container-pending-review', 'container-upcoming-tests',
+    'section-teacher-live-classes', 'container-teacher-live-classes']) {
+    assert.equal((teacher.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  assert.ok(teacher.includes('/css/panels.css'));
+});

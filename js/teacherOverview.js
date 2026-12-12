@@ -325,6 +325,27 @@ export async function loadTeacherLiveClasses(supabase, profile) {
   }
 }
 
+function initialOf(name) {
+  return (String(name || '').replace(/\(.*?\)/g, '').trim().match(/[A-Za-z0-9]/)?.[0] || '?').toUpperCase();
+}
+
+function whoHtml(name, sub) {
+  return `<div class="pn-who"><span class="pn-av" aria-hidden="true">${escapeHtml(initialOf(name))}</span>
+    <span style="min-width: 0;"><b>${escapeHtml(name || 'Student')}</b><small class="num">${escapeHtml(sub || '')}</small></span></div>`;
+}
+
+function shortDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 export function renderOverview(data) {
   const assignedCount = data.assigned_count || 0;
   const notPracticed = data.not_practiced_today || [];
@@ -332,210 +353,81 @@ export function renderOverview(data) {
   const pendingReview = data.pending_review || [];
   const upcomingTests = data.upcoming_tests || [];
 
-  // Update Stat Values
-  const statAssigned = document.getElementById('stat-assigned-students');
-  const statNotPracticed = document.getElementById('stat-not-practiced');
-  const statPending = document.getElementById('stat-pending-review');
-  const statAttention = document.getElementById('stat-needs-attention');
+  setText('stat-assigned-students', String(assignedCount));
+  setText('stat-not-practiced', String(notPracticed.length));
+  setText('stat-pending-review', String(pendingReview.length));
+  setText('stat-needs-attention', String(needsAttention.length));
+  setText('stat-upcoming-tests', String(upcomingTests.length));
+  setText('badge-not-practiced-count', String(notPracticed.length));
+  setText('badge-attention-count', String(needsAttention.length));
+  setText('badge-pending-count', String(needsAttention.length + pendingReview.length));
+  setText('sub-not-practiced', notPracticed.length ? 'Tap to see who' : 'Everyone has practised 🎉');
+  setText('sub-upcoming-tests', upcomingTests[0] ? `Next: ${shortDate(upcomingTests[0].test_date)}` : 'Nothing scheduled');
 
-  if (statAssigned) statAssigned.textContent = String(assignedCount);
-  if (statNotPracticed) statNotPracticed.textContent = String(notPracticed.length);
-  if (statPending) statPending.textContent = String(pendingReview.length);
-  if (statAttention) statAttention.textContent = String(needsAttention.length);
+  // Colour the "today" tiles: amber when something waits, green when clear.
+  const tone = (key, n) => {
+    const el = document.querySelector(`[data-todo="${key}"]`);
+    if (!el) return;
+    el.classList.toggle('is-warn', n > 0);
+    el.classList.toggle('is-good', n === 0);
+  };
+  tone('practice', notPracticed.length);
+  tone('review', pendingReview.length);
+  const flags = document.querySelector('[data-todo="flags"]');
+  if (flags) flags.classList.toggle('is-bad', needsAttention.length > 0);
 
-  // Update Badges
-  const badgeNotPracticed = document.getElementById('badge-not-practiced-count');
-  const badgeAttention = document.getElementById('badge-attention-count');
-  const badgePending = document.getElementById('badge-pending-count');
-
-  if (badgeNotPracticed) badgeNotPracticed.textContent = String(notPracticed.length);
-  if (badgeAttention) badgeAttention.textContent = String(needsAttention.length);
-  if (badgePending) badgePending.textContent = String(pendingReview.length);
-
-  // 1. Render Not Practiced Today
+  // 1. Not practised today: one row per student, the whole row opens the profile.
   const containerNotPracticed = document.getElementById('container-not-practiced');
   if (containerNotPracticed) {
-    if (notPracticed.length === 0) {
-      containerNotPracticed.innerHTML = `
-        <div class="empty-state" style="padding: var(--space-4); color: var(--color-success-text, #16a34a);">
-          🎉 All assigned students have logged practice today!
-        </div>
-      `;
+    if (!assignedCount) {
+      containerNotPracticed.innerHTML = '<div class="pn-empty">No students are assigned to you yet. Ask your centre head to give you your students.</div>';
+    } else if (notPracticed.length === 0) {
+      containerNotPracticed.innerHTML = '<div class="pn-empty is-good">🎉 All your students have practised today!</div>';
     } else {
-      containerNotPracticed.innerHTML = `
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Student Code</th>
-                <th>Full Name</th>
-                <th>Level</th>
-                <th style="text-align: right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${notPracticed
-                .map(
-                  (s) => `
-                <tr>
-                  <td><span class="badge badge-neutral num">${escapeHtml(s.student_code || '—')}</span></td>
-                  <td><strong>${escapeHtml(s.full_name || 'Student')}</strong></td>
-                  <td>${escapeHtml(s.level || '—')}</td>
-                  <td style="text-align: right;">
-                    <a href="/pages/student-detail.html?id=${encodeURIComponent(s.id)}" class="btn btn-outline btn-sm">
-                      View Profile
-                    </a>
-                  </td>
-                </tr>
-              `
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      containerNotPracticed.innerHTML = `<ul class="pn-rows">${notPracticed
+        .map((s) => `<li><a class="pn-rowlink" href="/pages/student-detail.html?id=${encodeURIComponent(s.id)}">
+            ${whoHtml(s.full_name, [s.student_code, s.level].filter(Boolean).join(' · '))}
+            <span class="pn-go" aria-hidden="true">›</span><span class="sr-only">Open profile</span></a></li>`)
+        .join('')}</ul>`;
     }
   }
 
-  // 2. Render Students Needing Attention
+  // 2. Needs a look: flagged first, then unverified scores.
   const containerAttention = document.getElementById('container-needs-attention');
   if (containerAttention) {
-    if (needsAttention.length === 0) {
-      containerAttention.innerHTML = `
-        <div class="empty-state" style="padding: var(--space-4);">
-          No students currently require attention.
-        </div>
-      `;
-    } else {
-      containerAttention.innerHTML = `
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Student</th>
-                <th>Reason / Flag Note</th>
-                <th style="text-align: right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${needsAttention
-                .map(
-                  (item) => `
-                <tr>
-                  <td class="num">${escapeHtml(item.entry_date || '—')}</td>
-                  <td>
-                    <strong>${escapeHtml(item.student_name || 'Student')}</strong>
-                    <span class="badge badge-neutral num" style="margin-left: 6px;">${escapeHtml(item.student_code || '')}</span>
-                  </td>
-                  <td><span class="badge badge-warning">${escapeHtml(item.flag_note || 'Flagged for review')}</span></td>
-                  <td style="text-align: right;">
-                    <a href="/pages/review.html" class="btn btn-outline btn-sm">
-                      Review Flag
-                    </a>
-                  </td>
-                </tr>
-              `
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
+    containerAttention.innerHTML = needsAttention.length
+      ? `<ul class="pn-rows">${needsAttention
+        .map((item) => `<li>${whoHtml(item.student_name, `${item.student_code || ''} · ${shortDate(item.entry_date)}`)}
+            <span class="pn-dot is-warn" title="${escapeHtml(item.flag_note || '')}">🚩 ${escapeHtml(item.flag_note || 'Flagged')}</span></li>`)
+        .join('')}</ul>`
+      : '';
   }
-
-  // 3. Render Scores Pending Review
   const containerPending = document.getElementById('container-pending-review');
   if (containerPending) {
     if (pendingReview.length === 0) {
-      containerPending.innerHTML = `
-        <div class="empty-state" style="padding: var(--space-4);">
-          No scores pending review in the last 7 days.
-        </div>
-      `;
+      containerPending.innerHTML = needsAttention.length ? '' : '<div class="pn-empty is-good">Nothing to check. All scores are verified.</div>';
     } else {
-      containerPending.innerHTML = `
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Student</th>
-                <th>Score</th>
-                <th style="text-align: right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${pendingReview
-                .map(
-                  (item) => `
-                <tr>
-                  <td class="num">${escapeHtml(item.entry_date || '—')}</td>
-                  <td>
-                    <strong>${escapeHtml(item.student_name || 'Student')}</strong>
-                    <span class="badge badge-neutral num" style="margin-left: 6px;">${escapeHtml(item.student_code || '')}</span>
-                  </td>
-                  <td class="num">${escapeHtml(item.correct ?? '—')} / ${escapeHtml(item.total ?? '—')}</td>
-                  <td style="text-align: right;">
-                    <a href="/pages/review.html" class="btn btn-outline btn-sm">
-                      Verify Score
-                    </a>
-                  </td>
-                </tr>
-              `
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      const max = 6;
+      containerPending.innerHTML = `<ul class="pn-rows"${needsAttention.length ? ' style="border-top: 1px solid var(--border-hairline);"' : ''}>${pendingReview
+        .slice(0, max)
+        .map((item) => {
+          const pct = item.total ? Math.round((100 * (item.correct || 0)) / item.total) : null;
+          return `<li>${whoHtml(item.student_name, `${item.student_code || ''} · ${shortDate(item.entry_date)}`)}
+            <span class="pn-score num">${escapeHtml(item.correct ?? '—')}/${escapeHtml(item.total ?? '—')}${pct === null ? '' : ` <small>${pct}%</small>`}</span></li>`;
+        })
+        .join('')}${pendingReview.length > max ? `<li class="pn-more"><a href="/pages/review.html">and ${pendingReview.length - max} more in Review</a></li>` : ''}</ul>`;
     }
   }
 
-  // 4. Render Upcoming Weekly Tests
+  // 3. Upcoming weekly tests
   const containerTests = document.getElementById('container-upcoming-tests');
   if (containerTests) {
-    if (upcomingTests.length === 0) {
-      containerTests.innerHTML = `
-        <div class="empty-state" style="padding: var(--space-4);">
-          No upcoming weekly tests scheduled.
-        </div>
-      `;
-    } else {
-      containerTests.innerHTML = `
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Test Title</th>
-                <th>Test Date</th>
-                <th>Type</th>
-                <th style="text-align: right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${upcomingTests
-                .map(
-                  (t) => `
-                <tr>
-                  <td><strong>${escapeHtml(t.title || 'Weekly Test')}</strong></td>
-                  <td class="num">${escapeHtml(t.test_date || '—')}</td>
-                  <td><span class="badge badge-neutral">${escapeHtml(t.test_type || 'standard')}</span></td>
-                  <td style="text-align: right;">
-                    <a href="/pages/weekly-tests.html" class="btn btn-outline btn-sm">
-                      View Details
-                    </a>
-                  </td>
-                </tr>
-              `
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
+    containerTests.innerHTML = upcomingTests.length
+      ? `<ul class="pn-rows">${upcomingTests
+        .map((t) => `<li><div class="pn-who"><span class="pn-av" aria-hidden="true">📝</span><span><b>${escapeHtml(t.title || 'Weekly test')}</b><small>${escapeHtml(t.test_type || 'standard')}</small></span></div>
+            <span class="pn-dot">${escapeHtml(shortDate(t.test_date))}</span></li>`)
+        .join('')}</ul>`
+      : '<div class="pn-empty">No weekly tests scheduled.</div>';
   }
 }
 

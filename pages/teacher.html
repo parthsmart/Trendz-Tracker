@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/style.css" />
     <script src="/theme-boot.js"></script>
     <link rel="stylesheet" href="/css/staffHome.css" />
+    <link rel="stylesheet" href="/css/panels.css" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2563EB" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -68,148 +69,107 @@
         <div class="container">
           <div id="config-banner-placeholder"></div>
 
-          <!-- Page Heading: Home header + quick actions (css/staffHome.css) -->
+          <!-- Greeting (css/staffHome.css) -->
           <section class="sf-hero" aria-labelledby="overview-heading">
             <div class="who">
-              <p class="sf-eyebrow">Teacher Workspace</p>
+              <p class="sf-eyebrow">Teacher workspace · <span id="badge-scope">Your students</span></p>
               <h1 id="overview-heading"><span data-staff-greeting>Hello</span>, <span data-staff-first-name>there</span> <span aria-hidden="true">👋</span></h1>
               <div class="facts">
                 <span>📅 <strong id="overview-today-ist" class="num">—</strong> <span class="sr-only">(IST)</span></span>
-                <span class="badge badge-info" id="badge-scope">Assigned students only</span>
+                <span>👥 <strong id="stat-assigned-students" class="num">—</strong> students</span>
               </div>
-              <p class="sf-sub">Monitor daily practice, review scores, and track upcoming tests for your assigned students.</p>
             </div>
-            <div class="emblem" aria-hidden="true"><div><span><b>🧑‍🏫</b><small>Teacher</small></span></div></div>
+            <div class="pn-hero-actions">
+              <a class="btn btn-primary btn-sm" href="/pages/attendance.html" data-perm="can_mark_attendance">✅ Mark attendance</a>
+            </div>
           </section>
 
-          <nav class="sf-quick" aria-label="Quick actions">
-            <a class="sf-tile" href="/pages/attendance.html" data-perm="can_mark_attendance"><span class="ic" aria-hidden="true">✅</span><span class="t"><b>Attendance</b><small>Mark today's class</small></span></a>
-            <a class="sf-tile" href="/pages/review.html" data-perm="can_review_scores"><span class="ic" aria-hidden="true">🔍</span><span class="t"><b>Review</b><small>Verify scores</small></span></a>
-            <a class="sf-tile" href="/pages/todos.html" data-perm="can_manage_tasks"><span class="ic" aria-hidden="true">☑️</span><span class="t"><b>Tasks</b><small>Daily to-dos</small></span></a>
-            <a class="sf-tile" href="/pages/weekly-tests.html" data-perm="can_manage_tests"><span class="ic" aria-hidden="true">📝</span><span class="t"><b>Weekly tests</b><small>Create and score</small></span></a>
-            <a class="sf-tile" href="/pages/community.html"><span class="ic" aria-hidden="true">🛡️</span><span class="t"><b>Community</b><small>Friends &amp; reports</small></span></a>
-            <a class="sf-tile" href="/pages/live-classes.html"><span class="ic" aria-hidden="true">🎥</span><span class="t"><b>Live classes</b><small>Your schedule</small></span></a>
-            <a class="sf-tile" href="/pages/announcements.html" data-perm="can_publish_announcements"><span class="ic" aria-hidden="true">📣</span><span class="t"><b>Announcements</b><small>Tell your class</small></span></a>
-          </nav>
-
-          <!-- Summary Cards (4 Cards) -->
-          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: var(--space-6);">
-            <div class="stat-card">
-              <span class="stat-label">Assigned Students</span>
-              <span class="stat-value" id="stat-assigned-students">—</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Not Practiced Today</span>
-              <span class="stat-value" id="stat-not-practiced" style="color: var(--color-warning-text, #d97706);">—</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Pending Review</span>
-              <span class="stat-value" id="stat-pending-review" style="color: var(--color-accent-text, #2563eb);">—</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Needing Attention</span>
-              <span class="stat-value" id="stat-needs-attention" style="color: var(--color-danger-text, #dc2626);">—</span>
-            </div>
+          <!-- Today: three things to do, each one tap -->
+          <h2 class="pn-section-title">Today</h2>
+          <div class="pn-kpis pn-todo" id="teacher-today">
+            <a class="pn-kpi" href="#teacher-not-practised" data-todo="practice">
+              <span class="lbl">⏰ Not practised today</span>
+              <span class="val num" id="stat-not-practiced">—</span>
+              <span class="sub" id="sub-not-practiced">Remind them in class</span>
+            </a>
+            <a class="pn-kpi" href="/pages/review.html" data-perm="can_review_scores" data-todo="review">
+              <span class="lbl">🔍 Scores to verify</span>
+              <span class="val num" id="stat-pending-review">—</span>
+              <span class="sub">Last 7 days · open Review</span>
+            </a>
+            <a class="pn-kpi" href="/pages/review.html" data-perm="can_review_scores" data-todo="flags">
+              <span class="lbl">🚩 Flagged scores</span>
+              <span class="val num" id="stat-needs-attention">—</span>
+              <span class="sub">Look before you verify</span>
+            </a>
+            <a class="pn-kpi" href="/pages/weekly-tests.html" data-perm="can_manage_tests" data-todo="tests">
+              <span class="lbl">📝 Upcoming tests</span>
+              <span class="val num" id="stat-upcoming-tests">—</span>
+              <span class="sub" id="sub-upcoming-tests">Nothing scheduled</span>
+            </a>
           </div>
 
           <!-- Live Classes for Assigned Teacher -->
-          <section class="card" id="section-teacher-live-classes" aria-labelledby="heading-teacher-live-classes" style="margin-bottom: var(--space-6); display: none;">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
+          <section class="card pn-card" id="section-teacher-live-classes" aria-labelledby="heading-teacher-live-classes" style="display: none;">
+            <header class="pn-card-h">
               <div>
-                <h2 id="heading-teacher-live-classes" style="font-size: var(--text-lg); margin: 0; display: flex; align-items: center; gap: var(--space-2);">
-                  <span>Live Classes</span>
-                  <span id="badge-teacher-live-pulse" class="badge badge-success" style="display: none; font-size: var(--text-xs); font-weight: 700;">● Live Now</span>
-                </h2>
-                <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 2px 0 0 0;">
-                  Upcoming and active Webinar.gg live classes assigned to you.
-                </p>
+                <h2 id="heading-teacher-live-classes">Live classes <span id="badge-teacher-live-pulse" class="badge badge-success" style="display: none;">● Live now</span></h2>
+                <p>Upcoming and active live classes assigned to you.</p>
               </div>
-              <a href="/pages/live-classes.html" class="btn btn-outline btn-sm">All Live Classes &rarr;</a>
-            </div>
-            <div class="card-body" id="container-teacher-live-classes" style="padding: var(--space-4);">
-              <div class="empty-state">Loading assigned live classes...</div>
-            </div>
+              <a href="/pages/live-classes.html" class="btn btn-ghost btn-sm">All live classes</a>
+            </header>
+            <div class="card-body" id="container-teacher-live-classes" style="padding: var(--space-4);"></div>
           </section>
 
-          <!-- 4 Core Overview Sections -->
-          <div style="display: flex; flex-direction: column; gap: var(--space-6);">
-
-            <!-- Section 1: Assigned students who have not practiced today -->
-            <section class="card" aria-labelledby="heading-not-practiced">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
+          <div class="pn-grid">
+            <!-- Students who have not practised today -->
+            <section class="card pn-card" id="teacher-not-practised" aria-labelledby="heading-not-practiced">
+              <header class="pn-card-h">
                 <div>
-                  <h2 id="heading-not-practiced" style="font-size: var(--text-lg); margin: 0;">
-                    Students Not Practiced Today
-                  </h2>
-                  <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 2px 0 0 0;">
-                    Assigned students who have not logged any practice entries for today (India time).
-                  </p>
+                  <h2 id="heading-not-practiced">Not practised today <span class="pn-count num" id="badge-not-practiced-count">0</span></h2>
+                  <p>Your active students with no practice entry today (India time).</p>
                 </div>
-                <span class="badge badge-neutral num" id="badge-not-practiced-count">0</span>
-              </div>
-              <div class="card-body" id="container-not-practiced">
-                <div class="empty-state">Loading assigned students...</div>
-              </div>
+                <a href="/pages/students.html" class="btn btn-ghost btn-sm">All students</a>
+              </header>
+              <div id="container-not-practiced"><div class="pn-empty">Loading…</div></div>
             </section>
 
-            <!-- Section 2: Students needing attention -->
-            <section class="card" aria-labelledby="heading-attention">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
+            <!-- Needs a look: flagged + waiting for review -->
+            <section class="card pn-card" aria-labelledby="heading-pending-review" data-perm="can_review_scores">
+              <header class="pn-card-h">
                 <div>
-                  <h2 id="heading-attention" style="font-size: var(--text-lg); margin: 0;">
-                    Students Needing Attention
-                  </h2>
-                  <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 2px 0 0 0;">
-                    Flagged drill entries or scores that require teacher follow-up.
-                  </p>
+                  <h2 id="heading-pending-review">Needs a look <span class="pn-count num" id="badge-pending-count">0</span></h2>
+                  <p>Flagged scores first, then scores waiting to be verified.</p>
                 </div>
-                <span class="badge badge-neutral num" id="badge-attention-count">0</span>
-              </div>
-              <div class="card-body" id="container-needs-attention">
-                <div class="empty-state">Loading flagged entries...</div>
-              </div>
+                <a href="/pages/review.html" class="btn btn-outline btn-sm">Open Review</a>
+              </header>
+              <div id="container-needs-attention"></div>
+              <div id="container-pending-review"><div class="pn-empty">Loading…</div></div>
+              <span id="badge-attention-count" hidden>0</span>
             </section>
-
-            <!-- Section 3: Scores pending review -->
-            <section class="card" aria-labelledby="heading-pending-review">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
-                <div>
-                  <h2 id="heading-pending-review" style="font-size: var(--text-lg); margin: 0;">
-                    Scores Pending Review
-                  </h2>
-                  <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 2px 0 0 0;">
-                    Unverified scores logged by assigned students in the last 7 calendar days.
-                  </p>
-                </div>
-                <div style="display: flex; align-items: center; gap: var(--space-3);">
-                  <span class="badge badge-neutral num" id="badge-pending-count">0</span>
-                  <a href="/pages/review.html" class="btn btn-outline btn-sm">Open Review &rarr;</a>
-                </div>
-              </div>
-              <div class="card-body" id="container-pending-review">
-                <div class="empty-state">Loading pending scores...</div>
-              </div>
-            </section>
-
-            <!-- Section 4: Upcoming weekly tests -->
-            <section class="card" aria-labelledby="heading-upcoming-tests">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
-                <div>
-                  <h2 id="heading-upcoming-tests" style="font-size: var(--text-lg); margin: 0;">
-                    Upcoming Weekly Tests
-                  </h2>
-                  <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 2px 0 0 0;">
-                    Active or scheduled weekly tests available to assigned students.
-                  </p>
-                </div>
-                <a href="/pages/weekly-tests.html" class="btn btn-outline btn-sm">Manage Tests &rarr;</a>
-              </div>
-              <div class="card-body" id="container-upcoming-tests">
-                <div class="empty-state">Loading weekly tests...</div>
-              </div>
-            </section>
-
           </div>
+
+          <!-- Upcoming weekly tests -->
+          <section class="card pn-card" aria-labelledby="heading-upcoming-tests" style="margin-top: var(--space-4);">
+            <header class="pn-card-h">
+              <div>
+                <h2 id="heading-upcoming-tests">Upcoming weekly tests</h2>
+                <p>Tests that are open or scheduled for your students.</p>
+              </div>
+              <a href="/pages/weekly-tests.html" class="btn btn-ghost btn-sm" data-perm="can_manage_tests">Manage tests</a>
+            </header>
+            <div id="container-upcoming-tests"><div class="pn-empty">Loading…</div></div>
+          </section>
+
+          <!-- Everything else, one tap away -->
+          <nav class="sf-quick pn-quick" aria-label="More tools">
+            <a class="sf-tile" href="/pages/todos.html" data-perm="can_manage_tasks"><span class="ic" aria-hidden="true">☑️</span><span class="t"><b>Tasks</b><small>Daily to-dos</small></span></a>
+            <a class="sf-tile" href="/pages/homework.html" data-perm="can_manage_tasks"><span class="ic" aria-hidden="true">📚</span><span class="t"><b>Homework</b><small>Set and check</small></span></a>
+            <a class="sf-tile" href="/pages/live-classes.html"><span class="ic" aria-hidden="true">🎥</span><span class="t"><b>Live classes</b><small>Your schedule</small></span></a>
+            <a class="sf-tile" href="/pages/announcements.html" data-perm="can_publish_announcements"><span class="ic" aria-hidden="true">📣</span><span class="t"><b>Announcements</b><small>Tell your class</small></span></a>
+            <a class="sf-tile" href="/pages/monthly-report.html" data-perm="can_generate_reports"><span class="ic" aria-hidden="true">📊</span><span class="t"><b>Reports</b><small>Monthly report</small></span></a>
+            <a class="sf-tile" href="/pages/community.html"><span class="ic" aria-hidden="true">🛡️</span><span class="t"><b>Community</b><small>Friends &amp; reports</small></span></a>
+          </nav>
         </div>
       </main>
 
