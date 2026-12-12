@@ -85,17 +85,31 @@ export function isSpeedRankableTask(task) {
  * Formats the student scope label for their own level or global scope.
  * - When scope is 'global', returns "All levels (your centre)".
  * - When level is non-empty, returns "<level> (your level only)" (e.g. "Junior 2 (your level only)").
+ * - Master and Grandmaster boards cover every centre (migration 61): "Master (all centres)".
  * - When the student has no level, returns "Your group (your level only)".
  *
  * @param {string|null|undefined} level
  * @param {'level'|'global'} [scope='level']
  * @returns {string}
  */
+/** Levels whose students appear on the leaderboards of every centre (migration 61). */
+export const NETWORK_LEVELS = Object.freeze(['Master', 'Grandmaster']);
+
+export function isNetworkLevel(level) {
+  return NETWORK_LEVELS.includes(typeof level === 'string' ? level.trim() : '');
+}
+
+/** Footer line under student boards that can include other centres' top levels. */
+export const NETWORK_LEVELS_NOTE = 'Masters and Grandmasters from every centre appear on these boards. Only their own centre can open their profile.';
+
 export function scopeLabel(level, scope = 'level') {
   if (scope === 'global') {
     return 'All levels (your centre)';
   }
   const cleanLevel = typeof level === 'string' ? level.trim() : '';
+  if (cleanLevel && isNetworkLevel(cleanLevel)) {
+    return `${cleanLevel} (all centres)`;
+  }
   if (cleanLevel) {
     return `${cleanLevel} (your level only)`;
   }
@@ -321,7 +335,8 @@ export function formatTaskBestRound(correct, attempted, seconds) {
  *   is_me: boolean,
  *   is_outside_top_10: boolean,
  *   level: string|null,
- *   show_level_chip: boolean
+ *   show_level_chip: boolean,
+ *   centre_code: string|null
  * }>}
  */
 export function mapLeaderboardRows(
@@ -348,7 +363,9 @@ export function mapLeaderboardRows(
       is_outside_top_10: isOutsideTop10,
       level: cleanLevel,
       show_level_chip: showLevelChip,
-      avatar_path: typeof row?.avatar_path === 'string' && row.avatar_path ? row.avatar_path : null
+      avatar_path: typeof row?.avatar_path === 'string' && row.avatar_path ? row.avatar_path : null,
+      // Set only for a student of another centre (a Master or Grandmaster); null for your own centre.
+      centre_code: typeof row?.centre_code === 'string' && row.centre_code.trim() ? row.centre_code.trim() : null
     };
   });
 }
