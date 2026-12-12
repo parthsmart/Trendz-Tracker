@@ -15,6 +15,8 @@ import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { DemoDB } from './demoDb.js';
 import { formatTimeIST } from './liveClasses.js';
+import { loadInactivityOverview } from './inactivity.js';
+import { demoOverview, slippingAway, slippingAwayHtml } from './slippingAway.js';
 
 let currentProfile = null;
 
@@ -218,7 +220,39 @@ export async function initTeacherOverview() {
   const data = await loadTeacherOverviewData(supabase, currentProfile);
 
   renderOverview(data);
+  renderSlipping(supabase, currentProfile).catch(() => {});
   await loadTeacherLiveClasses(supabase, currentProfile);
+}
+
+/**
+ * "Slipping away": students with no practice for 3-6 days, with a WhatsApp message
+ * for the parent. Hidden when nobody is slipping or the data is unavailable.
+ */
+async function renderSlipping(supabase, profile) {
+  const section = document.getElementById('teacher-slipping');
+  const box = document.getElementById('container-slipping');
+  if (!section || !box) return;
+  let students = [];
+  let overview = null;
+  if (!isSupabaseConfigured() || !supabase) {
+    students = DemoDB.getStudents ? DemoDB.getStudents() : [];
+    overview = demoOverview(students, getTodayIst());
+  } else {
+    overview = await loadInactivityOverview();
+    const ids = (overview?.students || []).map((s) => s.id);
+    if (!ids.length) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, full_name, student_code, active')
+      .in('id', ids);
+    if (error) return;
+    students = data || [];
+  }
+  const list = slippingAway(overview, students);
+  const html = slippingAwayHtml(list, profile?.full_name);
+  section.hidden = !html;
+  box.innerHTML = html;
+  setText('badge-slipping-count', String(list.length));
 }
 
 /**
