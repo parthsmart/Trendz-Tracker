@@ -127,7 +127,7 @@ async function loadRewards() {
     return;
   }
   if (!state.isStudent) {
-    $('ar-rewards').innerHTML = '<p class="ar-dim">Students spend their XP here on rewards an admin adds to the shop.</p>';
+    $('ar-rewards').innerHTML = '<p class="ar-dim">Students spend coins here on class perks; their centre head adds and hands them out.</p>';
     return;
   }
   const { data, error } = await rpc('reward_shop');
@@ -155,7 +155,7 @@ function setupRewardActions() {
     const editItem = e.target.closest('[data-edit-item]');
     if (get) {
       const name = get.dataset.rewardName;
-      if (!window.confirm(`Spend ${get.dataset.rewardCost} XP on "${name}"? Your trainer will hand it to you at the centre.`)) return;
+      if (!window.confirm(`Spend ${get.dataset.rewardCost} ${get.dataset.rewardUnit || 'XP'} on "${name}"? Your trainer will hand it to you at the centre.`)) return;
       get.disabled = true;
       const { error } = await rpc('reward_request', { p_item: Number(get.dataset.reward) });
       if (error) {
@@ -234,11 +234,12 @@ function setupRewardActions() {
 /* --------------------------------------------------------------- Init */
 
 async function initArenaPage() {
-  const viewer = await requireAuth(['student', 'teacher', 'admin']);
+  const viewer = await requireAuth(['student', 'teacher', 'admin', 'centre_head', 'vice_centre_head']);
   if (!viewer) return;
   state.viewer = viewer;
   state.isStudent = viewer.role === 'student';
-  state.isAdmin = viewer.role === 'admin';
+  // Owners and centre heads run the shop (migration 68: heads for their own centre).
+  state.isAdmin = ['admin', 'centre_head', 'vice_centre_head'].includes(viewer.role);
   ensureXpStyles(document);
   ensureAvatarStyles(document);
   TABS = ALL_TABS.filter((t) => $(`panel-${t}`));
