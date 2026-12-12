@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Design polish part 3: student pages)
+
+#### Summary
+- Student home header: plain white card with one hairline border (no graph-paper texture, no thick blue bottom edge, no glow behind the level badge); name in the normal text colour. "Up next" panel lost its dotted background.
+- No violet/indigo anywhere on student pages: Live Duels card, live duel arena, battle royale and tournament heroes are one flat deep navy (`#17306B`), no glows; profile hero, avatar, badges and eyebrow use the blue tokens.
+- Other decorative gradients flattened (leaderboard podium steps and graph, monthly report header, achievements hero, daily tiles).
+- Leaderboard: board types are one row of pill tabs (chosen one filled blue; scrolls sideways on a phone) instead of a grid of boxes; time period buttons are 44px tall and in one scrolling row on phones.
+- CSS only; no markup or data changes.
 ### Session: 2026-12-12 (Design polish part 2: line icons instead of emoji)
 
 #### Summary
