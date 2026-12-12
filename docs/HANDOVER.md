@@ -8,6 +8,16 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Quick wins: forgiving login IDs, weak-spot tile, this week vs last week)
+
+#### Summary
+- Login (`js/auth.js`): `loginIdCandidates()` tries the ID as typed, then the tidy form, so `bar01`, `bar 1`, `Bar-100` and `bart2` sign in as BAR_01, BAR_100 and BAR_T02. Old IDs still work (the typed form is tried first). The wrong-login message now says "IDs look like BAR_01. If you are not sure, ask your teacher."
+- Practice page (`js/practiceHub.js`): a "Fix my weak spots" tile (`/pages/skills.html`) shows while the `weak_spot_drills` switch is on for the viewer. No nav item was added (the nav structure tests pin it). Turning the switch to Everyone is the owner's step on Feature switches.
+- Migration `65_practice_pulse.sql` (read only): `student_practice_between(from, to)` (service only; same practice tables as migration 63) and `practice_pulse(p_centre)` for staff, per student: practised today, practice days in the last 7 days and in the 7 days before. Scope as `inactivity_overview` (network: all or p_centre; heads: centre; teachers: assigned students). Rollback in `supabase/rollbacks/`.
+- Centre home and owner overview show one line: "16 of 28 students practised this week, up from 14 the week before" (`js/practicePulse.js`, `.pn-pulse` in `css/panels.css`). Hidden until migration 65 is on the server.
+- Centre home "Practised today" / "Not practised" now also count online practice from `practice_pulse` (centre_today only saw scoresheet rows). Teacher cards show "N to review" (unverified scores from the last 7 days of their students).
+- Tests: `tests/practicePulse.test.js` (PGlite), `tests/simpleUserIds.test.js` (forgiving IDs), `tests/appRail.test.js` (weak-spot tile).
+
 ### Session: 2026-12-12 (Design polish part 5: landing and sign-in)
 
 #### Summary

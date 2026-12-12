@@ -22,6 +22,9 @@ export const PRACTICE_MODES = Object.freeze([
   { id: 'student-round-scores', icon: '🎯', label: 'Jr.MCWC' },
 ]);
 
+/** The daily weak-spot drill, gated by the weak_spot_drills feature switch. */
+export const WEAK_SPOTS_HREF = '/pages/skills.html';
+
 /** Ids of the practice modes. */
 export const PRACTICE_MODE_IDS = Object.freeze(PRACTICE_MODES.map((m) => m.id));
 
@@ -42,9 +45,11 @@ function tileHtml(href, icon, label) {
   return `<a class="sh-tile" href="${esc(href)}"><span class="art" aria-hidden="true">${uiIcon(icon, { size: 28 })}</span><span class="nm">${esc(label)}</span></a>`;
 }
 
-export function buildPracticeHubHtml(navItems) {
+export function buildPracticeHubHtml(navItems, { weakSpots = false } = {}) {
   const byId = new Map((navItems || []).map((i) => [i.id, i]));
   const cards = PRACTICE_MODES.filter((m) => byId.has(m.id)).map((m) => tileHtml(byId.get(m.id).href, m.icon, m.label));
+  // "Fix my weak spots" (pages/skills.html) has no nav item; it shows while its switch is on.
+  if (weakSpots) cards.push(tileHtml(WEAK_SPOTS_HREF, 'repeat', 'Fix my weak spots'));
   return cards.length
     ? cards.join('')
     : '<p class="empty-state">No practice is open for you right now. Ask your teacher.</p>';
@@ -82,7 +87,9 @@ async function initPracticePage() {
 
   const navItems = getRoleNavItems('student', null, await loadPracticeAccess(profile));
   const modes = document.getElementById('practice-modes');
-  if (modes) modes.innerHTML = buildPracticeHubHtml(navItems);
+  const { isFeatureVisible } = await import('./featureFlags.js');
+  const weakSpots = isFeatureVisible('weak_spot_drills', profile);
+  if (modes) modes.innerHTML = buildPracticeHubHtml(navItems, { weakSpots });
 }
 
 if (typeof document !== 'undefined') {

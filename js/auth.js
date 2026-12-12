@@ -130,15 +130,39 @@ export function formatLoginEmail(identifier) {
 export async function resolveLoginEmail(supabase, identifier) {
   const fallback = formatLoginEmail(identifier);
   if (identifier.includes('@') || typeof supabase?.rpc !== 'function') return fallback;
-  try {
-    const { data, error } = await supabase.rpc('login_email_for', { p_login: identifier.trim() });
-    if (!error && typeof data === 'string' && data.endsWith(`@${AUTH_EMAIL_DOMAIN}`)) {
-      return data.toLowerCase();
+  for (const candidate of loginIdCandidates(identifier)) {
+    try {
+      const { data, error } = await supabase.rpc('login_email_for', { p_login: candidate });
+      if (error) break; // missing function or server trouble: sign in with the typed ID
+      if (typeof data === 'string' && data.endsWith(`@${AUTH_EMAIL_DOMAIN}`)) {
+        return data.toLowerCase();
+      }
+    } catch {
+      break; // Network trouble: sign in with the typed ID as before.
     }
-  } catch {
-    // Network or missing function: sign in with the typed ID as before.
   }
   return fallback;
+}
+
+/**
+ * The IDs to look up for what a child typed, most exact first. Children type
+ * "bar01", "bar 01", "Bar-1" or "bar_t2" for BAR_01 / BAR_T02, so after the ID
+ * exactly as typed we also try the tidy form: letters, underscore, optional T,
+ * the number padded to two digits.
+ * @param {string} identifier
+ * @returns {string[]}
+ */
+export function loginIdCandidates(identifier) {
+  const typed = String(identifier || '').trim();
+  const out = typed ? [typed] : [];
+  const squashed = typed.toUpperCase().replace(/[\s\-.]+/g, '');
+  const m = /^([A-Z]{2,8}?)_?(T?)(\d{1,4})$/.exec(squashed);
+  if (m) {
+    const num = String(Number(m[3])).padStart(2, '0');
+    const tidy = `${m[1]}_${m[2]}${num}`;
+    if (!out.some((c) => c.toUpperCase() === tidy)) out.push(tidy);
+  }
+  return out;
 }
 
 /**
@@ -176,7 +200,7 @@ export async function loginWithStudentId(studentId, password) {
 
     if (authError) {
       if (authError.message.toLowerCase().includes('invalid login credentials')) {
-        throw new Error('Invalid Student ID or password. Please try again.');
+        throw new Error('That ID or password did not match. IDs look like BAR_01. If you are not sure, ask your teacher.');
       }
       throw new Error(authError.message);
     }
