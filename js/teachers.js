@@ -427,17 +427,15 @@ function setupUIEventListeners() {
   if (createForm) {
     createForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const codeInput = document.getElementById('new-teacher-code');
       const nameInput = document.getElementById('new-teacher-name');
       const pwdInput = document.getElementById('new-teacher-password');
       const errBox = document.getElementById('create-teacher-error');
       const submitBtn = document.getElementById('btn-submit-create-teacher');
 
-      const code = codeInput?.value?.trim();
       const name = nameInput?.value?.trim();
       const password = pwdInput?.value?.trim();
 
-      if (!code || !name || !password) {
+      if (!name || !password) {
         if (errBox) {
           errBox.textContent = 'Please fill out all required fields.';
           errBox.style.display = 'block';
@@ -471,8 +469,7 @@ function setupUIEventListeners() {
       if (errBox) errBox.style.display = 'none';
 
       try {
-        await createTeacher({
-          teacher_code: code,
+        const created = await createTeacher({
           full_name: name,
           password,
           webinar_email: document.getElementById('new-teacher-webinar-email')?.value.trim(),
@@ -480,7 +477,10 @@ function setupUIEventListeners() {
         });
 
         closeModal('create-teacher-modal');
-        showToast('success', `Teacher account "${name}" created successfully.`);
+        const newCode = created?.teacher?.student_code || created?.student_code || '';
+        showToast('success', newCode
+          ? `${name} can now sign in with Teacher ID ${newCode}.`
+          : `Teacher account "${name}" created successfully.`);
         await loadTeachersData();
       } catch (err) {
         if (errBox) {

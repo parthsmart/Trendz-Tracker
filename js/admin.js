@@ -529,7 +529,6 @@ async function initAdmin() {
     const summaryEl = document.getElementById('create-student-live-summary');
     if (!summaryEl) return;
     summaryEl.textContent = buildModalLiveSummary('studentCreate', {
-      student_code: document.getElementById('new-student-code')?.value || '',
       full_name: document.getElementById('new-full-name')?.value || '',
       level: document.getElementById('new-level')?.value || '',
     });
@@ -541,7 +540,7 @@ async function initAdmin() {
     if (pwdEl) pwdEl.value = generateRandomPassword();
     const errEl = document.getElementById('create-error');
     if (errEl) errEl.style.display = 'none';
-    ['error-new-student-code', 'error-new-full-name', 'error-new-temp-password'].forEach((id) => {
+    ['error-new-full-name', 'error-new-temp-password'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
@@ -555,7 +554,7 @@ async function initAdmin() {
     openModal('create-student-modal');
   });
 
-  ['new-student-code', 'new-full-name', 'new-level'].forEach((id) => {
+  ['new-full-name', 'new-level'].forEach((id) => {
     document.getElementById(id)?.addEventListener('input', updateCreateStudentSummary);
   });
 
@@ -600,21 +599,16 @@ async function initAdmin() {
     const btnText = document.getElementById('btn-create-text');
 
     errorEl.style.display = 'none';
-    ['error-new-student-code', 'error-new-full-name', 'error-new-temp-password'].forEach((id) => {
+    ['error-new-full-name', 'error-new-temp-password'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
 
-    const student_code = document.getElementById('new-student-code').value.trim();
     const full_name = document.getElementById('new-full-name').value.trim();
     const level = document.getElementById('new-level').value.trim();
     const password = document.getElementById('new-temp-password').value.trim();
 
-    if (!student_code || !full_name || !password) {
-      if (!student_code) {
-        const el = document.getElementById('error-new-student-code');
-        if (el) { el.textContent = 'Student ID is required.'; el.style.display = 'block'; }
-      }
+    if (!full_name || !password) {
       if (!full_name) {
         const el = document.getElementById('error-new-full-name');
         if (el) { el.textContent = 'Full name is required.'; el.style.display = 'block'; }
@@ -633,8 +627,11 @@ async function initAdmin() {
     btnText.innerHTML = '<span class="spinner" style="margin-right: 6px;"></span> Saving...';
 
     try {
-      await createStudent({ student_code, full_name, level, password });
-      showToast('success', `Student account ${student_code} created successfully.`);
+      const created = await createStudent({ full_name, level, password });
+      const newCode = created?.student_code || '';
+      showToast('success', newCode
+        ? `${full_name} can now sign in with Student ID ${newCode}.`
+        : `Student account for ${full_name} created.`);
       const addAnother = submitAndAddAnotherStudent;
       submitAndAddAnotherStudent = false;
       await loadStudents();

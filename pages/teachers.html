@@ -142,16 +142,16 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
               <div class="form-group">
-                <label for="new-teacher-code" class="form-label">Teacher Code</label>
+                <label for="new-teacher-code" class="form-label">Teacher ID</label>
                 <input
                   type="text"
                   id="new-teacher-code"
                   class="form-input"
-                  placeholder="e.g. TCH01"
-                  required
-                  autocomplete="off"
+                  value="Made automatically"
+                  readonly
+                  aria-describedby="new-teacher-code-hint"
                 />
-                <span class="form-hint">Used for sign in (e.g. TCH01).</span>
+                <span id="new-teacher-code-hint" class="form-hint">The next free staff ID, like BAR_T02. Shown after you save.</span>
               </div>
 
               <div class="form-group">

@@ -683,11 +683,11 @@ describe('js/centreModel.js', () => {
   });
 
   it('validates forms', () => {
-    assert.ok(validateNewPerson({ code: 'stu9', name: 'Asha', password: 'secret1', role: 'student' }).value);
-    assert.equal(validateNewPerson({ code: 'stu9', name: 'Asha', password: 'secret1' }).value.code, 'STU9');
-    assert.ok(validateNewPerson({ code: 'x', name: 'Asha', password: 'secret1' }).error);
-    assert.ok(validateNewPerson({ code: 'STU9', name: 'Asha', password: '123' }).error);
-    assert.ok(validateNewPerson({ code: 'STU9', name: 'Asha', password: 'secret1', level: 'Level 99' }).error);
+    assert.ok(validateNewPerson({ name: 'Asha', password: 'secret1', role: 'student' }).value);
+    assert.equal(validateNewPerson({ code: 'stu9', name: 'Asha', password: 'secret1' }).value.code, undefined, 'the ID is made by the server');
+    assert.ok(validateNewPerson({ name: 'A', password: 'secret1' }).error);
+    assert.ok(validateNewPerson({ name: 'Asha', password: '123' }).error);
+    assert.ok(validateNewPerson({ name: 'Asha', password: 'secret1', level: 'Level 99' }).error);
     assert.equal(validatePersonEdit({ name: 'Anita', level: 'Level 1', role: 'teacher' }).value.level, null);
     assert.ok(validateSettings({ name: 'Baran', settings: { email: 'bad' } }).error);
     assert.ok(validateSettings({ name: 'Baran', settings: { phone: 'x'.repeat(31) } }).error);

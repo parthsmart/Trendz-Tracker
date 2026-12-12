@@ -98,21 +98,18 @@ export function centreCounts(people = []) {
 }
 
 /** Validates the add-person form. Returns { value } or { error }. */
-export function validateNewPerson({ code, name, password, level, role = 'student' } = {}) {
-  const c = String(code || '').trim().toUpperCase();
+export function validateNewPerson({ name, password, level, role = 'student' } = {}) {
+  // The login ID (BAR_01, BAR_T01) is made by the server (migration 58).
   const n = String(name || '').trim();
   const p = String(password || '');
-  if (!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(c)) {
-    return { error: 'Login code: 2–20 letters, numbers, - or _.' };
-  }
   if (n.length < 2 || n.length > 80) return { error: 'Enter a name of 2 to 80 characters.' };
   if (p.trim().length < 6) return { error: 'The password needs at least 6 characters.' };
   if (role === 'student') {
     const l = String(level || '').trim();
     if (l && !isStandardStudentLevel(l)) return { error: 'Choose a valid level.' };
-    return { value: { code: c, name: n, password: p.trim(), level: l || null } };
+    return { value: { name: n, password: p.trim(), level: l || null } };
   }
-  return { value: { code: c, name: n, password: p.trim() } };
+  return { value: { name: n, password: p.trim() } };
 }
 
 /** Validates the edit form for a student or teacher. */

@@ -10,6 +10,8 @@
  *     with set_person_role() through the CALLER's own session, so the database
  *     enforces the same rank and centre rules a direct call would;
  *   - if giving the role fails, the new Auth user is deleted again.
+ *   - the login ID is made by the database (migration 58): TZ_01 for owners and
+ *     directors, <CENTRE_CODE>_T01 for centre heads and vice heads.
  *
  * The password is typed by the person creating the account; it is never logged
  * or returned.
@@ -17,10 +19,10 @@
 
 import { getAdminClient, getCallerClient } from './_supabaseAdmin.js';
 import { roleRank } from '../js/roles.js';
+import { loginEmailForCode, nextUserCode } from './_userCodes.js';
 
 export const STAFF_ROLES = Object.freeze(['owner', 'director', 'centre_head', 'vice_centre_head']);
 const CENTRE_ROLES = Object.freeze(['centre_head', 'vice_centre_head']);
-const CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -37,15 +39,11 @@ export function canCreateStaffRole(callerRole, newRole) {
 
 /** Validates the request body. Returns { error } or the cleaned values. */
 export function validateStaffInput(body = {}) {
-  const code = String(body.staff_code || '').trim().toUpperCase();
   const name = String(body.full_name || '').trim();
   const password = String(body.password || '');
   const role = String(body.role || '').trim();
   const centreId = body.centre_id ? String(body.centre_id).trim() : null;
 
-  if (!CODE_PATTERN.test(code)) {
-    return { error: 'Login code must be 2–20 letters or numbers (dashes and underscores allowed).' };
-  }
   if (name.length < 2 || name.length > 80) {
     return { error: 'Enter a full name (2–80 characters).' };
   }
@@ -60,7 +58,7 @@ export function validateStaffInput(body = {}) {
   } else if (centreId) {
     return { error: 'Owners and directors belong to every centre; leave the centre empty.' };
   }
-  return { code, name, password: password.trim(), role, centreId: CENTRE_ROLES.includes(role) ? centreId : null };
+  return { name, password: password.trim(), role, centreId: CENTRE_ROLES.includes(role) ? centreId : null };
 }
 
 /**
@@ -92,11 +90,18 @@ export async function createStaff(req, res, caller, deps = {}) {
     if (centre.status !== 'active') return res.status(400).json({ error: 'That centre is not active.' });
   }
 
+  let code;
+  try {
+    code = await nextUserCode(admin, input.role, input.centreId);
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message });
+  }
+
   const { data: created, error: createError } = await admin.auth.admin.createUser({
-    email: `${input.code.toLowerCase()}@trendz.local`,
+    email: loginEmailForCode(code),
     password: input.password,
     email_confirm: true,
-    user_metadata: { student_code: input.code, full_name: input.name },
+    user_metadata: { student_code: code, full_name: input.name },
   });
   if (createError || !created?.user?.id) {
     const msg = createError?.message || 'Could not create the account.';

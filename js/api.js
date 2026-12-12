@@ -7,6 +7,7 @@
 import { isSupabaseConfigured, isDemoAllowedHost } from './config.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { clearProfileCache } from './profileCache.js';
+import { formatUserCode, userCodePrefix } from '../shared/userCodes.js';
 
 /**
  * Creates a new student user in Supabase Auth & public.profiles
@@ -273,7 +274,8 @@ export async function listDeletedTeachers() {
 
 /**
  * Creates a new teacher user in Supabase Auth & public.profiles
- * @param {Object} data - { teacher_code, full_name, password, permissions, assigned_student_ids }
+ * The login ID (e.g. BAR_T01) is made by the server.
+ * @param {Object} data - { full_name, password, permissions, assigned_student_ids, centre_id? }
  */
 export async function createTeacher(data) {
   if (!isSupabaseConfigured()) {
@@ -282,7 +284,7 @@ export async function createTeacher(data) {
     }
     return {
       id: 'demo-teacher-' + Date.now(),
-      student_code: data.teacher_code?.toUpperCase(),
+      student_code: formatUserCode(userCodePrefix('teacher'), Date.now() % 90 + 10),
       full_name: data.full_name,
       role: 'teacher',
       level: 'Teacher',
@@ -376,7 +378,8 @@ export async function manageTeacher(payload) {
 /**
  * Creates an owner, director, centre head or vice centre head account.
  * Only owners and directors may call it; the server and database check rank.
- * @param {{ staff_code: string, full_name: string, password: string, role: string, centre_id?: string|null }} data
+ * The login ID (TZ_01 or <CENTRE>_T01) is made by the server.
+ * @param {{ full_name: string, password: string, role: string, centre_id?: string|null }} data
  */
 export async function createStaff(data) {
   if (!isSupabaseConfigured()) {
@@ -387,7 +390,7 @@ export async function createStaff(data) {
       success: true,
       staff: {
         id: 'demo-staff-' + Date.now(),
-        student_code: String(data.staff_code || '').toUpperCase(),
+        student_code: formatUserCode(userCodePrefix(data.role), Date.now() % 90 + 10),
         full_name: data.full_name,
         role: data.role,
         centre_id: data.centre_id || null,

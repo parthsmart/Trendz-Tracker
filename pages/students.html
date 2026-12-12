@@ -173,16 +173,16 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="new-student-code" class="form-label">Student ID *</label>
+                <label for="new-student-code" class="form-label">Student ID</label>
                 <input
                   type="text"
                   id="new-student-code"
                   class="form-input"
-                  placeholder="e.g. STU-106"
-                  required
+                  value="Made automatically"
+                  readonly
+                  aria-describedby="new-student-code-hint"
                 />
-                <span class="form-hint">Used by the student to sign in.</span>
-                <div id="error-new-student-code" class="form-error" style="display: none;"></div>
+                <span id="new-student-code-hint" class="form-hint">The next free ID for the centre, like BAR_07. Shown after you save; the student signs in with it.</span>
               </div>
 
               <div class="form-group">

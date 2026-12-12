@@ -340,6 +340,11 @@ function fakeClients({ rpcError = null, centre = { id: id(90), status: 'active' 
   };
   const adminClient = {
     from: query,
+    rpc: async (fn, args) => {
+      calls.rpc.push({ fn, args, admin: true });
+      if (fn !== 'next_user_code') return { data: null, error: { message: 'unexpected' } };
+      return { data: args.p_centre ? 'BRN_T03' : 'TZ_02', error: null };
+    },
     auth: {
       admin: {
         createUser: async (args) => {
@@ -366,10 +371,13 @@ describe('API create_staff', () => {
     const res = fakeRes();
     await createStaff({ body: body() }, res, owner, { adminClient, callerClient });
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
-    assert.equal(calls.createUser[0].email, 'dir02@trendz.local');
-    assert.deepEqual(calls.createUser[0].user_metadata, { student_code: 'DIR02', full_name: 'New Director' });
+    assert.equal(calls.createUser[0].email, 'tz_02@trendz.local', 'the login ID comes from the database, not the form');
+    assert.deepEqual(calls.createUser[0].user_metadata, { student_code: 'TZ_02', full_name: 'New Director' });
     assert.equal(calls.createUser[0].user_metadata.role, undefined, 'no role in user metadata');
-    assert.deepEqual(calls.rpc, [{ fn: 'set_person_role', args: { p_target: 'new-user', p_role: 'director', p_centre: null } }]);
+    assert.deepEqual(calls.rpc, [
+      { fn: 'next_user_code', args: { p_role: 'director', p_centre: null }, admin: true },
+      { fn: 'set_person_role', args: { p_target: 'new-user', p_role: 'director', p_centre: null } },
+    ]);
     assert.equal(JSON.stringify(res.body).includes('longpassword'), false, 'password is never returned');
   });
 
@@ -378,7 +386,7 @@ describe('API create_staff', () => {
     const res = fakeRes();
     await createStaff({ body: body({ role: 'owner', staff_code: 'OWN02' }) }, res, owner, { adminClient, callerClient });
     assert.equal(res.statusCode, 200);
-    assert.equal(calls.rpc[0].args.p_role, 'owner');
+    assert.equal(calls.rpc.find((c) => c.fn === 'set_person_role').args.p_role, 'owner');
   });
 
   for (const role of ['owner', 'director']) {
@@ -396,7 +404,9 @@ describe('API create_staff', () => {
     const res = fakeRes();
     await createStaff({ body: body({ role: 'centre_head', centre_id: id(90) }) }, res, director, { adminClient, callerClient });
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
-    assert.deepEqual(calls.rpc[0].args, { p_target: 'new-user', p_role: 'centre_head', p_centre: id(90) });
+    assert.deepEqual(calls.rpc[0].args, { p_role: 'centre_head', p_centre: id(90) });
+    assert.equal(calls.createUser[0].email, 'brn_t03@trendz.local', 'centre staff get the centre staff ID');
+    assert.deepEqual(calls.rpc[1].args, { p_target: 'new-user', p_role: 'centre_head', p_centre: id(90) });
   });
 
   it('refuses a suspended centre before creating anything', async () => {
@@ -443,12 +453,11 @@ describe('API create_staff', () => {
 
   it('validates the form', () => {
     assert.match(validateStaffInput(body({ password: 'short' })).error, /8 characters/);
-    assert.match(validateStaffInput(body({ staff_code: 'a b' })).error, /Login code/);
     assert.match(validateStaffInput(body({ role: 'teacher' })).error, /Choose a role/);
     assert.match(validateStaffInput(body({ role: 'centre_head' })).error, /Choose a centre/);
     assert.match(validateStaffInput(body({ role: 'director', centre_id: id(90) })).error, /leave the centre empty/);
     assert.deepEqual(validateStaffInput(body({ role: 'centre_head', centre_id: id(90) })),
-      { code: 'DIR02', name: 'New Director', password: 'longpassword', role: 'centre_head', centreId: id(90) });
+      { name: 'New Director', password: 'longpassword', role: 'centre_head', centreId: id(90) });
   });
 
   it('rank rule matches the database', () => {

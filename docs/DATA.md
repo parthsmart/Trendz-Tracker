@@ -8,7 +8,8 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
 - **Purpose**: Stores student and instructor account profiles linked directly to Supabase Auth (`auth.users.id`).
 - **Columns**:
   - `id`: `UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
-  - `student_code`: `TEXT UNIQUE NOT NULL` (e.g. `STU101`, `ADMIN01`)
+  - `student_code`: `TEXT UNIQUE NOT NULL`, the login ID. Since migration 58 it is made by `next_user_code()`: `BAR_01` (students), `BAR_T01` (staff in a centre), `TZ_01` (owners/directors). Never changes after it is given.
+  - `legacy_code`: `TEXT NULL`, unique (case-insensitive): the login ID from before migration 58 (e.g. `STUD_04`). Still accepted at login through `login_email_for()`.
   - `full_name`: `TEXT NOT NULL`
   - `role`: `TEXT NOT NULL CHECK (role IN ('student', 'admin')) DEFAULT 'student'`
   - `level`: `TEXT NULL` (e.g. `Level 1`, `Level 2`, `Level 3`, `Master`)
@@ -24,6 +25,14 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
   - **Student**: Zero write access.
 - **Expected Size**: $\approx 50\text{--}500$ rows per institute branch ($\approx 50\text{ KB}$ storage).
 - **Trade-off**: Storing minimal metadata only (no photos, no emails, no phone numbers) limits CRM capabilities, but eliminates privacy liabilities for minors.
+
+---
+
+### 1b. Table: `user_code_counters` (migration 58)
+- **Purpose**: The last number handed out per login ID prefix (`BAR_`, `BAR_T`, `TZ_`).
+- **Columns**: `prefix TEXT PRIMARY KEY`, `last_seq INTEGER`, `updated_at TIMESTAMPTZ`.
+- **Who reads / writes**: Nobody from the site. RLS on with no policies; only `next_user_code()` (SECURITY DEFINER, service role only) writes it.
+- **Functions**: `user_code_prefix(role, centre)`, `next_user_code(role, centre)` (service role only), `login_email_for(login)` (anon allowed; returns the `@trendz.local` sign-in email for an old or new ID, otherwise NULL).
 
 ---
 
