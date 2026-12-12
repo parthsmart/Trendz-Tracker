@@ -22,13 +22,13 @@ const CHESTS = [
   { kind: 'levelup', title: 'Level-up chest', when: 'Opens each time you reach a new tier this season.', locked: 'Reach the next tier to open another one.' },
 ];
 
-let ctx = { studentId: null, own: false, onAvatarChange: null, data: null, busy: false };
+let ctx = { studentId: null, own: false, canShare: false, onAvatarChange: null, data: null, busy: false };
 
-export async function mountProfileExtras({ studentId = null, own = false, onAvatarChange = null } = {}) {
+export async function mountProfileExtras({ studentId = null, own = false, canShare = false, onAvatarChange = null } = {}) {
   const host = $('pf-extras');
   if (!host) return;
   ensureExtrasStyles();
-  ctx = { ...ctx, studentId, own, onAvatarChange };
+  ctx = { ...ctx, studentId, own, canShare, onAvatarChange };
   try {
     ctx.data = await loadAvatarState(studentId);
   } catch (err) {
@@ -192,6 +192,7 @@ function cardHtml(c, big = false) {
     <div class="px-art"><span class="px-rar">${RARITY_LABELS[c.rarity] || ''}</span><span class="px-num">#${String(c.number).padStart(2, '0')}</span>${have ? cardArtSvg(c.key, c.name) : '<span class="px-q" aria-hidden="true">?</span>'}${c.copies > 1 ? `<span class="px-copies">×${c.copies}</span>` : ''}</div>
     <h3>${esc(c.name)}</h3><div class="px-yrs">${esc(c.subtitle)}</div>
     ${have && c.fact ? `<p>${esc(c.fact)}</p>` : '<p class="pf-dim">Find this card in a chest.</p>'}
+    ${have && ctx.own && ctx.canShare ? `<button type="button" class="sh-mini" data-share-card="${esc(c.key)}">📲 Share</button>` : ''}
   </article>`;
 }
 
@@ -215,6 +216,7 @@ async function refresh() {
 }
 
 function bind() {
+  bindCardShare(document, ctx.data?.cards || []);
   document.querySelectorAll('[data-px-mode]').forEach((btn) => btn.addEventListener('click', async () => {
     if (ctx.busy || btn.classList.contains('on')) return;
     ctx.busy = true;
@@ -261,6 +263,7 @@ function bind() {
         box.innerHTML = revealHtml(r);
         box.hidden = false;
         box.querySelector('[data-px-close]')?.addEventListener('click', () => { box.hidden = true; });
+        bindCardShare(box, r.card ? [r.card] : []);
         box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     } catch (err) {
@@ -270,6 +273,23 @@ function bind() {
       ctx.busy = false;
     }
   }));
+}
+
+/** "Share" on a collected card: a branded picture with first name + centre. */
+function bindCardShare(root, cards) {
+  root.querySelectorAll('[data-share-card]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const card = cards.find((c) => c.key === btn.dataset.shareCard);
+      if (!card) return;
+      const [{ loadShareInfo, openShareDialog }, { collectibleShareModel }] = await Promise.all([
+        import('./shareDialog.js'), import('./shareCard.js')]);
+      const info = await loadShareInfo();
+      if (!info) { showToast('error', 'Sharing is not available right now.'); return; }
+      openShareDialog({ model: collectibleShareModel(info, card) });
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------

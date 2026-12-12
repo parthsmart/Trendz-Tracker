@@ -86,7 +86,13 @@ export function buildTitlesHtml(awards) {
 }
 
 /** Badge wall grouped by category; locked badges are shown greyed out. */
-export function buildBadgeWallHtml(badges, { studentId = null } = {}) {
+/** Earned in the last 3 days: the badge wall marks it NEW. */
+export function isFreshBadge(earnedAt, now = new Date()) {
+  const t = new Date(earnedAt).getTime();
+  return !Number.isNaN(t) && now.getTime() - t < 3 * 24 * 60 * 60 * 1000 && now.getTime() >= t - 60000;
+}
+
+export function buildBadgeWallHtml(badges, { studentId = null, now = new Date() } = {}) {
   const list = Array.isArray(badges) ? badges : [];
   if (!list.length) return '<p class="pf-dim">Badges will appear here soon.</p>';
   const groups = new Map();
@@ -98,10 +104,14 @@ export function buildBadgeWallHtml(badges, { studentId = null } = {}) {
   let html = '';
   for (const [cat, items] of groups) {
     html += `<div class="pf-badge-group"><h3>${esc(BADGE_CATEGORY_LABELS[cat] || cat)}</h3><ul class="pf-badges">`;
+    let n = 0;
     for (const b of items) {
       const earned = Boolean(b?.earned_at);
       const when = earned ? `Earned ${shortDate(b.earned_at, true)}` : 'Locked';
-      html += `<li class="pf-badge ${earned ? 'is-earned' : 'is-locked'}" title="${esc(b?.description)}">`
+      const fresh = earned && isFreshBadge(b.earned_at, now);
+      html += `<li class="pf-badge ${earned ? 'is-earned' : 'is-locked'}${fresh ? ' is-new' : ''}" data-badge="${esc(b?.key)}"`
+        + `${earned ? ` style="--i:${n++}"` : ''} title="${esc(b?.description)}">`
+        + (fresh ? '<span class="pf-badge-new">NEW</span>' : '')
         + `<span class="pf-badge-ic" aria-hidden="true">${esc(b?.icon)}</span>`
         + `<b>${esc(b?.name)}</b>`
         + `<span class="pf-badge-d">${esc(b?.description)}</span>`
