@@ -958,7 +958,21 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Decision**: Self-host Inter (text) and Bricolage Grotesque (display headings) as latin-subset variable woff2 files in `public/fonts`, declared once in `css/fonts.css` (imported by `variables.css`, linked by the public pages). App keeps its blue primary (Parth, 2026-12-12); navy + orange stays on public pages.
 - **Consequences**: No third-party font requests; same type on every page. Both fonts are SIL OFL 1.1.
 
-### ADR-040: Line icons for the interface, emoji only for rewards
+### ADR-040: Division on the Simple page (migration 64)
+- **Date**: 2026-12-12
+- **Context**: Parth asked for division on the Simple page with the same choices as tables (each table 2 to 9, 2–5 mix, 2–9 mix) in two formats: "18 ÷ 2 = _" and "2 × _ = 18".
+- **Choice**: Ten new Simple activities (`div_table_2`..`div_table_9`, `div_mix_2_5`, `div_mix_2_9`). Each question is a multiplication fact turned round (divisor × 1..10), so the answer is always a whole number. The format is a round option picked on the page, not a separate activity, so each division practice has one best score whatever the format.
+- **Access**: rules that already allowed all 13 old Simple activities got the new keys in the migration, so "full access" stays full; narrower rules stay as they are until a teacher ticks Division.
+
+### ADR-041: Shareable achievements, certificates and staff achievement alerts (migration 62)
+- **Date**: 2026-12-12
+- **Context**: Parth wants the site to advertise itself: students share small wins on social media, big wins (Star of the Month, Champion of the Week, rank tiers, leagues, class level-ups) get a certificate, and every achievement reaches the student's teacher(s), centre head and vice head.
+- **Choice**: Reuse badges, `xp_awards` and the level column. New `achievement_alerts` (written only by triggers on `student_badges`, `profiles.level` and `xp_awards`) and `achievement_alert_reads` (seen / cheered per staff member). Share images and certificates are drawn in the browser with `<canvas>` (no library); Web Share API with a download fallback.
+- **Privacy (Parth, 2026-12-12)**: public share images show the first name and centre only. The full name is on the certificate only; the certificate page's Share button opens the first-name share card, not the certificate.
+- **Not alerted**: everyday personal bests (only the record badges), badges earned more than a day before (backfills) and awards for periods that ended over 45 days ago.
+- **Switches**: `achievement_sharing` and `achievement_alerts`, both `owner_only` at first.
+
+### ADR-042: Line icons for the interface, emoji only for rewards
 - **Context**: Navigation, tiles, tabs and headings used emoji as icons (UI UX Pro Max: top style anti-pattern; Taste: reads as AI-made). Emoji render differently per phone and can't take the theme colour.
 - **Decision**: Interface icons are inline SVG line icons from `js/icons.js` (Lucide shapes, ISC, vendored as path data; no dependency). Emoji stay for game and reward content (medals, streak flames in text, stickers, store art).
 - **Consequences**: Icons follow `currentColor` (blue when current). New nav entries keep an emoji in config; `uiIcon` maps it, and the test fails if a rail emoji has no icon.

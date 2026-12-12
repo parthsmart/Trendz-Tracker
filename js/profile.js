@@ -22,6 +22,8 @@ import {
 } from './avatars.js';
 import { shownAvatarRef } from './avatarStore.js';
 import { mountProfileExtras } from './profileExtras.js';
+import { mountProfileWins } from './profileWins.js';
+import { isFeatureVisible } from './featureFlags.js';
 import {
   FAVOURITE_LABELS,
   MOTTO_MAX,
@@ -134,7 +136,9 @@ function render(data) {
   }
 
   renderAvatar(p.avatar_path, name);
-  mountProfileExtras({ studentId: state.targetId, own, onAvatarChange: () => renderAvatar(state.data?.profile?.avatar_path, name) });
+  const canShare = isFeatureVisible('achievement_sharing', state.viewer);
+  mountProfileExtras({ studentId: state.targetId, own, canShare, onAvatarChange: () => renderAvatar(state.data?.profile?.avatar_path, name) });
+  mountProfileWins({ host: $('pf-wins'), studentId: state.targetId, canShare }).catch((err) => console.warn('Wins could not load:', err));
   $('pf-loading').hidden = true;
   $('pf-error').hidden = true;
   $('pf-content').hidden = false;

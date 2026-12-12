@@ -179,7 +179,8 @@ export function buildRoundCardHtml(summary) {
   const badgesHtml = newBadges.length
     ? `<div class="xp-badges">${newBadges
         .map((b) => `<span class="xp-badge" title="${escapeXpHtml(b?.description)}">${escapeXpHtml(b?.icon)} <b>${escapeXpHtml(b?.name)}</b></span>`)
-        .join('')}<a class="xp-badges-link" href="/pages/profile.html">Badge unlocked! See all ›</a></div>`
+        .join('')}<a class="xp-badges-link" href="/pages/profile.html">Badge unlocked! See all ›</a>`
+      + `<button type="button" class="xp-share" data-feature="achievement_sharing" data-xp-share="${escapeXpHtml(newBadges[0]?.name)}">📲 Share</button></div>`
     : '';
   const nextText = tp.nextName
     ? `${formatXp(tp.toNext)} XP to ${tierIcon(tp.nextName)} ${escapeXpHtml(tp.nextName)}`
@@ -240,6 +241,8 @@ export function ensureXpStyles(doc = globalThis.document) {
     .xp-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
     .xp-badge { display: inline-flex; align-items: center; gap: 4px; background: #ede9fe; color: #5b21b6; border-radius: 99px; padding: 3px 10px; font-size: 13px; animation: xp-pop .5s ease-out; }
     .xp-badges-link { font-size: 12.5px; }
+    .xp-share { margin-left: auto; padding: 4px 12px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 800; font-size: 12.5px; color: #fff; background: linear-gradient(135deg, #F59E0B, #EF4444); animation: xp-share-pulse 1.6s ease-in-out 3; }
+    @keyframes xp-share-pulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(245, 158, 11, .2); } }
   `;
   doc.head.appendChild(style);
 }
@@ -308,9 +311,30 @@ export async function showRoundRewards({ sourceId, anchor = null, container = nu
   if (hasBadge) cue('levelup');
   else if (summary.round?.personal_best) cue('pb');
   countUpWithin(card);
+  card.querySelector('[data-xp-share]')?.addEventListener('click', (e) => shareNewBadge(e.currentTarget.dataset.xpShare, summary));
   // The student's mascot reacts to the round (only if they picked one on the Journey page).
   import('./mascot.js').then((m) => m.attachRoundMascot(card, summary)).catch(() => {});
   return card;
+}
+
+/** Opens the share card for a badge the round just unlocked (migration 62). */
+async function shareNewBadge(name, summary) {
+  try {
+    const [{ loadShareInfo, openShareDialog }, { shareCardModel, isCertificateMoment }] = await Promise.all([
+      import('./shareDialog.js'), import('./shareCard.js')]);
+    const info = await loadShareInfo(null, { force: true });
+    if (!info) return;
+    // The round summary lists new badges by name (no key).
+    const b = (summary.new_badges || []).find((x) => x?.name === name) || {};
+    const moment = (info.moments || []).find((m) => m.kind === 'badge' && m.title === name)
+      || { id: '', kind: 'badge', key: '', category: '', title: b.name || name, icon: b.icon, detail: b.description, at: new Date().toISOString() };
+    openShareDialog({
+      model: shareCardModel(info, moment),
+      certificateHref: moment.id && isCertificateMoment(moment) ? `/pages/certificate.html?m=${encodeURIComponent(moment.id)}` : '',
+    });
+  } catch (err) {
+    console.warn('Share failed:', err);
+  }
 }
 
 /**

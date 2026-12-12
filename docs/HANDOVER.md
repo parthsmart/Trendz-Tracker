@@ -17,6 +17,26 @@
 - Page titles (h1/h2) lost their emoji prefixes; greeting 👋 removed.
 - To add an icon: add the emoji and Lucide name to the map and regenerate `ICON_PATHS` (copy the inner `<path>`s of the Lucide SVG).
 - Tests: `tests/uiIcons.test.js`.
+### Session: 2026-12-12 (Shareable achievements, certificates and staff achievement alerts)
+
+#### Summary
+- Parth: make the site advertisable. Small wins are shareable pictures, big wins get a certificate, and every achievement reaches the student's teacher(s), centre head and vice head. Also "more animated, game-like", and badges and collectible cards shareable.
+- Migration `62_achievement_sharing.sql` (rollback in `supabase/rollbacks/`): `achievement_alerts` + `achievement_alert_reads`, triggers on new badges, class level-ups and Star of the Month / Champion of the Week, and RPCs `staff_achievement_alerts`, `staff_achievement_alert_mark`, `achievement_share_info`. Feature switches `achievement_sharing` and `achievement_alerts` start owner_only.
+- Privacy (Parth): share pictures show first name + centre only; full name only on the certificate.
+- `js/shareCard.js` draws the 1080x1350 share card and the certificate PNG with canvas; `js/shareDialog.js` is the animated "Share your win" dialog (flip-in, shine, confetti; Web Share API, download fallback).
+- Profile: "My wins" strip (`js/profileWins.js`), Share on earned badges and collected cards (also in the chest reveal), animated badge wall (pop-in, NEW ribbon for 3 days, hover shine) and holo shine on epic/legendary cards. Round summary: Share button next to "Badge unlocked!".
+- Certificate page: `?m=<moment id>` (badges, awards, level-ups; old `?badge=` links still work), logo, unroll + stamp animation, PNG download, Share (opens the first-name card), print/PDF.
+- Staff Home (teacher, centre head, owner): "🎉 Achievements" card (`js/achievementAlerts.js`) with unread count, 👏 Cheer (the student sees 👏 on their wins) and Mark all seen.
+- Applied on staging and checked in a rolled-back transaction with a real teacher and student.
+- Tests: `tests/achievementSharing.test.js`.
+
+### Session: 2026-12-12 (Division on the Simple page)
+
+#### Summary
+- Simple page (`pages/simple.html`, `js/simplePractice.js`, `js/simplePracticePage.js`): new "Division" group with ÷ 2 to ÷ 9, 2–5 mix and 2–9 mix (`div_table_N`, `div_mix_2_5`, `div_mix_2_9`). Questions are built from the multiplication facts (divisor × 1..10), so answers are whole numbers 1 to 10. A "Division format" picker (shown only for division) chooses "18 ÷ 2 = _" or "2 × _ = 18"; the choice is remembered in localStorage and not stored with the score. Same timed rounds, offline logging, best scores and access editor as the tables.
+- Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
+- Tests: `tests/simplePractice.test.js`.
+
 ### Session: 2026-12-12 (Design polish part 1: self-hosted fonts, display headings)
 
 #### Summary
@@ -32,6 +52,7 @@
 - Highest Records card (`js/practiceRecordsCard.js`): a third toggle with the student's own level (e.g. "Level 1") shows the fastest students in that level per category. It sends `scope: 'level'` to `practice_highest_records`, which already supported it (no migration). Staff and students with no level don't see it.
 - Note: Highest Records are not centre-scoped (they never were). Only one centre is live, so this is the same as centre-only today; if more centres go live, scope them like the leaderboards (Master/Grandmaster cross-centre).
 - Tests: `tests/basicsLevelPresetAccess.test.js`.
+
 ### Session: 2026-12-12 (Pause students after 7 days without practice)
 
 #### Summary
