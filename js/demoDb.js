@@ -6485,10 +6485,14 @@ export const DemoDB = {
   getHighestRecords(section, options = {}, callerProfile = null) {
     const currentStudentId = callerProfile?.id || 'usr-101';
     const isMyBest = options.view === 'my_best';
+    const isLevelScope = !isMyBest && options.scope === 'level';
+    const callerLevel = callerProfile?.level || null;
     const students = (this.getStudents ? this.getStudents() : []).filter(s => {
       if (isMyBest) return s.id === currentStudentId && s.active !== false;
+      if (isLevelScope && (s.level || null) !== callerLevel) return false;
       return s.active !== false && s.leaderboard_visible !== false;
     });
+    const levelStudentIds = new Set(students.map(s => s.id));
 
     if (section === 'basics') {
       const cats = this.getCategories().filter(c => c.section === 'basics');
@@ -6499,6 +6503,8 @@ export const DemoDB = {
         let catResults = results.filter(r => r.category_id === cat.id && Number(r.time_seconds) === duration);
         if (isMyBest) {
           catResults = catResults.filter(r => r.student_id === currentStudentId);
+        } else if (isLevelScope) {
+          catResults = catResults.filter(r => levelStudentIds.has(r.student_id));
         }
         if (catResults.length === 0) {
           if (isMyBest) {

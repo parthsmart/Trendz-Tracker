@@ -145,6 +145,25 @@ export function renderRecordCardHtml(record) {
 }
 
 /**
+ * The level a student's "My level" records view uses, or '' when there is none
+ * (staff, or a student with no level yet).
+ */
+export function recordsLevelFor(profile) {
+  if (!profile || profile.role !== 'student') return '';
+  return String(profile.level || '').trim();
+}
+
+/**
+ * Turns a records view into practice_highest_records options.
+ * "my_level" ranks only students in the caller's own level (scope 'level' on the server).
+ */
+export function recordsViewQuery(view) {
+  if (view === 'my_best') return { view: 'my_best' };
+  if (view === 'my_level') return { view: 'all', scope: 'level' };
+  return { view: 'all' };
+}
+
+/**
  * Initializes the Highest Records UI inside a container element.
  *
  * @param {HTMLElement} containerEl
@@ -164,6 +183,8 @@ export async function setupPracticeRecordsSection(
   let currentDuration = options.defaultDuration || DEFAULT_BASICS_RECORD_DURATION;
   let currentSpeedMs = options.defaultSpeedMs || DEFAULT_FLASH_RECORD_SPEED_MS;
   let currentMode = options.defaultMode || DEFAULT_FLASH_RECORD_MODE;
+  const myLevel = recordsLevelFor(callerProfile);
+  if (currentView === 'my_level' && !myLevel) currentView = 'all';
 
   function renderSkeleton() {
     containerEl.innerHTML = `
@@ -186,7 +207,7 @@ export async function setupPracticeRecordsSection(
 
     try {
       const queryOptions = {
-        view: currentView,
+        ...recordsViewQuery(currentView),
         durationSeconds: currentDuration,
         speed_ms: currentSpeedMs,
         mode: currentMode,
@@ -220,7 +241,18 @@ export async function setupPracticeRecordsSection(
 
       const popoverContent = getRecordsRulesExplanation(section);
 
-      // View toggle: All Students | My Best
+      // View toggle: All Students | My Level | My Best
+      const myLevelToggleHtml = myLevel ? `
+          <button
+            type="button"
+            class="btn-view-toggle btn-view-my-level ${currentView === 'my_level' ? 'active' : ''}"
+            data-view="my_level"
+            aria-pressed="${currentView === 'my_level' ? 'true' : 'false'}"
+            title="Fastest students in ${escapeHtml(myLevel)}"
+            style="padding: 2px 8px; font-size: var(--text-xs); font-weight: 600; border-radius: 4px; border: none; cursor: pointer; background: ${currentView === 'my_level' ? 'var(--color-surface, #fff)' : 'transparent'}; color: ${currentView === 'my_level' ? 'var(--color-primary, #4338ca)' : 'var(--text-muted, #64748b)'}; box-shadow: ${currentView === 'my_level' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none'};"
+          >
+            ${escapeHtml(myLevel)}
+          </button>` : '';
       const viewToggleHtml = `
         <div class="records-view-toggle" role="radiogroup" aria-label="Records scope" style="display: inline-flex; background: var(--bg-surface-soft, #f1f5f9); padding: 2px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--border-hairline, #e2e8f0);">
           <button
@@ -231,7 +263,7 @@ export async function setupPracticeRecordsSection(
             style="padding: 2px 8px; font-size: var(--text-xs); font-weight: 600; border-radius: 4px; border: none; cursor: pointer; background: ${currentView === 'all' ? 'var(--color-surface, #fff)' : 'transparent'}; color: ${currentView === 'all' ? 'var(--color-primary, #4338ca)' : 'var(--text-muted, #64748b)'}; box-shadow: ${currentView === 'all' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none'};"
           >
             All Students
-          </button>
+          </button>${myLevelToggleHtml}
           <button
             type="button"
             class="btn-view-toggle btn-view-my-best ${currentView === 'my_best' ? 'active' : ''}"
@@ -368,7 +400,7 @@ export async function setupPracticeRecordsSection(
                 </span>
               </div>
               <p style="margin: 2px 0 0 0; font-size: var(--text-xs); color: var(--text-muted);">
-                ${escapeHtml(sectionSubtitle)}
+                ${escapeHtml(currentView === 'my_level' ? `Fastest students in ${myLevel} for each category.` : sectionSubtitle)}
               </p>
             </div>
             <div class="practice-records-toolbar" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
