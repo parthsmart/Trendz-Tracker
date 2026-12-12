@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Division on the Simple page)
+
+#### Summary
+- Simple page (`pages/simple.html`, `js/simplePractice.js`, `js/simplePracticePage.js`): new "Division" group with ÷ 2 to ÷ 9, 2–5 mix and 2–9 mix (`div_table_N`, `div_mix_2_5`, `div_mix_2_9`). Questions are built from the multiplication facts (divisor × 1..10), so answers are whole numbers 1 to 10. A "Division format" picker (shown only for division) chooses "18 ÷ 2 = _" or "2 × _ = 18"; the choice is remembered in localStorage and not stored with the score. Same timed rounds, offline logging, best scores and access editor as the tables.
+- Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
+- Tests: `tests/simplePractice.test.js`.
+
 ### Session: 2026-12-12 (Design polish part 1: self-hosted fonts, display headings)
 
 #### Summary
@@ -23,6 +30,7 @@
 - Highest Records card (`js/practiceRecordsCard.js`): a third toggle with the student's own level (e.g. "Level 1") shows the fastest students in that level per category. It sends `scope: 'level'` to `practice_highest_records`, which already supported it (no migration). Staff and students with no level don't see it.
 - Note: Highest Records are not centre-scoped (they never were). Only one centre is live, so this is the same as centre-only today; if more centres go live, scope them like the leaderboards (Master/Grandmaster cross-centre).
 - Tests: `tests/basicsLevelPresetAccess.test.js`.
+
 ### Session: 2026-12-12 (Pause students after 7 days without practice)
 
 #### Summary
