@@ -23,6 +23,7 @@ import { DemoDB, getSupabase, clearStaleSupabaseSession } from './supabaseClient
 import { showToast } from './toast.js';
 import { buildModalLiveSummary, setMoreOptionsOpen } from './formPattern.js';
 import { centreCellHtml, loadCentreLabels, showsCentreColumn } from './centreColumn.js';
+import { inactivityLabel, loadInactivityOverview, overviewSummary } from './inactivity.js';
 
 let submitAndAddAnotherStudent = false;
 let currentLoggedInProfile = null;
@@ -31,6 +32,8 @@ let showCentre = false;
 let centreLabels = new Map();
 
 let allStudents = [];
+// inactivity_overview() (migration 63): switch state and per-student idle data.
+let inactivity = { state: 'off', byId: new Map(), raw: null };
 let currentFilter = {
   search: '',
   level: '',
@@ -109,6 +112,7 @@ async function loadStudents() {
       allStudents = DemoDB.getStudents();
     }
 
+    await refreshInactivity();
     syncLevelFilterOptions();
     renderTable();
     updateStats();
@@ -140,6 +144,43 @@ async function loadStudents() {
       });
     }
   }
+}
+
+/** Loads who is paused / close to a pause and fills the summary line (if the switch is on). */
+async function refreshInactivity() {
+  const data = await loadInactivityOverview();
+  inactivity = {
+    state: data?.state || 'off',
+    byId: new Map((data?.students || []).map((s) => [s.id, s])),
+    raw: data,
+  };
+  const box = document.getElementById('inactivity-summary');
+  if (!box) return;
+  const text = overviewSummary(data);
+  box.hidden = !text;
+  box.textContent = text ? `⏸ ${text}` : '';
+}
+
+function statusCellHtml(student) {
+  const label = inactivityLabel(inactivity.byId.get(student.id), inactivity.state);
+  const tag = label
+    ? ` <span class="badge ${label.tone === 'danger' ? 'badge-danger' : 'badge-warning'}" style="font-size: 11px;">${escapeHtml(label.text)}</span>`
+    : '';
+  return `<span class="status-indicator ${student.active ? 'active' : 'inactive'}">
+          ${student.active ? 'Active' : 'Inactive'}
+        </span>${tag}`;
+}
+
+function toggleActiveButtonHtml(student) {
+  return `<button
+              type="button"
+              class="btn ${student.active ? 'btn-outline' : 'btn-secondary'} btn-sm btn-toggle-active"
+              data-id="${student.id}"
+              data-active="${student.active}"
+              title="${student.active ? 'Deactivate student' : 'Activate student'}"
+            >
+              ${student.active ? 'Deactivate' : 'Activate'}
+            </button>`;
 }
 
 /**
@@ -219,9 +260,7 @@ function renderTable() {
       </td>
       ${showCentre ? centreCellHtml(centreLabels, student.centre_id, escapeHtml) : ''}
       <td>
-        <span class="status-indicator ${student.active ? 'active' : 'inactive'}">
-          ${student.active ? 'Active' : 'Inactive'}
-        </span>
+        ${statusCellHtml(student)}
       </td>
       <td>
         <label
@@ -244,7 +283,10 @@ function renderTable() {
       <td style="text-align: right;">
         ${
           currentLoggedInProfile?.role === 'teacher'
-            ? `<a href="/pages/student-detail.html?id=${encodeURIComponent(student.id)}" class="btn btn-outline btn-sm">View Profile</a>`
+            ? `<div style="display: inline-flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end;">
+            <a href="/pages/student-detail.html?id=${encodeURIComponent(student.id)}" class="btn btn-outline btn-sm">View Profile</a>
+            ${toggleActiveButtonHtml(student)}
+          </div>`
             : `
           <div style="display: inline-flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end;">
             <button
@@ -273,15 +315,7 @@ function renderTable() {
             >
               Reset Pwd
             </button>
-            <button
-              type="button"
-              class="btn ${student.active ? 'btn-outline' : 'btn-secondary'} btn-sm btn-toggle-active"
-              data-id="${student.id}"
-              data-active="${student.active}"
-              title="${student.active ? 'Deactivate student' : 'Activate student'}"
-            >
-              ${student.active ? 'Deactivate' : 'Activate'}
-            </button>
+            ${toggleActiveButtonHtml(student)}
             <button
               type="button"
               class="btn btn-danger btn-sm btn-delete-student"
@@ -347,6 +381,8 @@ function attachRowListeners() {
       const studentId = btn.getAttribute('data-id');
       const currentActive = btn.getAttribute('data-active') === 'true';
       const actionName = currentActive ? 'deactivate' : 'activate';
+      const student = allStudents.find((s) => s.id === studentId);
+      if (currentActive && !window.confirm(`Deactivate ${student?.full_name || 'this student'}? They will not be able to sign in until switched back on.`)) return;
 
       btn.disabled = true;
       try {

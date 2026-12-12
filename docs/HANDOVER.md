@@ -15,6 +15,16 @@
 - Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
 - Tests: `tests/simplePractice.test.js`.
 
+### Session: 2026-12-12 (Pause students after 7 days without practice)
+
+#### Summary
+- Migration 63 (`63_auto_pause_idle_students.sql`, rollback in `supabase/rollbacks/`): a nightly pg_cron job (00:10 IST) deactivates a student who has not practised for 7 full IST days. Nothing is deleted; it only sets `profiles.active = false`.
+- "Practice" = any practice row: results with a total > 0, activity_results, skill_attempts, drill_sessions, simple_practice_results, daily_challenge_attempts, weekly_test_attempts, weekly_test_practice_attempts, journey_sessions, live_duel_answers, jmcwc_attempts (`student_last_practice()`, skips missing tables).
+- Clock = latest of last practice, account created, last reactivated, and the day the switch was turned on (Parth chose "fresh 7 days for everyone" at launch). Switch `auto_pause_idle`: Off (default) / Only me = dry run (lists only) / Everyone = pauses. Off then on again = fresh 7 days (use it for holidays).
+- Teachers can now activate / deactivate their own assigned students (`set_student_active`, Students page buttons); heads their centre; owner/director everyone. Every change by any path is logged in `student_activation_log` with reason `inactivity` or `staff` (trigger on profiles.active).
+- Login: a paused student sees "Your account was paused because you did not practise for 7 days. Please ask your teacher to switch it back on." (`my_account_status()`, `js/inactivity.js`). Student home shows a reminder banner in the last 3 days (only when the switch is Everyone). Students page shows "Paused: no practice", "Pauses tonight", "N days left" tags and a summary line.
+- Tests: `tests/autoPauseIdle.test.js` (PGlite).
+
 ### Session: 2026-12-12 (Owner / director panel made simpler, part 3 of the panels work)
 
 #### Summary
