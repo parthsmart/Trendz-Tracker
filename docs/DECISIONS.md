@@ -932,3 +932,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: Centre heads and vice heads get the same side menu / phone tab bar as teachers (`ROLE_LAYOUTS.centre_head` in `js/appRail.js`); the centre page's sections open by `#hash` so menu links, tabs and Back all agree. Each panel home leads with "today" numbers that are tappable, and people lists use one "Manage" menu per row that becomes a card on phones. Shared pieces live in `css/panels.css` (`pn-` classes).
 - **Why a new read-only function (`centre_today`)**: centre heads cannot read `results` rows (RLS), and they should not; the function returns only counts and dates for their own centre.
 
+
+### ADR-037: Moving a student to another teacher or centre (migration 59)
+- **Date**: 2026-12-12
+- **Context**: Staff could pick students for a teacher, but not move one student to a different teacher, and moving a student to another centre (network panel "Role / centre") left them assigned to the old centre's teachers.
+- **Choice**: One database function `move_student(student, teacher, centre)`. Centre heads and vice heads change the teacher for students of their own centre; owners and directors can also change the centre (it calls `set_person_role()`, so the profiles guard, the active-centre check and the `transfer` audit row still apply). The student ends with exactly one teacher (or none); every other teacher loses them, logged in `teacher_audit_log` with `via = 'move_student'`.
+- **History**: nothing is copied or deleted. Login ID, XP, results, attendance, fees and tests are keyed by student id and follow the student; leaderboards read `profiles.centre_id`, so the student shows in the new centre at once. Past league awards keep the centre they were won in.
+- **Why one teacher**: production had no student with two teachers (checked 2026-12-12). The teacher's "Students and permissions" dialog can still give a student several teachers.
