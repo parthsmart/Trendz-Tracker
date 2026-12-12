@@ -52,6 +52,20 @@ test('student menu still hides Flash Anzan when practice access closes it', () =
   assert.ok(byId.get('student-today').current);
 });
 
+test('centre heads get their own menu; vice heads do not see settings or backup', () => {
+  const head = resolveRailItems({ role: 'centre_head' }, '/pages/centre.html#students');
+  assert.ok(head.byId.has('centre-settings'));
+  assert.ok(head.byId.has('centre-backup'));
+  assert.deepEqual(currentIds(head), ['centre-students']);
+  assert.ok(![...head.byId.keys()].some((id) => id.startsWith('student-')), 'no student pages for centre heads');
+  const home = resolveRailItems({ role: 'centre_head' }, '/pages/centre.html');
+  assert.deepEqual(currentIds(home), ['centre-home']);
+  const vice = resolveRailItems({ role: 'vice_centre_head' }, '/pages/centre.html');
+  assert.ok(!vice.byId.has('centre-settings'));
+  assert.ok(!vice.byId.has('centre-backup'));
+  assert.ok(vice.byId.has('centre-account'));
+});
+
 test('unknown roles get no menu', () => {
   assert.equal(resolveRailItems({ role: 'guest' }, '/'), null);
   assert.equal(resolveRailItems(null, '/'), null);

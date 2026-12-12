@@ -274,6 +274,12 @@ export function setupHeaderNavigation(profile = null) {
 
   // Determine role strictly from verified profile. Never infer 'admin' from page URL or markup.
   const resolvedRole = profile?.role;
+  // Centre heads and vice heads only get the side menu / phone bars (js/appRail.js).
+  if (resolvedRole === 'centre_head' || resolvedRole === 'vice_centre_head') {
+    header.setAttribute('data-nav-role', resolvedRole);
+    mountAppRail(profile, { onAccount: () => { window.location.href = '/pages/account.html'; } });
+    return;
+  }
   if (!resolvedRole || (resolvedRole !== 'admin' && resolvedRole !== 'teacher' && resolvedRole !== 'student')) {
     // Unverified/unauthenticated state: ensure privileged content/actions remain hidden
     header.removeAttribute('data-nav-role');

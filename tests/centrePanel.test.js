@@ -30,6 +30,9 @@ import {
   validatePersonEdit,
   validateSettings,
   viceCandidates,
+  centreHomeSummary,
+  lastPractisedLabel,
+  teachersByStudent,
 } from '../js/centreModel.js';
 import { describeAudit } from '../js/networkModel.js';
 
@@ -40,6 +43,8 @@ const MIGRATION_32 = read('supabase/migrations/32_multi_centre_data.sql');
 const MIGRATION_33 = read('supabase/migrations/33_centres_guard.sql');
 const MIGRATION_36 = read('supabase/migrations/36_centre_head_panel.sql');
 const ROLLBACK_36 = read('supabase/rollbacks/36_centre_head_panel_rollback.sql');
+const MIGRATION_60 = read('supabase/migrations/60_centre_today.sql');
+const ROLLBACK_60 = read('supabase/rollbacks/60_centre_today_rollback.sql');
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const P = {
@@ -718,5 +723,103 @@ describe('js/centreModel.js', () => {
     const text = describeAudit({ action: 'centre_backup', actor_id: 'a', centre_id: 'c' },
       new Map([['a', 'Meena']]), new Map([['c', { name: 'Baran Centre' }]]));
     assert.match(text, /Meena downloaded the backup of Baran Centre/);
+  });
+});
+
+describe('migration 60: centre_today', () => {
+  async function todayDb() {
+    const ctx = await freshDb();
+    await rows(ctx.db, `ALTER TABLE public.results ADD COLUMN entry_date date, ADD COLUMN total int, ADD COLUMN verified boolean`);
+    const today = "(now() AT TIME ZONE 'Asia/Kolkata')::date";
+    await rows(ctx.db, `UPDATE public.results SET entry_date = ${today}, total = 10, verified = false WHERE student_id = $1`, [P.STU_B1]);
+    await rows(ctx.db, `UPDATE public.results SET entry_date = ${today} - 4, total = 10, verified = true WHERE student_id = $1`, [P.STU_B2]);
+    await rows(ctx.db, `UPDATE public.results SET entry_date = ${today}, total = 10 WHERE student_id = $1`, [P.STU_K]);
+    await ctx.db.exec(MIGRATION_60);
+    return ctx;
+  }
+
+  it("a head sees today's practice of their own students only", async () => {
+    const { db } = await todayDb();
+    await as(db, P.HEAD_B);
+    const r = await call(db, 'centre_today', [null]);
+    assert.equal(r.ok, true, r.error);
+    const byId = new Map(r.rows[0].r.students.map((x) => [x.id, x]));
+    assert.equal(byId.size, 2);
+    assert.equal(byId.get(P.STU_B1).today_entries, 1);
+    assert.equal(byId.get(P.STU_B1).pending_review, 1);
+    assert.equal(byId.get(P.STU_B2).today_entries, 0);
+    assert.equal(byId.get(P.STU_B2).pending_review, 0);
+    assert.ok(byId.get(P.STU_B2).last_entry);
+    assert.ok(!byId.has(P.STU_K));
+  });
+
+  it('another centre, teachers and students are refused; owners pick any centre', async () => {
+    const { db, kta } = await todayDb();
+    await as(db, P.HEAD_B);
+    assert.equal((await call(db, 'centre_today', [kta])).ok, false);
+    for (const who of [P.TCH_B, P.STU_B1]) {
+      await as(db, who);
+      assert.equal((await call(db, 'centre_today', [null])).ok, false);
+    }
+    await as(db, P.OWNER);
+    const r = await call(db, 'centre_today', [kta]);
+    assert.equal(r.ok, true, r.error);
+    assert.deepEqual(r.rows[0].r.students.map((x) => x.id), [P.STU_K]);
+  });
+
+  it('rollback removes the function', async () => {
+    const { db } = await todayDb();
+    await rows(db, ROLLBACK_60);
+    const left = await rows(db, "SELECT 1 FROM pg_proc WHERE proname = 'centre_today'");
+    assert.equal(left.length, 0);
+  });
+});
+
+describe('centre home summary (js/centreModel.js)', () => {
+  const people = [
+    { id: 't1', role: 'teacher', full_name: 'Anita', active: true },
+    { id: 't2', role: 'teacher', full_name: 'Vikas', active: true },
+    { id: 's1', role: 'student', full_name: 'Asha', active: true },
+    { id: 's2', role: 'student', full_name: 'Ravi', active: true },
+    { id: 's3', role: 'student', full_name: 'Kiran', active: false },
+    { id: 's4', role: 'student', full_name: 'Old', active: true, deleted_at: '2026-01-01' },
+  ];
+  const assignments = [{ teacher_id: 't1', student_id: 's1' }, { teacher_id: 't1', student_id: 's3' }];
+
+  it('counts practice, lists who has not practised and who has no teacher', () => {
+    const todayData = { today: '2026-12-12', students: [
+      { id: 's1', today_entries: 2, last_entry: '2026-12-12', pending_review: 1 },
+      { id: 's2', today_entries: 0, last_entry: '2026-12-09', pending_review: 2 },
+    ] };
+    const sum = centreHomeSummary({ people, assignments, todayData });
+    assert.equal(sum.activeStudents, 2);
+    assert.equal(sum.totalStudents, 3);
+    assert.equal(sum.practisedToday, 1);
+    assert.deepEqual(sum.notPractised.map((s) => s.id), ['s2']);
+    assert.equal(sum.pendingReview, 3);
+    assert.deepEqual(sum.unassigned.map((s) => s.id), ['s2']);
+    assert.deepEqual(sum.teacherCards.map((c) => [c.teacher.id, c.students, c.practisedToday]), [['t1', 1, 1], ['t2', 0, 0]]);
+  });
+
+  it('without practice data the practice numbers are null', () => {
+    const sum = centreHomeSummary({ people, assignments, todayData: null });
+    assert.equal(sum.practisedToday, null);
+    assert.equal(sum.notPractised, null);
+    assert.equal(sum.teacherCards[0].practisedToday, null);
+  });
+
+  it('filters students by no teacher and not practised', () => {
+    const teacherOf = teachersByStudent(assignments, people);
+    const students = people.filter((p) => p.role === 'student' && !p.deleted_at);
+    assert.deepEqual(filterStudents(students, { status: 'noteacher', teacherOf }).map((s) => s.id), ['s2']);
+    const today = new Map([['s1', { today_entries: 1 }]]);
+    assert.deepEqual(filterStudents(students, { status: 'notpractised', today }).map((s) => s.id), ['s2']);
+  });
+
+  it('says when a student last practised', () => {
+    assert.equal(lastPractisedLabel(null, '2026-12-12'), 'Never practised');
+    assert.equal(lastPractisedLabel('2026-12-12', '2026-12-12'), 'Practised today');
+    assert.equal(lastPractisedLabel('2026-12-11', '2026-12-12'), 'Last practised yesterday');
+    assert.equal(lastPractisedLabel('2026-12-08', '2026-12-12'), 'Last practised 4 days ago');
   });
 });

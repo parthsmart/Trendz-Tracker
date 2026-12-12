@@ -8,6 +8,17 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Centre head panel redesign, part 1 of the panels work)
+
+#### Summary
+- Centre heads and vice heads now get the side menu (desktop) and bottom tabs (phone) like teachers: Home, Students, Teachers, Heads, Fair play, Community, and for heads only Settings and Backup (`js/appRail.js`, `headerNav.js` mounts it for these roles).
+- `pages/centre.html` + `js/centre.js`: a greeting header, a Home section with tappable numbers (active students, practised today, not practised, waiting for review), an alert for students with no teacher, a "Not practised today" list and one card per teacher. Sections open by `#home`, `#students`, `#teachers`, `#staff`, `#settings`, `#backup`.
+- Students list shows each student's teacher and practice today; filter chips (All, Active, Not practised today, No teacher, Paused); the four row links became one "Manage" menu; rows turn into cards on phones. Teachers are cards with a "Choose students" button.
+- New shared stylesheet `css/panels.css` (`pn-` classes) for the teacher and director panels that follow.
+- `account.html` now opens for centre heads (it used to bounce them back).
+- Migration `60_centre_today.sql`: read-only `centre_today(centre)` (counts and dates only). Without it the Home leaves out practice numbers. Rollback `supabase/rollbacks/60_centre_today_rollback.sql`.
+- Tests: `tests/centrePanel.test.js` (migration 60 on PGlite, home summary helpers), `tests/appRail.test.js` (centre menu).
+
 ### Session: 2026-12-12 (Masters and Grandmasters of every centre on all leaderboards)
 
 #### Summary
