@@ -18,6 +18,7 @@ import { createStudent, createTeacher, resetStudentPassword } from './api.js';
 import { isNetworkRole } from './roles.js';
 import { buildXlsx } from './xlsx.js';
 import { describeAudit, readActiveCentre, roleName } from './networkModel.js';
+import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import {
   PERMISSION_FIELDS,
   SETTINGS_FIELDS,
@@ -363,6 +364,8 @@ function openAddModal(role) {
   $('add-modal-subtitle').textContent = `They will be added to ${state.centre?.name || 'this centre'}.`;
   $('add-level-group').style.display = role === 'student' ? '' : 'none';
   $('add-level').innerHTML = levelOptions('');
+  const prefix = userCodePrefix(role, state.centre?.code);
+  $('add-code-hint').textContent = `The next free ID, like ${formatUserCode(prefix, 7)}. Shown after you save.`;
   showError('add-form-error', '');
   openModal('add-modal');
 }
@@ -371,7 +374,7 @@ async function submitAdd(e) {
   e.preventDefault();
   const role = $('add-role').value;
   const check = validateNewPerson({
-    code: $('add-code').value, name: $('add-name').value, password: $('add-password').value,
+    name: $('add-name').value, password: $('add-password').value,
     level: $('add-level').value, role,
   });
   if (check.error) return showError('add-form-error', check.error);
@@ -379,15 +382,19 @@ async function submitAdd(e) {
   const btn = $('add-submit');
   btn.disabled = true;
   try {
+    let newCode = '';
     if (state.demo) {
-      state.people.push({ id: `demo-${role}-${Date.now()}`, student_code: v.code, full_name: v.name, role, level: role === 'teacher' ? 'Teacher' : v.level, active: true });
+      newCode = nextFreeUserCode(userCodePrefix(role, state.centre?.code), state.people.map((p) => p.student_code));
+      state.people.push({ id: `demo-${role}-${Date.now()}`, student_code: newCode, full_name: v.name, role, level: role === 'teacher' ? 'Teacher' : v.level, active: true });
     } else if (role === 'teacher') {
-      await createTeacher({ teacher_code: v.code, full_name: v.name, password: v.password, centre_id: state.centreId });
+      const res = await createTeacher({ full_name: v.name, password: v.password, centre_id: state.centreId });
+      newCode = res?.teacher?.student_code || '';
     } else {
-      await createStudent({ student_code: v.code, full_name: v.name, level: v.level, password: v.password, centre_id: state.centreId });
+      const created = await createStudent({ full_name: v.name, level: v.level, password: v.password, centre_id: state.centreId });
+      newCode = created?.student_code || '';
     }
     closeModal('add-modal');
-    showToast('success', `${v.name} was added.`);
+    showToast('success', newCode ? `${v.name} was added. Login ID: ${newCode}` : `${v.name} was added.`);
     await reload();
   } catch (err) {
     showError('add-form-error', err.message || 'Could not add them.');

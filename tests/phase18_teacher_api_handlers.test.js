@@ -180,6 +180,13 @@ describe('Phase 18 — Teacher API HTTP Handlers & Identity Enforcement', () => 
 
       // 5. REST: RPC endpoints (/rest/v1/rpc/...)
       if (urlStr.includes('/rest/v1/rpc/') && method === 'POST') {
+        // Login IDs come from the database (migration 58); service role only.
+        if (urlStr.includes('/rpc/next_user_code')) {
+          if (authHeader !== 'Bearer mock-service-role-key-12345') {
+            return Response.json({ message: 'permission denied for function next_user_code' }, { status: 403 });
+          }
+          return Response.json(body?.p_role === 'student' ? 'BAR_07' : 'BAR_T02');
+        }
         if (simulateRpcFailure) {
           return new Response(JSON.stringify({ message: 'Simulated database transaction failure' }), {
             status: 400,
@@ -439,6 +446,11 @@ describe('Phase 18 — Teacher API HTTP Handlers & Identity Enforcement', () => 
     assert.equal(rpcCall.body.p_teacher_id, targetTeacherId);
     assert.equal(rpcCall.body.p_actor_id, adminUserId, 'Actor ID is the verified administrator');
     assert.notEqual(rpcCall.body.p_actor_id, targetTeacherId, 'Actor ID is NEVER the target teacher');
+
+    // The login ID comes from the database (migration 58); the typed TCH01 is ignored.
+    assert.equal(rpcCall.body.p_teacher_code, 'BAR_T02');
+    const createCall = interceptedRequests.find((r) => r.url.includes('/auth/v1/admin/users') && r.body?.email);
+    assert.equal(createCall.body.email, 'bar_t02@trendz.local');
   });
 
   it('create-teacher: executes checked compensating cleanup if database RPC fails', async () => {

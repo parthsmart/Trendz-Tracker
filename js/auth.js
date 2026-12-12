@@ -118,6 +118,29 @@ export function formatLoginEmail(identifier) {
 }
 
 /**
+ * Turns what the person typed into the sign-in email, in live mode.
+ * Login IDs changed in migration 58 (BAR_01), but sign-in emails did not, so the
+ * database maps an old or new ID to the right email (login_email_for). If that
+ * lookup is not there yet or finds nothing, the ID is used as before.
+ * @param {object} supabase client (anon is fine)
+ * @param {string} identifier what was typed: an ID or an email
+ * @returns {Promise<string>}
+ */
+export async function resolveLoginEmail(supabase, identifier) {
+  const fallback = formatLoginEmail(identifier);
+  if (identifier.includes('@') || typeof supabase?.rpc !== 'function') return fallback;
+  try {
+    const { data, error } = await supabase.rpc('login_email_for', { p_login: identifier.trim() });
+    if (!error && typeof data === 'string' && data.endsWith(`@${AUTH_EMAIL_DOMAIN}`)) {
+      return data.toLowerCase();
+    }
+  } catch {
+    // Network or missing function: sign in with the typed ID as before.
+  }
+  return fallback;
+}
+
+/**
  * Log in using Student ID and password.
  * @param {string} studentId - e.g. "STU101" or "admin01"
  * @param {string} password - e.g. "student123"
@@ -142,8 +165,11 @@ export async function loginWithStudentId(studentId, password) {
     clearStaleSupabaseSession();
     clearProfileCache();
 
+    // Old IDs (e.g. STUD_04) and new IDs (e.g. BAR_04) both work.
+    const signInEmail = await resolveLoginEmail(supabase, studentId);
+
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email,
+      email: signInEmail,
       password,
     });
 

@@ -211,9 +211,9 @@
               <select id="staff-centre" class="form-select"></select>
             </div>
             <div class="form-group">
-              <label for="staff-code" class="form-label">Login code</label>
-              <input id="staff-code" class="form-input" maxlength="20" required style="text-transform: uppercase;" autocomplete="off" />
-              <span class="form-hint">Used to sign in, e.g. DIR01.</span>
+              <label for="staff-code" class="form-label">Login ID</label>
+              <input id="staff-code" class="form-input" value="Made automatically" readonly aria-describedby="staff-code-hint" />
+              <span id="staff-code-hint" class="form-hint">Owners and directors get TZ_01, TZ_02…; centre heads get their centre's staff ID, like BAR_T03. Shown after you save.</span>
             </div>
             <div class="form-group">
               <label for="staff-name" class="form-label">Full name</label>

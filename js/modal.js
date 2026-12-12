@@ -44,7 +44,7 @@ export function openModal(modalId) {
   modal.setAttribute('aria-hidden', 'false');
 
   const focusable = modal.querySelectorAll(
-    'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([data-close-modal]):not([data-modal-close]):not(.modal-close):not(.btn-modal-close):not([disabled])'
+    'input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]), button:not([data-close-modal]):not([data-modal-close]):not(.modal-close):not(.btn-modal-close):not([disabled])'
   );
   const closeBtn = modal.querySelector(
     '[data-close-modal], [data-modal-close], .modal-close, .modal-close-btn, .btn-modal-close'

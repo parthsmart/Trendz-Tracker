@@ -10,6 +10,7 @@
 
 import { isSupabaseConfigured, isDemoAllowedHost } from './config.js';
 import { generateSimpleQuestion } from './flashSimple.js';
+import { nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import {
   mathRandomRng,
   normalizeMultiplicationDigits,
@@ -1110,15 +1111,13 @@ export const DemoDB = {
     }
     return row;
   },
-  addStudent({ student_code, full_name, level }) {
+  addStudent({ full_name, level }) {
     if (!isDemoMode()) {
       throw new Error('Action blocked: Demo mode cannot mutate live database.');
     }
     const students = this.getStudents();
-    const cleanCode = student_code.trim().toUpperCase();
-    if (students.some(s => s.student_code === cleanCode)) {
-      throw new Error(`Student code "${cleanCode}" is already in use.`);
-    }
+    // Same format as live mode (migration 58): the next free BAR_nn.
+    const cleanCode = nextFreeUserCode(userCodePrefix('student'), students.map(s => s.student_code));
     const newStudent = {
       id: `usr-${Date.now()}`,
       student_code: cleanCode,

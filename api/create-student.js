@@ -3,11 +3,13 @@
  * Creates a student in Supabase Auth & public.profiles using the Service Role Key.
  * Verifies the caller first: owners and directors may add a student to any
  * active centre (centre_id), centre heads and vice heads only to their own.
+ * The login ID (e.g. BAR_01) is made by the database; any student_code sent is ignored.
  */
 
 import { getAdminClient, verifyStaffCaller } from './_supabaseAdmin.js';
 import { resolveCreateCentre } from './_centreScope.js';
 import { validateLevel } from '../shared/levels.js';
+import { loginEmailForCode, nextUserCode } from './_userCodes.js';
 
 export default async function handler(req, res) {
   // Only allow POST
@@ -20,36 +22,26 @@ export default async function handler(req, res) {
     const caller = await verifyStaffCaller(req, { minRole: 'vice_centre_head' });
 
     // 2. Parse payload
-    const { student_code, full_name, level, password, centre_id } = req.body || {};
+    const { full_name, level, password, centre_id } = req.body || {};
 
-    if (!student_code || !full_name || !password) {
-      return res.status(400).json({ error: 'Student code, full name, and temporary password are required.' });
+    if (!String(full_name || '').trim() || !String(password || '').trim()) {
+      return res.status(400).json({ error: 'Full name and temporary password are required.' });
     }
 
-    const cleanCode = student_code.trim().toUpperCase();
     const cleanName = full_name.trim();
     const levelCheck = validateLevel(level);
     if (levelCheck.error) {
       return res.status(400).json({ error: levelCheck.error });
     }
     const cleanLevel = levelCheck.value;
-    const email = `${cleanCode.toLowerCase()}@trendz.local`;
 
     const supabaseAdmin = getAdminClient();
     // null = the default centre (set by the database)
     const centreId = await resolveCreateCentre(caller, centre_id, supabaseAdmin);
 
-    // A deleted student keeps their code; point the admin to Restore instead of a vague auth error.
-    const { data: existing } = await supabaseAdmin
-      .from('profiles')
-      .select('id, deleted_at')
-      .eq('student_code', cleanCode)
-      .maybeSingle();
-    if (existing?.deleted_at) {
-      return res.status(409).json({
-        error: `Student code "${cleanCode}" belongs to a deleted student. Restore them from "Deleted students" instead.`,
-      });
-    }
+    // Next free ID for this centre, e.g. BAR_07 (migration 58).
+    const cleanCode = await nextUserCode(supabaseAdmin, 'student', centreId);
+    const email = loginEmailForCode(cleanCode);
 
     // 3. Create user in Supabase Auth
     const { data: authUser, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
