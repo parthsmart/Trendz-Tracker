@@ -15,6 +15,14 @@
 - Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
 - Tests: `tests/simplePractice.test.js`.
 
+### Session: 2026-12-12 (Design polish part 1: self-hosted fonts, display headings)
+
+#### Summary
+- Start of the site-wide design polish (Taste + UI UX Pro Max audit; Parth chose to keep the app's blue, navy + orange stays on public pages).
+- Fonts are now served from `/fonts` (`public/fonts/*.woff2`, `css/fonts.css`): Inter for text, Bricolage Grotesque for display headings. No page loads Google Fonts any more.
+- App pages: `--font-sans` was 'Plus Jakarta Sans' but that font was never loaded, so the app showed the device's system font. It is now Inter. New token `--font-display`; `h1` and `h2` use it.
+- `vercel.json`: `/fonts/*` cached for a year (immutable).
+- Next parts: SVG icons instead of emoji, student pages, staff panels, landing/sign-in.
 ### Session: 2026-12-12 (Level presets open online Basics practice; "My level" records)
 
 #### Summary

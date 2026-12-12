@@ -953,7 +953,12 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Fair start**: the clock is the latest of last practice, account creation, last reactivation and the day the switch was turned on, so new and reactivated students always get 7 days, and nobody was paused on launch day (Parth's choice). Switching Off and On again restarts everyone's clock (holidays).
 - **Why pg_cron, not a Vercel cron**: the Hobby plan has a 12-function limit and only daily crons; the job is pure SQL, so running it in the database needs no API key or endpoint.
 
-### ADR-039: Division on the Simple page (migration 64)
+### ADR-039: One type system, fonts served from our own site
+- **Context**: Public pages loaded Bricolage Grotesque + Inter from the Google Fonts CDN; app pages named 'Plus Jakarta Sans' but never loaded it, so they used the system font. Two different looks.
+- **Decision**: Self-host Inter (text) and Bricolage Grotesque (display headings) as latin-subset variable woff2 files in `public/fonts`, declared once in `css/fonts.css` (imported by `variables.css`, linked by the public pages). App keeps its blue primary (Parth, 2026-12-12); navy + orange stays on public pages.
+- **Consequences**: No third-party font requests; same type on every page. Both fonts are SIL OFL 1.1.
+
+### ADR-040: Division on the Simple page (migration 64)
 - **Date**: 2026-12-12
 - **Context**: Parth asked for division on the Simple page with the same choices as tables (each table 2 to 9, 2–5 mix, 2–9 mix) in two formats: "18 ÷ 2 = _" and "2 × _ = 18".
 - **Choice**: Ten new Simple activities (`div_table_2`..`div_table_9`, `div_mix_2_5`, `div_mix_2_9`). Each question is a multiplication fact turned round (divisor × 1..10), so the answer is always a whole number. The format is a round option picked on the page, not a separate activity, so each division practice has one best score whatever the format.
