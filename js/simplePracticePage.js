@@ -2,7 +2,8 @@
  * Trendz Tracker — Simple page controller (js/simplePracticePage.js)
  *
  * /pages/simple.html: no-formula sums (1D 4R, 2D 2R, 3D 2R), tables dodging
- * (2 to 9) and advanced mixed tables (2–5, 2–9).
+ * (2 to 9), advanced mixed tables (2–5, 2–9) and division (the same tables
+ * turned round, as "18 ÷ 2 = _" or "2 × _ = 18").
  * - Practice online: a timed round like Basics (30 s, 1, 2 or 5 minutes, or an
  *   unlimited stopwatch) with as many questions as the student can answer.
  *   Answers are not checked during the round; they are marked at the end and
@@ -26,6 +27,10 @@ import {
   SIMPLE_LIMITS,
   SIMPLE_TIME_MODES,
   SIMPLE_DEFAULT_TIME_KEY,
+  DIVISION_FORMATS,
+  DIVISION_DEFAULT_FORMAT,
+  normalizeDivisionFormat,
+  formatSimpleSolution,
   allowedSimpleActivities,
   bestSimpleByActivity,
   checkSimpleAnswer,
@@ -54,6 +59,7 @@ const state = {
   activities: [],
   activityKey: null,
   timeKey: SIMPLE_DEFAULT_TIME_KEY,
+  divFormat: DIVISION_DEFAULT_FORMAT,
   today: null,
   rows: [],
   run: null,
@@ -82,6 +88,7 @@ function loadChoice() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && state.activities.some((a) => a.key === saved.activityKey)) state.activityKey = saved.activityKey;
     if (saved && SIMPLE_TIME_MODES.some((m) => m.key === saved.timeKey)) state.timeKey = saved.timeKey;
+    if (saved) state.divFormat = normalizeDivisionFormat(saved.divFormat);
   } catch {
     // ignore
   }
@@ -90,7 +97,7 @@ function loadChoice() {
 
 function saveChoice() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ activityKey: state.activityKey, timeKey: state.timeKey }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ activityKey: state.activityKey, timeKey: state.timeKey, divFormat: state.divFormat }));
   } catch {
     // ignore
   }
@@ -105,7 +112,7 @@ function renderActivityGroups() {
         (a) => `
           <label class="simple-chip">
             <input type="radio" name="simple-activity" value="${escapeHtml(a.key)}" ${a.key === state.activityKey ? 'checked' : ''} />
-            <span>${escapeHtml(a.group === 'tables' ? String(a.from) : a.label)}</span>
+            <span>${escapeHtml(a.short && a.group !== 'advanced' ? a.short : a.label)}</span>
           </label>`
       )
       .join('');
@@ -117,6 +124,23 @@ function renderActivityGroups() {
       </div>`;
   }).join('');
   $('simple-activity-groups').innerHTML = html;
+}
+
+function renderDivisionFormats() {
+  $('simple-div-format-choices').innerHTML = DIVISION_FORMATS.map(
+    (f) => `
+      <label class="simple-chip">
+        <input type="radio" name="simple-div-format" value="${f.key}" ${f.key === state.divFormat ? 'checked' : ''} />
+        <span class="num">${escapeHtml(f.label)}</span>
+      </label>`
+  ).join('');
+  syncDivisionFormatVisibility();
+}
+
+/** The format picker shows only when a division practice is chosen. */
+function syncDivisionFormatVisibility() {
+  const wrap = $('simple-div-format');
+  if (wrap) wrap.hidden = getSimpleActivity(state.activityKey)?.kind !== 'division';
 }
 
 function renderTimeChoices() {
@@ -153,7 +177,7 @@ function showStage(name) {
 
 function setPickerDisabled(disabled) {
   document
-    .querySelectorAll('input[name="simple-activity"], input[name="simple-time"], #btn-simple-start, #tab-offline')
+    .querySelectorAll('input[name="simple-activity"], input[name="simple-time"], input[name="simple-div-format"], #btn-simple-start, #tab-offline')
     .forEach((el) => {
       el.disabled = disabled;
     });
@@ -169,6 +193,10 @@ function renderQuestion() {
       .map((n) => `<div class="${n < 0 ? 'is-minus' : ''}">${n < 0 ? '−' : ''}${Math.abs(n)}</div>`)
       .join('');
     el.setAttribute('aria-label', formatSimpleQuestion(q));
+  } else if (q.kind === 'division') {
+    el.className = 'simple-question num';
+    el.textContent = q.format === 'missing' ? `${q.b} × _ = ${q.a}` : `${q.a} ÷ ${q.b} = _`;
+    el.setAttribute('aria-label', q.format === 'missing' ? `${q.b} times what equals ${q.a}` : `${q.a} divided by ${q.b}`);
   } else {
     el.className = 'simple-question num';
     el.textContent = `${q.a} × ${q.b}`;
@@ -207,12 +235,14 @@ function startRun() {
   }
   saveChoice();
   const mode = getSimpleTimeMode(state.timeKey);
+  const format = activity.kind === 'division' ? normalizeDivisionFormat(state.divFormat) : null;
   state.run = {
     activity,
     mode,
+    format,
     seconds: mode.seconds,
     attempts: [],
-    question: generateSimplePracticeQuestion(activity),
+    question: generateSimplePracticeQuestion(activity, { format }),
     startedAt: performance.now(),
     timer: setInterval(tickClock, 250),
     done: false,
@@ -242,7 +272,7 @@ function answerCurrent(raw, skipped = false) {
     given: skipped ? null : String(raw).trim(),
     ms: skipped || !run.shownAt ? null : Math.round(performance.now() - run.shownAt),
   });
-  run.question = generateSimplePracticeQuestion(run.activity, { previous: run.question });
+  run.question = generateSimplePracticeQuestion(run.activity, { previous: run.question, format: run.format });
   renderQuestion();
 }
 
@@ -275,7 +305,7 @@ async function finishRun() {
   $('result-review').innerHTML = wrong
     .map(
       (w) =>
-        `<li><span class="num">${escapeHtml(formatSimpleQuestion(w.question))} = ${w.question.answer}</span> <span style="color: var(--text-muted);">(you: ${escapeHtml(w.given)})</span></li>`
+        `<li><span class="num">${escapeHtml(formatSimpleSolution(w.question))}</span> <span style="color: var(--text-muted);">(you: ${escapeHtml(w.given)})</span></li>`
     )
     .join('');
 
@@ -426,6 +456,13 @@ function wireEvents() {
     if (e.target.name === 'simple-activity') {
       state.activityKey = e.target.value;
       saveChoice();
+      syncDivisionFormatVisibility();
+    }
+  });
+  $('simple-div-format-choices').addEventListener('change', (e) => {
+    if (e.target.name === 'simple-div-format') {
+      state.divFormat = normalizeDivisionFormat(e.target.value);
+      saveChoice();
     }
   });
   $('simple-time-choices').addEventListener('change', (e) => {
@@ -523,6 +560,7 @@ async function initSimplePractice() {
 
   loadChoice();
   renderActivityGroups();
+  renderDivisionFormats();
   renderTimeChoices();
   wireEvents();
   showStage('idle');

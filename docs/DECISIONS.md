@@ -945,3 +945,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Every leaderboard covered one centre (Q5, migration 37). Parth asked that Master and Grandmaster level students be shown to every centre, on every centre's leaderboard, while their full profile stays with their own centre.
 - **Choice**: Only `leaderboard()` and `leaderboard_group_size()` change: the centre filter becomes "my centre, or a Master/Grandmaster of any centre". Rows from another centre carry a `centre_code` chip. Student ids stay owner/director only, so no profile links cross centres.
 - **Why not weekly-test or speed-task boards**: those rank one centre's tests and tasks, so other centres' students have nothing comparable there.
+
+### ADR-039: Division on the Simple page (migration 64)
+- **Date**: 2026-12-12
+- **Context**: Parth asked for division on the Simple page with the same choices as tables (each table 2 to 9, 2–5 mix, 2–9 mix) in two formats: "18 ÷ 2 = _" and "2 × _ = 18".
+- **Choice**: Ten new Simple activities (`div_table_2`..`div_table_9`, `div_mix_2_5`, `div_mix_2_9`). Each question is a multiplication fact turned round (divisor × 1..10), so the answer is always a whole number. The format is a round option picked on the page, not a separate activity, so each division practice has one best score whatever the format.
+- **Access**: rules that already allowed all 13 old Simple activities got the new keys in the migration, so "full access" stays full; narrower rules stay as they are until a teacher ticks Division.

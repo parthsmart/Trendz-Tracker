@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Division on the Simple page)
+
+#### Summary
+- Simple page (`pages/simple.html`, `js/simplePractice.js`, `js/simplePracticePage.js`): new "Division" group with ÷ 2 to ÷ 9, 2–5 mix and 2–9 mix (`div_table_N`, `div_mix_2_5`, `div_mix_2_9`). Questions are built from the multiplication facts (divisor × 1..10), so answers are whole numbers 1 to 10. A "Division format" picker (shown only for division) chooses "18 ÷ 2 = _" or "2 × _ = 18"; the choice is remembered in localStorage and not stored with the score. Same timed rounds, offline logging, best scores and access editor as the tables.
+- Migration 64 (`64_simple_division.sql`): the activity check and `simple_practice_log` accept the 10 new keys; access rules that already allowed all 13 old Simple activities get the division keys too. Rollback in `supabase/rollbacks/`.
+- Tests: `tests/simplePractice.test.js`.
+
 ### Session: 2026-12-12 (Owner / director panel made simpler, part 3 of the panels work)
 
 #### Summary
