@@ -19,6 +19,7 @@ import { formatDisplayDateIST } from './stats.js';
 import { fetchStudentDashboardData, resolveStudentProfile } from './dashboardData.js';
 import { sendStudentMessage } from './studentMessages.js';
 import { showToast } from './toast.js';
+import { openMoveStudentDialog } from './moveStudent.js';
 import {
   escapeHtml,
   renderStreakCard,
@@ -157,6 +158,13 @@ async function initStudentDetail() {
     }
   });
 
+  // Owners and directors can move the student to another teacher or centre.
+  const moveBtn = document.getElementById('btn-move-student');
+  if (moveBtn && loggedInProfile.role === 'admin' && isSupabaseConfigured()) {
+    moveBtn.hidden = false;
+    moveBtn.addEventListener('click', () => openMoveFromDetail(currentStudentProfile));
+  }
+
   setupSendMessageModalHandlers();
   setupStudentAccessModalHandlers();
 
@@ -237,6 +245,35 @@ async function loadAndRenderStudentDashboard(studentId) {
   } catch (err) {
     console.error('Failed to load student detail dashboard:', err);
     showToast('error', `Could not load student dashboard: ${err.message || 'Database error'}`);
+  }
+}
+
+async function openMoveFromDetail(student) {
+  if (!student) return;
+  try {
+    const supabase = await getSupabase();
+    const [me, centres, teachers, links] = await Promise.all([
+      supabase.from('profiles').select('centre_id').eq('id', student.id).maybeSingle(),
+      supabase.from('centres').select('id, name, status').order('name'),
+      supabase.from('profiles').select('id, full_name, student_code, role, centre_id, active, deleted_at').eq('role', 'teacher'),
+      supabase.from('teacher_student_assignments').select('teacher_id').eq('student_id', student.id),
+    ]);
+    const failed = [me, centres, teachers, links].find((r) => r.error);
+    if (failed) throw new Error(failed.error.message);
+    await openMoveStudentDialog({
+      student: { ...student, centre_id: me.data?.centre_id || null },
+      centres: centres.data || [],
+      teachers: teachers.data || [],
+      currentTeacherIds: (links.data || []).map((a) => a.teacher_id),
+      canChangeCentre: true,
+      rpc: async (fn, args) => {
+        const { data, error } = await supabase.rpc(fn, args);
+        if (error) throw new Error(error.message);
+        return data;
+      },
+    });
+  } catch (err) {
+    showToast('error', err.message || 'Could not open Move.');
   }
 }
 

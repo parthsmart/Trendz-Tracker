@@ -17,6 +17,7 @@ import { showToast } from './toast.js';
 import { createStudent, createTeacher, resetStudentPassword } from './api.js';
 import { isNetworkRole } from './roles.js';
 import { buildXlsx } from './xlsx.js';
+import { openMoveStudentDialog } from './moveStudent.js';
 import { describeAudit, readActiveCentre, roleName } from './networkModel.js';
 import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import {
@@ -240,9 +241,41 @@ function personActions(p) {
   if (p.deleted_at) return caps.deleteRestore ? b('restore', 'Restore', 'btn-outline') : '';
   const out = [b('edit', 'Edit'), b('password', 'Password')];
   if (p.role === 'teacher') out.unshift(b('teacher', 'Students and permissions', 'btn-outline'));
+  if (p.role === 'student' && p.active) out.unshift(b('move', 'Move', 'btn-outline'));
   out.push(p.active ? b('deactivate', 'Deactivate') : b('activate', 'Activate'));
   if (caps.deleteRestore) out.push(b('delete', 'Delete'));
   return out.join(' ');
+}
+
+/** student id -> "Teacher A, Teacher B" from the centre's assignments. */
+function studentTeacherNames() {
+  const out = new Map();
+  for (const a of state.assignments) {
+    const t = personById(a.teacher_id);
+    if (!t) continue;
+    out.set(a.student_id, out.has(a.student_id) ? `${out.get(a.student_id)}, ${t.full_name}` : t.full_name);
+  }
+  return out;
+}
+
+function openMoveModal(p) {
+  openMoveStudentDialog({
+    student: { ...p, centre_id: state.centreId },
+    centres: state.centre ? [{ id: state.centreId, name: state.centre.name, status: 'active' }] : [],
+    teachers: state.people.filter((t) => t.role === 'teacher').map((t) => ({ ...t, centre_id: state.centreId })),
+    currentTeacherIds: state.assignments.filter((a) => a.student_id === p.id).map((a) => a.teacher_id),
+    canChangeCentre: false,
+    rpc: state.demo ? null : rpc,
+    onDone: async ({ teacherId }) => {
+      if (state.demo) {
+        state.assignments = state.assignments.filter((a) => a.student_id !== p.id)
+          .concat(teacherId ? [{ teacher_id: teacherId, student_id: p.id }] : []);
+        renderAll();
+      } else {
+        await reload();
+      }
+    },
+  });
 }
 
 function renderStudents() {
@@ -254,19 +287,21 @@ function renderStudents() {
     $('centre-students-table').innerHTML = '<div class="empty-state">No students here yet.</div>';
     return;
   }
+  const teacherNames = studentTeacherNames();
   const row = (p) => `<tr>
       <td class="num">${esc(p.student_code)}</td>
       <td>${esc(p.full_name)}</td>
       <td>${esc(p.level || '—')}</td>
+      <td>${esc(teacherNames.get(p.id) || '—')}</td>
       <td>${statusBadge(p)}</td>
       <td style="text-align: right; white-space: nowrap;">${personActions(p)}</td>
     </tr>`;
   const deletedRows = state.caps.deleteRestore && deletedStudents.length
-    ? `<tr><td colspan="5" class="form-hint" style="padding-top: var(--space-4);">Deleted students</td></tr>${deletedStudents.map(row).join('')}`
+    ? `<tr><td colspan="6" class="form-hint" style="padding-top: var(--space-4);">Deleted students</td></tr>${deletedStudents.map(row).join('')}`
     : '';
   $('centre-students-table').innerHTML = `<div class="table-responsive"><table class="data-table">
-    <thead><tr><th>Code</th><th>Name</th><th>Level</th><th>Status</th><th></th></tr></thead>
-    <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty-state">No students match.</td></tr>'}${deletedRows}</tbody>
+    <thead><tr><th>Code</th><th>Name</th><th>Level</th><th>Teacher</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(row).join('') || '<tr><td colspan="6" class="empty-state">No students match.</td></tr>'}${deletedRows}</tbody>
   </table></div>`;
 }
 
@@ -688,6 +723,7 @@ function setupListeners() {
     if (action === 'edit') openEditModal(p);
     else if (action === 'password') openPasswordModal(p);
     else if (action === 'teacher') openTeacherModal(p);
+    else if (action === 'move') openMoveModal(p);
     else runPersonAction(action, p);
   });
 }
