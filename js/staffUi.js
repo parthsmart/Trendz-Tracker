@@ -40,13 +40,13 @@ function decorate(root) {
 }
 
 // Wide tables that become one card per row on phones (css/staffPages.css .sf-stack).
-const STACK_TABLES = '#students-table, #review-table, #attendance-marks-table';
+const STACK_TABLES = '#students-table, #review-table, #attendance-marks-table, #overview-table';
 
 /** Labels each cell with its column name so a phone can show rows as cards. Exported for tests. */
 export function labelStackTable(table) {
   if (!table) return;
   table.classList.add('sf-stack');
-  const heads = [...(table.tHead?.rows?.[0]?.cells || [])].filter((th) => !th.hidden).map((th) => th.textContent.replace(/\s+/g, ' ').trim().replace(/\s[iⓘ]$/, ''));
+  const heads = [...(table.tHead?.rows?.[0]?.cells || [])].filter((th) => !th.hidden).map((th) => th.textContent.replace(/\s+/g, ' ').replace(/[↕↑↓▲▼]/g, '').trim().replace(/\s[iⓘ]$/, ''));
   for (const tr of table.tBodies?.[0]?.rows || []) {
     const first = tr.cells[0];
     const hasSel = Boolean(first && first.querySelector('input[type="checkbox"]') && !first.textContent.trim());

@@ -22,6 +22,7 @@ import { describeAudit, readActiveCentre, roleName } from './networkModel.js';
 import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import { renderStaffHome } from './staffHome.js';
 import { markCentreRailSection } from './appRail.js';
+import { setupPanelMenus } from './panelMenu.js';
 import {
   PERMISSION_FIELDS,
   SETTINGS_FIELDS,
@@ -832,26 +833,7 @@ function setupListeners() {
     const add = e.target.closest('[data-add]');
     if (add) openAddModal(add.dataset.add);
   });
-  // Row menus open upward when there is no room below (phones have a tab bar there).
-  document.querySelector('.main-content').addEventListener('toggle', (e) => {
-    const menu = e.target;
-    if (!menu.classList?.contains('pn-menu') || !menu.open) return;
-    menu.classList.remove('pn-up');
-    const pop = menu.querySelector('.pn-menu-pop');
-    const bar = document.getElementById('app-mtabs');
-    const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0;
-    const room = window.innerHeight - barH - menu.getBoundingClientRect().bottom;
-    if (pop && room < pop.offsetHeight + 12 && menu.getBoundingClientRect().top > pop.offsetHeight + 12) menu.classList.add('pn-up');
-  }, true);
-  // One row menu open at a time; clicks outside close it.
-  document.addEventListener('click', (e) => {
-    document.querySelectorAll('.pn-menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = document.querySelector('.pn-menu[open]');
-    if (open) { open.open = false; open.querySelector('summary')?.focus(); }
-  });
+  setupPanelMenus();
   $('btn-add-student').addEventListener('click', () => openAddModal('student'));
   $('btn-add-teacher').addEventListener('click', () => openAddModal('teacher'));
   $('btn-make-vice').addEventListener('click', makeVice);

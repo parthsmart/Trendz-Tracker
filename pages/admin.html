@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/style.css" />
     <script src="/theme-boot.js"></script>
     <link rel="stylesheet" href="/css/staffHome.css" />
+    <link rel="stylesheet" href="/css/panels.css" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2563EB" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -86,78 +87,75 @@
           <!-- Page Heading: Home header + quick actions (css/staffHome.css) -->
           <section class="sf-hero" aria-labelledby="overview-heading">
             <div class="who">
-              <p class="sf-eyebrow">Institute Practice Overview</p>
+              <p class="sf-eyebrow"><span id="overview-role-label">Owner</span> · Practice today</p>
               <h1 id="overview-heading"><span data-staff-greeting>Hello</span>, <span data-staff-first-name>there</span> <span aria-hidden="true">👋</span></h1>
               <div class="facts">
                 <span>📅 <strong id="overview-today-ist" class="num">—</strong> <span class="sr-only">(IST)</span></span>
                 <span class="badge badge-info">Admin · full access</span>
               </div>
-              <p class="sf-sub">Daily practice completion, active streaks, milestone alerts, weekly email reports, and 7-day performance tracking.</p>
-            </div>
+                          </div>
             <div class="emblem" aria-hidden="true"><div><span><b>🏫</b><small>Institute</small></span></div></div>
           </section>
 
-          <nav class="sf-quick" aria-label="Quick actions">
-            <a class="sf-tile" href="/pages/attendance.html"><span class="ic" aria-hidden="true">✅</span><span class="t"><b>Attendance</b><small>Mark today's class</small></span></a>
-            <a class="sf-tile" href="/pages/review.html"><span class="ic" aria-hidden="true">🔍</span><span class="t"><b>Review</b><small>Verify scores</small></span></a>
-            <a class="sf-tile" href="/pages/weekly-tests.html"><span class="ic" aria-hidden="true">📝</span><span class="t"><b>Weekly tests</b><small>Create and score</small></span></a>
-            <a class="sf-tile" href="/pages/live-classes.html"><span class="ic" aria-hidden="true">🎥</span><span class="t"><b>Live classes</b><small>Schedule and start</small></span></a>
-            <a class="sf-tile" href="/pages/homework.html"><span class="ic" aria-hidden="true">📚</span><span class="t"><b>Homework</b><small>Assign work</small></span></a>
-            <a class="sf-tile" href="/pages/student-access.html"><span class="ic" aria-hidden="true">🔐</span><span class="t"><b>Student access</b><small>What each level sees</small></span></a>
-          </nav>
 
-          <!-- Summary Cards (5 Cards) -->
-          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: var(--space-6);">
-            <div class="stat-card">
-              <span class="stat-label">Active Students</span>
-              <span class="stat-value" id="stat-active-students">—</span>
-            </div>
-            <button
-              type="button"
-              class="stat-card stat-card-clickable"
-              id="btn-entered-today-card"
-              aria-haspopup="dialog"
-              aria-controls="modal-entered-today"
-              aria-label="Entered Today: View students with qualifying practice today"
-              style="text-align: left; background: var(--bg-surface); border: 1px solid var(--border-hairline); cursor: pointer; width: 100%; transition: border-color var(--transition-fast), box-shadow var(--transition-fast);"
-            >
-              <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span class="stat-label">Entered Today</span>
-                <span style="font-size: 11px; color: var(--color-primary); font-weight: 600;">View &rarr;</span>
-              </div>
-              <span class="stat-value" id="stat-entered-today" style="color: var(--color-accent-text);">—</span>
+          <!-- Today at a glance (css/panels.css) -->
+          <div class="pn-kpis" id="overview-kpis">
+            <button type="button" class="pn-kpi" data-overview-filter="">
+              <span class="lbl">👥 Active students</span>
+              <span class="val num" id="stat-active-students">—</span>
+              <span class="sub">Tap to see everyone</span>
             </button>
-            <div class="stat-card">
-              <span class="stat-label">Not Entered Today</span>
-              <span class="stat-value" id="stat-not-entered" style="color: var(--color-warning-text);">—</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Avg 7-Day Accuracy</span>
-              <span class="stat-value" id="stat-avg-accuracy">—</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Longest Streak</span>
-              <span class="stat-value" id="stat-longest-streak" style="font-size: var(--text-lg); display: flex; align-items: baseline; gap: var(--space-1);">—</span>
+            <button type="button" class="pn-kpi is-good" id="btn-entered-today-card" aria-haspopup="dialog" aria-controls="modal-entered-today">
+              <span class="lbl">✅ Practised today</span>
+              <span class="val num" id="stat-entered-today">—</span>
+              <span class="pn-bar" aria-hidden="true"><span id="bar-entered-today" style="width: 0%"></span></span>
+              <span class="sub">Tap to see who</span>
+            </button>
+            <button type="button" class="pn-kpi is-warn" data-overview-filter="pending">
+              <span class="lbl">⏰ Not practised yet</span>
+              <span class="val num" id="stat-not-entered">—</span>
+              <span class="sub">Tap to list them</span>
+            </button>
+            <div class="pn-kpi">
+              <span class="lbl">🎯 7-day accuracy</span>
+              <span class="val num" id="stat-avg-accuracy">—</span>
+              <span class="sub" id="stat-longest-streak">—</span>
             </div>
           </div>
 
-          <!-- Needs Attention Section (Students with no entry in 3+ days) -->
-          <div id="needs-attention-box" class="attention-card" style="display: none;">
-            <div class="attention-header">
-              <div class="attention-title">
-                <span>Needs Attention: Inactive for 3+ Days</span>
+          <!-- One card per centre (owners and directors, when there is more than one centre) -->
+          <section class="card pn-card" id="overview-centres" aria-labelledby="overview-centres-title" hidden>
+            <header class="pn-card-h">
+              <div>
+                <h2 id="overview-centres-title">Centres today</h2>
+                <p>Practice in each centre. Open one to manage it like its head does.</p>
               </div>
-              <span id="attention-count" class="badge badge-warning">0 students</span>
+              <a href="/pages/network.html" class="btn btn-ghost btn-sm">Network</a>
+            </header>
+            <div class="pn-ccards" id="overview-centre-cards"></div>
+          </section>
+
+          <!-- Needs Attention: students with no entry in 3+ days (folded; tap to open) -->
+          <details id="needs-attention-box" class="card pn-card pn-fold" style="display: none;">
+            <summary class="pn-card-h">
+              <div>
+                <h2>😴 No practice for 3+ days <span id="attention-count" class="pn-count num">0 students</span></h2>
+                <p>Active students who haven't practised in the last 3 days. Tap to see them.</p>
+              </div>
+            </summary>
+            <div class="card-body">
+              <div id="attention-list" class="attention-grid"></div>
             </div>
-            <p style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 0 var(--space-3) 0;">
-              These active students haven't recorded any practice sessions in the past 3 or more days:
-            </p>
-            <div id="attention-list" class="attention-grid">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
+          </details>
 
           <!-- Search & Filter Controls -->
+          <h2 class="pn-section-title" style="margin-top: var(--space-2);">All students</h2>
+          <div class="pn-chips" role="group" aria-label="Show" id="overview-status-chips" style="margin-bottom: var(--space-3);">
+            <button type="button" data-overview-filter="" aria-pressed="true">All</button>
+            <button type="button" data-overview-filter="done" aria-pressed="false">Practised today</button>
+            <button type="button" data-overview-filter="pending" aria-pressed="false">Not yet today</button>
+            <button type="button" data-overview-filter="inactive" aria-pressed="false">Paused</button>
+          </div>
           <div class="table-toolbar">
             <div class="search-input-wrapper">
               <input
@@ -172,7 +170,7 @@
               <select id="filter-overview-level" class="form-select" style="width: auto; min-width: 140px;" aria-label="Filter by level">
                 <option value="">All Levels</option>
               </select>
-              <select id="filter-overview-status" class="form-select" style="width: auto; min-width: 150px;" aria-label="Filter by today status">
+              <select id="filter-overview-status" class="form-select" hidden style="width: auto; min-width: 150px;" aria-label="Filter by today status">
                 <option value="">All Statuses</option>
                 <option value="done">Done Today</option>
                 <option value="pending">Not Yet Today</option>
@@ -247,6 +245,15 @@
           </div>
 
           <!-- Milestone Alerts Section (Phase 5b: admin_milestones(7)) -->
+          <nav class="sf-quick pn-quick" aria-label="More tools">
+            <a class="sf-tile" href="/pages/attendance.html"><span class="ic" aria-hidden="true">✅</span><span class="t"><b>Attendance</b><small>Mark today's class</small></span></a>
+            <a class="sf-tile" href="/pages/review.html"><span class="ic" aria-hidden="true">🔍</span><span class="t"><b>Review</b><small>Verify scores</small></span></a>
+            <a class="sf-tile" href="/pages/weekly-tests.html"><span class="ic" aria-hidden="true">📝</span><span class="t"><b>Weekly tests</b><small>Create and score</small></span></a>
+            <a class="sf-tile" href="/pages/live-classes.html"><span class="ic" aria-hidden="true">🎥</span><span class="t"><b>Live classes</b><small>Schedule and start</small></span></a>
+            <a class="sf-tile" href="/pages/homework.html"><span class="ic" aria-hidden="true">📚</span><span class="t"><b>Homework</b><small>Assign work</small></span></a>
+            <a class="sf-tile" href="/pages/student-access.html"><span class="ic" aria-hidden="true">🔐</span><span class="t"><b>Student access</b><small>What each level sees</small></span></a>
+          </nav>
+
           <section class="card" id="milestone-alerts-card" style="margin-bottom: var(--space-6);" aria-labelledby="milestone-alerts-heading">
             <div class="card-header" style="padding: var(--space-4) var(--space-5);">
               <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: var(--space-2);">

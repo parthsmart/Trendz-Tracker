@@ -34,6 +34,7 @@ import { getSupabase, DemoDB } from './supabaseClient.js';
 import { showToast } from './toast.js';
 import { levelFilterOptionsHtml, matchesLevelFilter } from '../shared/levels.js';
 import { centreCellHtml, loadCentreLabels, loadStudentCentres, showsCentreColumn } from './centreColumn.js';
+import { roleLabel } from './roles.js';
 
 export function formatTimeIST(dateVal) {
   if (!dateVal) return 'Unavailable';
@@ -96,6 +97,8 @@ async function initAdminOverview() {
 
   setupAdminNav(profile);
   renderStaffHome(profile);
+  const roleEl = document.getElementById('overview-role-label');
+  if (roleEl) roleEl.textContent = roleLabel(profile);
   showCentre = showsCentreColumn(profile);
   const centreHeader = document.getElementById('overview-centre-col');
   if (centreHeader) centreHeader.hidden = !showCentre;
@@ -698,28 +701,61 @@ function updateDashboard() {
   const elStreak = document.getElementById('stat-longest-streak');
 
   if (elActive) elActive.textContent = String(activeCount);
-  if (elEntered) elEntered.textContent = `${enteredTodayCount} of ${activeCount}`;
+  if (elEntered) elEntered.innerHTML = `${enteredTodayCount} <small>of ${activeCount}</small>`;
+  const bar = document.getElementById('bar-entered-today');
+  if (bar) bar.style.width = `${activeCount ? Math.round((100 * enteredTodayCount) / activeCount) : 0}%`;
   if (elNotEntered) elNotEntered.textContent = String(notEnteredTodayCount);
   if (elAvgAcc) elAvgAcc.textContent = avgAccuracy !== '—' ? `${avgAccuracy}%` : '—';
   if (elStreak) {
-    if (longestStreakVal > 0) {
-      elStreak.innerHTML = `
-        <span style="color: #f97316;">🔥</span>
-        <span>${longestStreakVal}d</span>
-        <span style="font-size: var(--text-xs); color: var(--text-muted); font-weight: 500; margin-left: 4px;">
-          (${escapeHtml(longestStreakName)})
-        </span>
-      `;
-    } else {
-      elStreak.textContent = '0d';
-    }
+    elStreak.textContent = longestStreakVal > 0
+      ? `Longest streak 🔥 ${longestStreakVal}d · ${longestStreakName}`
+      : 'No streaks yet';
   }
+
+  renderCentreCards(activeStudents);
 
   // 2. Needs Attention: active students with no entry in 3 or more days
   renderNeedsAttention(activeStudents);
 
   // 3. Render filtered, sorted & paginated table
   renderTable();
+}
+
+/**
+ * One card per centre with today's practice (owners and directors, 2+ centres).
+ * Exported for tests.
+ */
+export function centreTodayCards(activeStudents, labels) {
+  const by = new Map();
+  for (const s of activeStudents) {
+    if (!s.centre_id) continue;
+    if (!by.has(s.centre_id)) by.set(s.centre_id, { id: s.centre_id, active: 0, done: 0 });
+    const c = by.get(s.centre_id);
+    c.active += 1;
+    if (s.entered_today) c.done += 1;
+  }
+  return [...by.values()]
+    .map((c) => ({ ...c, name: labels?.get(c.id)?.name || 'Centre', code: labels?.get(c.id)?.code || '' }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function renderCentreCards(activeStudents) {
+  const section = document.getElementById('overview-centres');
+  const box = document.getElementById('overview-centre-cards');
+  if (!section || !box) return;
+  const cards = showCentre ? centreTodayCards(activeStudents, centreLabels) : [];
+  section.hidden = cards.length < 2;
+  if (section.hidden) return;
+  box.innerHTML = cards.map((c) => {
+    const pct = c.active ? Math.round((100 * c.done) / c.active) : 0;
+    return `<div class="pn-ccard">
+      <div class="pn-ccard-h"><div class="pn-who"><span class="pn-av" aria-hidden="true">🏫</span><span><b>${escapeHtml(c.name)}</b><small class="num">${escapeHtml(c.code)}</small></span></div>
+        <span class="pn-dot${pct >= 70 ? ' is-good' : ' is-warn'}">${pct}% today</span></div>
+      <div class="pn-ccard-stats"><span><b class="num">${c.done}</b> of <b class="num">${c.active}</b> practised today</span></div>
+      <div class="pn-bar" aria-hidden="true"><span style="width: ${pct}%"></span></div>
+      <div class="pn-ccard-actions"><a class="btn btn-outline btn-sm" href="/pages/centre.html?centre=${encodeURIComponent(c.id)}">Open centre</a></div>
+    </div>`;
+  }).join('');
 }
 
 /**
@@ -1028,15 +1064,33 @@ function attachEventListeners() {
     });
   }
 
-  // Status filter
+  // Status filter (select + chips + the tappable KPI tiles stay in step)
   const statusSelect = document.getElementById('filter-overview-status');
+  const syncStatusChips = () => {
+    document.querySelectorAll('#overview-status-chips [data-overview-filter]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.overviewFilter === currentStatusFilter ? 'true' : 'false');
+    });
+  };
   if (statusSelect) {
     statusSelect.addEventListener('change', (e) => {
       currentStatusFilter = e.target.value;
       currentPage = 1;
+      syncStatusChips();
       renderTable();
     });
   }
+  document.querySelectorAll('[data-overview-filter]').forEach((b) => {
+    b.addEventListener('click', () => {
+      currentStatusFilter = b.dataset.overviewFilter;
+      if (statusSelect) statusSelect.value = currentStatusFilter;
+      currentPage = 1;
+      syncStatusChips();
+      renderTable();
+      if (b.closest('#overview-kpis')) {
+        document.getElementById('overview-status-chips')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
 
   // Table header sorting
   document.querySelectorAll('#overview-table th[data-sort]').forEach(th => {
