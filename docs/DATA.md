@@ -451,3 +451,10 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 - `student_activation_log` (append-only): every activate / deactivate of a student, actor, reason, idle days.
 - All three: RLS on, no policies; read through `inactivity_overview()` (staff) and `my_account_status()` (the student).
 - Nightly job: pg_cron job `trendz_pause_idle_students`, `40 18 * * *` UTC.
+
+## Migration 62: achievement sharing and staff alerts
+- `achievement_alerts` (id, student_id, centre_id, kind `badge|level_up|award`, ref, title, icon, detail, big, created_at; unique student+kind+ref). Written only by triggers `trg_achievement_badge`, `trg_achievement_level_up`, `trg_achievement_award`. ref = badge key, new level, or `xp_awards.id`. Also the only history of level-ups.
+- `achievement_alert_reads` (staff_id, alert_id, seen_at, cheered).
+- RLS on, no policies; read through `staff_achievement_alerts(limit)`, `staff_achievement_alert_mark(ids, cheer)` and `achievement_share_info(student)`.
+- Visibility (`achievement_alert_visible`): assigned teacher, head / vice head of the student's centre, owner / director. Last 30 days.
+- Rollback: `supabase/rollbacks/62_achievement_sharing_rollback.sql`.

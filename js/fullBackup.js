@@ -47,6 +47,8 @@ export const FULL_BACKUP_EXCLUDED_RELATIONS = Object.freeze({
  * against the migrations by tests.
  */
 export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
+  'achievement_alert_reads',
+  'achievement_alerts',
   'activity_results',
   'announcement_recipients',
   'announcements',

@@ -8,6 +8,19 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Shareable achievements, certificates and staff achievement alerts)
+
+#### Summary
+- Parth: make the site advertisable. Small wins are shareable pictures, big wins get a certificate, and every achievement reaches the student's teacher(s), centre head and vice head. Also "more animated, game-like", and badges and collectible cards shareable.
+- Migration `62_achievement_sharing.sql` (rollback in `supabase/rollbacks/`): `achievement_alerts` + `achievement_alert_reads`, triggers on new badges, class level-ups and Star of the Month / Champion of the Week, and RPCs `staff_achievement_alerts`, `staff_achievement_alert_mark`, `achievement_share_info`. Feature switches `achievement_sharing` and `achievement_alerts` start owner_only.
+- Privacy (Parth): share pictures show first name + centre only; full name only on the certificate.
+- `js/shareCard.js` draws the 1080x1350 share card and the certificate PNG with canvas; `js/shareDialog.js` is the animated "Share your win" dialog (flip-in, shine, confetti; Web Share API, download fallback).
+- Profile: "My wins" strip (`js/profileWins.js`), Share on earned badges and collected cards (also in the chest reveal), animated badge wall (pop-in, NEW ribbon for 3 days, hover shine) and holo shine on epic/legendary cards. Round summary: Share button next to "Badge unlocked!".
+- Certificate page: `?m=<moment id>` (badges, awards, level-ups; old `?badge=` links still work), logo, unroll + stamp animation, PNG download, Share (opens the first-name card), print/PDF.
+- Staff Home (teacher, centre head, owner): "🎉 Achievements" card (`js/achievementAlerts.js`) with unread count, 👏 Cheer (the student sees 👏 on their wins) and Mark all seen.
+- Applied on staging and checked in a rolled-back transaction with a real teacher and student.
+- Tests: `tests/achievementSharing.test.js`.
+
 ### Session: 2026-12-12 (Division on the Simple page)
 
 #### Summary
