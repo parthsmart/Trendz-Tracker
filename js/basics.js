@@ -323,7 +323,8 @@ async function loadBasicsCategories() {
             if (isAssignment && catParam && (c.id === catParam || c.name === catParam)) {
               return true;
             }
-            return isBasicsCategoryAllowed(c.name || c.id, access?.settings?.basics, true);
+            // Pass the whole category: saved level presets list category ids, not names.
+            return isBasicsCategoryAllowed(c, access?.settings?.basics);
           });
         }
       } catch (accessErr) {
@@ -1219,7 +1220,7 @@ async function initBasics() {
               throw new Error(accessRes.error || 'Could not verify practice access. Please try again.');
             }
             if (accessRes?.ok && accessRes?.settings?.basics && accessRes.settings.basics.all === false) {
-              if (!isBasicsCategoryAllowed(catName, accessRes.settings.basics)) {
+              if (!isBasicsCategoryAllowed(selectedCat || category_id, accessRes.settings.basics)) {
                 throw new Error('This category is not permitted for your practice access.');
               }
             }
