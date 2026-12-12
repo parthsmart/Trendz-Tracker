@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Design polish part 5: landing and sign-in)
+
+#### Summary
+- Public pages (`css/landing.css`, `css/site-pages.css`) and the sign-in brand panel (`css/style.css` .login-*): the "AI-made" tells from the Taste audit are gone. Eyebrow labels are plain orange caps text (no pill and dot); no orange glow under buttons; flat navy hero (no radial glows or dot grid); hero photos and the Jr MCWC badge sit straight (no tilt) without heavy shadows; no glow behind Videos; app mock and Limca book hover don't tilt.
+- Big headlines: letter-spacing eased from -0.045em to -0.03em so words don't touch.
+- Buttons press back down on click (`:active`).
+- CSS only; copy and photos unchanged.
+- Design polish series done: fonts (#210), icons (#213), student pages (#216), staff panels (#218), landing and sign-in (this).
 ### Session: 2026-12-12 (Design polish part 4: staff panels)
 
 #### Summary
