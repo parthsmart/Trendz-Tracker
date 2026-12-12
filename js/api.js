@@ -105,7 +105,7 @@ export async function resetStudentPassword(studentId, newPassword) {
 
 /**
  * Toggles a student's active status.
- * Can be performed via standard Supabase client because admin has RLS write permissions on profiles.
+ * Teachers may switch their own assigned students; heads their centre; owners and directors anyone.
  * @param {string} studentId
  * @param {boolean} currentActive
  */
@@ -120,6 +120,17 @@ export async function toggleStudentActive(studentId, currentActive) {
 
   const supabase = await getSupabase();
   const nextStatus = !currentActive;
+
+  // set_student_active (migration 63) lets teachers switch their own students on or off
+  // and logs who did it. Fall back to the direct update where it is not installed yet.
+  const rpc = await supabase.rpc('set_student_active', { p_student: studentId, p_active: nextStatus });
+  if (!rpc.error) {
+    clearProfileCache();
+    return rpc.data;
+  }
+  if (rpc.error.code !== 'PGRST202' && !/set_student_active/.test(rpc.error.message || '')) {
+    throw new Error(rpc.error.message);
+  }
 
   const { data, error } = await supabase
     .from('profiles')
