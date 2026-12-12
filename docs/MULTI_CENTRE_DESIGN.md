@@ -345,7 +345,7 @@ Step 5 is split into smaller parts. Each part has its own migration and PR, so t
   - `duel_options()`.
 - Each one is the production definition from 2026-11-28 with only the filter lines added. A test checks that the migration adds nothing else.
 - Students, teachers and centre heads see only their own centre, whatever level, scope or limit they ask for. Owners and directors still see every centre, with student ids.
-- The "global" scope is now labelled **All levels (your centre)**. There is no network leaderboard (Q5).
+- The "global" scope is now labelled **All levels (your centre)**. There is no network leaderboard (Q5), except that since migration 61 Master and Grandmaster students of every centre appear on every centre's `leaderboard()` boards (ADR-036).
 - Async duels: `duel_options()` lists classmates of your own centre only. `/api/drill` `duel_create` refuses an opponent from another centre, even when the id is sent directly.
 - Grants are unchanged (`CREATE OR REPLACE` keeps them).
 - Rollback: `supabase/rollbacks/37_centre_scoped_leaderboards_rollback.sql`. It puts back the pre-37 definitions; no data change.

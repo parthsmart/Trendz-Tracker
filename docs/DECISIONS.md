@@ -926,3 +926,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Why not change the sign-in emails**: changing `auth.users` emails touches Supabase Auth internals and every session. Instead `login_email_for()` maps old or new IDs to the existing email; new people simply get `newid@trendz.local`.
 - **Trade-off**: An anonymous caller can learn whether an ID exists (IDs are sequential anyway). The function never returns real email addresses, so accounts that sign in with a real email keep using it.
 
+
+### ADR-036: Masters and Grandmasters of every centre appear on every leaderboard (migration 61)
+- **Date**: 2026-12-12
+- **Context**: Every leaderboard covered one centre (Q5, migration 37). Parth asked that Master and Grandmaster level students be shown to every centre, on every centre's leaderboard, while their full profile stays with their own centre.
+- **Choice**: Only `leaderboard()` and `leaderboard_group_size()` change: the centre filter becomes "my centre, or a Master/Grandmaster of any centre". Rows from another centre carry a `centre_code` chip. Student ids stay owner/director only, so no profile links cross centres.
+- **Why not weekly-test or speed-task boards**: those rank one centre's tests and tasks, so other centres' students have nothing comparable there.
