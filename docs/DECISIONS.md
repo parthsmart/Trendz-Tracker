@@ -945,3 +945,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Every leaderboard covered one centre (Q5, migration 37). Parth asked that Master and Grandmaster level students be shown to every centre, on every centre's leaderboard, while their full profile stays with their own centre.
 - **Choice**: Only `leaderboard()` and `leaderboard_group_size()` change: the centre filter becomes "my centre, or a Master/Grandmaster of any centre". Rows from another centre carry a `centre_code` chip. Student ids stay owner/director only, so no profile links cross centres.
 - **Why not weekly-test or speed-task boards**: those rank one centre's tests and tasks, so other centres' students have nothing comparable there.
+
+### ADR-038: Pause students after 7 days without practice (migration 63)
+- **Date**: 2026-12-12
+- **Context**: Parth asked that a student who does not practise for 7 days is deactivated and has to ask their teacher to switch the account back on, and that teachers (not only heads) can activate and deactivate students.
+- **Choice**: A nightly pg_cron job (`run_inactivity_pause()`, 00:10 IST) sets `profiles.active = false` for students with 7 full IST days without any practice row. The existing "inactive" path is reused, so every page already hides them and nothing is deleted. A trigger on `profiles.active` keeps `student_activity_state` (reason, clock restart) and `student_activation_log` in step for every path (centre panel, network page, Students page, the job). Teachers use `set_student_active()` for their assigned students (needs `view_students`).
+- **Fair start**: the clock is the latest of last practice, account creation, last reactivation and the day the switch was turned on, so new and reactivated students always get 7 days, and nobody was paused on launch day (Parth's choice). Switching Off and On again restarts everyone's clock (holidays).
+- **Why pg_cron, not a Vercel cron**: the Hobby plan has a 12-function limit and only daily crons; the job is pure SQL, so running it in the database needs no API key or endpoint.
