@@ -444,3 +444,10 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
   - Shared configuration tables (`jmcwc_papers`, `jmcwc_categories`, `jmcwc_targets`) are never deleted when deleting a student.
   - Deleting individual JMCWC attempts while keeping the student account is forbidden (`403 ATTEMPT_DELETE_SHORTCUT_FORBIDDEN`) so the 3-unfinished-flat-round cap cannot be bypassed.
 
+
+## Migration 63: pausing idle students
+- `inactivity_settings` (one row): `idle_days` (7), `started_on` (day the switch was turned on; NULL while Off / dry run), last run time and count.
+- `student_activity_state` (one row per student who was ever switched on/off): `clock_from` (last reactivation, IST date), `deactivated_reason` (`inactivity` | `staff`), `deactivated_at`, `deactivated_by`.
+- `student_activation_log` (append-only): every activate / deactivate of a student, actor, reason, idle days.
+- All three: RLS on, no policies; read through `inactivity_overview()` (staff) and `my_account_status()` (the student).
+- Nightly job: pg_cron job `trendz_pause_idle_students`, `40 18 * * *` UTC.

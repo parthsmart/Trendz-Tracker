@@ -10,6 +10,7 @@ import { readProfileCache, writeProfileCache, clearProfileCache } from './profil
 import { normalizeProfileRole } from './roles.js';
 import { clearNotificationsCache } from './notificationBadge.js';
 import { clearAllJmcwcLocalRecovery, syncJmcwcRecoveryUserScope } from './jmcwcClient.js';
+import { loadMyAccountStatus, loginMessageFor } from './inactivity.js';
 
 let inFlightProfilePromise = null;
 let inFlightProfileUserId = null;
@@ -199,9 +200,11 @@ export async function loginWithStudentId(studentId, password) {
     }
 
     if (!profile.active) {
+      // Ask why (paused for no practice vs switched off by staff) while still signed in.
+      const status = profile.role === 'student' ? await loadMyAccountStatus(supabase) : null;
       clearProfileCache();
       await supabase.auth.signOut();
-      throw new Error('Your account is deactivated. Please contact your Trendz Abacus teacher.');
+      throw new Error(loginMessageFor(status));
     }
 
     syncJmcwcRecoveryUserScope(profile.id);
