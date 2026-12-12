@@ -9,6 +9,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { panelMenuHtml, setupPanelMenus } from './panelMenu.js';
 import { DemoDB, getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { openModal, closeModal, setupModalListeners } from './modal.js';
@@ -170,86 +171,94 @@ function renderSwitcher() {
   sel.value = state.activeCentre;
 }
 
+function initialOf(name) {
+  return (String(name || '').replace(/\(.*?\)/g, '').trim().match(/[A-Za-z0-9]/)?.[0] || '?').toUpperCase();
+}
+
 function renderDashboard() {
   const scoped = state.activeCentre
     ? state.people.filter((p) => (state.activeCentre === 'network' ? !p.centre_id : p.centre_id === state.activeCentre))
     : state.people;
   const t = networkTotals(scoped);
-  const card = (label, value, sub = '') => `
-    <div class="stat-card"><span class="stat-label">${esc(label)}</span>
-      <span class="stat-value num">${esc(value)}</span>${sub ? `<span class="stat-sub">${esc(sub)}</span>` : ''}</div>`;
+  const card = (label, value, sub = '', role = '') => `
+    <button type="button" class="pn-kpi" data-kpi-role="${role}"><span class="lbl">${label}</span>
+      <span class="val num">${esc(value)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</button>`;
   $('network-totals').innerHTML = [
-    card('Students', t.students, `${t.activeStudents} active`),
-    card('Teachers', t.teachers),
-    card('Heads and vice heads', t.heads),
-    card('Centres', state.centres.filter((c) => c.status !== 'archived').length),
+    card('👥 Students', t.students, `${t.activeStudents} active`, 'student'),
+    card('🧑‍🏫 Teachers', t.teachers, '', 'teacher'),
+    card('🎖️ Heads and vice heads', t.heads, '', 'centre_head'),
+    `<div class="pn-kpi"><span class="lbl">🏫 Centres</span><span class="val num">${state.centres.filter((c) => c.status !== 'archived').length}</span></div>`,
   ].join('');
-
-  const stats = centreStats(state.centres, state.people, state.posts)
-    .filter((s) => s.centre.status !== 'archived')
-    .filter((s) => !state.activeCentre || s.centre.id === state.activeCentre);
-  $('network-centre-cards').innerHTML = stats.map((s) => `
-    <div class="stat-card">
-      <span class="stat-label">${esc(s.centre.name)} <span class="num">· ${esc(s.centre.code)}</span> ${s.centre.status !== 'active' ? statusBadge(s.centre.status) : ''}</span>
-      <span class="stat-value num">${s.students}</span>
-      <span class="stat-sub">students · ${s.teachers} teachers</span>
-      <span class="stat-sub">Head: ${s.head ? esc(s.head.full_name) : '<i>none yet</i>'}${s.vices.length ? ` · ${s.vices.length} vice` : ''}</span>
-      ${s.centre.status === 'active' ? `<a class="btn btn-outline btn-sm" style="margin-top: var(--space-2); align-self: flex-start;" href="/pages/centre.html?centre=${encodeURIComponent(s.centre.id)}">Open centre panel</a>` : ''}
-    </div>`).join('');
 }
 
 function renderCentres() {
   const stats = new Map(centreStats(state.centres, state.people, state.posts).map((s) => [s.centre.id, s]));
-  if (!state.centres.length) {
-    $('network-centres-table').innerHTML = '<div class="empty-state">No centres yet.</div>';
+  const list = state.centres.filter((c) => !state.activeCentre || state.activeCentre === 'network' || c.id === state.activeCentre);
+  if (!list.length) {
+    $('network-centres-table').innerHTML = '<div class="pn-empty">No centres yet.</div>';
     return;
   }
-  const label = { edit: 'Edit', suspend: 'Suspend', activate: 'Activate', archive: 'Archive', restore: 'Restore' };
-  const rows = state.centres.map((c) => {
+  const label = { edit: ['Edit details', '✏️'], suspend: ['Suspend', '⏸️'], activate: ['Activate', '▶️'], archive: ['Archive', '🗄️'], restore: ['Restore', '↩️'] };
+  const cards = list.map((c) => {
     const s = stats.get(c.id) || {};
-    const buttons = centreActions(c, s).map((a) => `<button type="button" class="btn btn-${a === 'archive' || a === 'suspend' ? 'ghost' : 'outline'} btn-sm" data-centre-action="${a}" data-centre-id="${esc(c.id)}">${label[a]}</button>`).join(' ');
-    const open = c.status === 'active' ? `<a class="btn btn-ghost btn-sm" href="/pages/centre.html?centre=${encodeURIComponent(c.id)}">Open</a> ` : '';
-    return `<tr>
-      <td><b>${esc(c.name)}</b>${c.is_default ? ' <span class="badge badge-neutral">default</span>' : ''}<div class="form-hint">${esc(c.kind)}${c.city ? ` · ${esc(c.city)}` : ''}</div></td>
-      <td class="num">${esc(c.code)}</td>
-      <td>${statusBadge(c.status)}</td>
-      <td class="num">${s.students || 0}</td>
-      <td>${s.head ? esc(s.head.full_name) : '—'}</td>
-      <td style="text-align: right; white-space: nowrap;">${open}${buttons}</td>
-    </tr>`;
+    const items = centreActions(c, s).map((a) => ({
+      label: label[a][0], icon: label[a][1], danger: a === 'archive' || a === 'suspend',
+      attrs: `data-centre-action="${a}" data-centre-id="${esc(c.id)}"`,
+    }));
+    const open = c.status === 'active'
+      ? `<a class="btn btn-primary btn-sm" href="/pages/centre.html?centre=${encodeURIComponent(c.id)}">Open centre</a>` : '';
+    return `<div class="pn-ccard${c.status === 'active' ? '' : ' is-off'}">
+      <div class="pn-ccard-h">
+        <div class="pn-who"><span class="pn-av" aria-hidden="true">🏫</span><span><b>${esc(c.name)}</b>
+          <small class="num">${esc(c.code)} · ${esc(c.kind)}${c.city ? ` · ${esc(c.city)}` : ''}</small></span></div>
+        <span>${c.is_default ? '<span class="badge badge-neutral">default</span> ' : ''}${c.status !== 'active' ? statusBadge(c.status) : ''}</span>
+      </div>
+      <div class="pn-ccard-stats"><span><b class="num">${s.students || 0}</b> students</span><span><b class="num">${s.teachers || 0}</b> teachers</span>
+        <span>Head: ${s.head ? `<b>${esc(s.head.full_name)}</b>` : '<span class="pn-warn-text">none yet</span>'}${s.vices?.length ? ` · ${s.vices.length} vice` : ''}</span></div>
+      <div class="pn-ccard-actions">${open}${items.length ? panelMenuHtml(c.name, items) : ''}</div>
+    </div>`;
   }).join('');
-  $('network-centres-table').innerHTML = `<div class="table-container"><table class="data-table">
-    <thead><tr><th>Centre</th><th>Code</th><th>Status</th><th>Students</th><th>Head</th><th style="text-align: right;">Actions</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+  $('network-centres-table').innerHTML = `<div class="pn-ccards">${cards}</div>`;
 }
 
 function renderPeople() {
   const list = filterPeople(state.people, { centreId: state.activeCentre, role: state.roleFilter, query: state.query });
   $('network-people-count').textContent = String(list.length);
+  document.querySelectorAll('#network-people-chips [data-role]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.role === state.roleFilter ? 'true' : 'false');
+  });
+  const roleSelect = $('network-people-role');
+  if (roleSelect && roleSelect.value !== state.roleFilter) roleSelect.value = state.roleFilter;
   if (!list.length) {
-    $('network-people-table').innerHTML = '<div class="empty-state">Nobody matches.</div>';
+    $('network-people-table').innerHTML = '<div class="pn-empty">Nobody matches.</div>';
     return;
   }
   const rows = list.slice(0, PEOPLE_LIMIT).map((p) => {
-    const manage = canManagePerson(state.actor, p);
     const role = realRole(p);
-    const actions = manage
-      ? `${role === 'student' && p.active !== false ? `<button type="button" class="btn btn-outline btn-sm" data-person-action="move" data-person-id="${esc(p.id)}">Move</button>` : ''}
-         <button type="button" class="btn btn-outline btn-sm" data-person-action="role" data-person-id="${esc(p.id)}">Role / centre</button>
-         <button type="button" class="btn btn-ghost btn-sm" data-person-action="${p.active === false ? 'activate' : 'deactivate'}" data-person-id="${esc(p.id)}">${p.active === false ? 'Activate' : 'Deactivate'}</button>`
-      : '';
-    return `<tr>
-      <td><b>${esc(p.full_name || '—')}</b><div class="form-hint num">${esc(p.student_code || '')}</div></td>
-      <td>${esc(roleName(role))}</td>
-      <td>${esc(centreLabel(p.centre_id))}</td>
-      <td>${p.active === false ? '<span class="badge badge-neutral">inactive</span>' : '<span class="badge badge-success">active</span>'}</td>
-      <td style="text-align: right; white-space: nowrap;">${actions}</td>
+    const id = esc(p.id);
+    const items = canManagePerson(state.actor, p)
+      ? [
+        role === 'student' && p.active !== false ? { label: 'Move to another teacher or centre', icon: '🔀', attrs: `data-person-action="move" data-person-id="${id}"` } : null,
+        { label: 'Change role or centre', icon: '🎖️', attrs: `data-person-action="role" data-person-id="${id}"` },
+        '-',
+        p.active === false
+          ? { label: 'Activate again', icon: '▶️', attrs: `data-person-action="activate" data-person-id="${id}"` }
+          : { label: "Pause (can't sign in)", icon: '⏸️', danger: true, attrs: `data-person-action="deactivate" data-person-id="${id}"` },
+      ]
+      : null;
+    return `<tr class="${p.active === false ? 'is-off' : ''}">
+      <td><div class="pn-who"><span class="pn-av" aria-hidden="true">${esc(initialOf(p.full_name))}</span>
+        <span style="min-width: 0;"><b>${esc(p.full_name || '—')}</b><small class="num">${esc(p.student_code || '')}</small></span></div></td>
+      <td data-label="Role">${esc(roleName(role))}</td>
+      <td data-label="Centre">${esc(centreLabel(p.centre_id))}</td>
+      <td data-label="Status">${p.active === false ? '<span class="badge badge-warning">Paused</span>' : '<span class="badge badge-success">Active</span>'}</td>
+      <td class="pn-end">${items ? panelMenuHtml(p.full_name || p.student_code, items) : ''}</td>
     </tr>`;
   }).join('');
-  const more = list.length > PEOPLE_LIMIT ? `<p class="form-hint">Showing the first ${PEOPLE_LIMIT}. Search or filter to find others.</p>` : '';
-  $('network-people-table').innerHTML = `<div class="table-container"><table class="data-table">
-    <thead><tr><th>Name</th><th>Role</th><th>Centre</th><th>Status</th><th style="text-align: right;">Actions</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>${more}`;
+  const more = list.length > PEOPLE_LIMIT ? `<p class="form-hint" style="padding: 0 18px;">Showing the first ${PEOPLE_LIMIT}. Search or filter to find others.</p>` : '';
+  $('network-people-table').innerHTML = `<table class="pn-list">
+    <thead><tr><th>Name</th><th>Role</th><th>Centre</th><th>Status</th><th class="pn-end"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>${rows}</tbody></table>${more}`;
 }
 
 function renderGrants() {
@@ -585,6 +594,20 @@ function setupListeners() {
     renderAll();
   });
   $('network-people-role').addEventListener('change', (e) => { state.roleFilter = e.target.value; renderPeople(); });
+  $('network-people-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-role]');
+    if (!b) return;
+    state.roleFilter = b.dataset.role;
+    renderPeople();
+  });
+  $('network-totals').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kpi-role]');
+    if (!b || !b.dataset.kpiRole) return;
+    state.roleFilter = b.dataset.kpiRole;
+    renderPeople();
+    $('network-people-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  setupPanelMenus();
   $('network-people-search').addEventListener('input', (e) => { state.query = e.target.value; renderPeople(); });
 
   $('btn-open-create-centre').addEventListener('click', () => openCentreModal());
