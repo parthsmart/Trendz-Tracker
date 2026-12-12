@@ -957,3 +957,8 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Public pages loaded Bricolage Grotesque + Inter from the Google Fonts CDN; app pages named 'Plus Jakarta Sans' but never loaded it, so they used the system font. Two different looks.
 - **Decision**: Self-host Inter (text) and Bricolage Grotesque (display headings) as latin-subset variable woff2 files in `public/fonts`, declared once in `css/fonts.css` (imported by `variables.css`, linked by the public pages). App keeps its blue primary (Parth, 2026-12-12); navy + orange stays on public pages.
 - **Consequences**: No third-party font requests; same type on every page. Both fonts are SIL OFL 1.1.
+
+### ADR-040: Line icons for the interface, emoji only for rewards
+- **Context**: Navigation, tiles, tabs and headings used emoji as icons (UI UX Pro Max: top style anti-pattern; Taste: reads as AI-made). Emoji render differently per phone and can't take the theme colour.
+- **Decision**: Interface icons are inline SVG line icons from `js/icons.js` (Lucide shapes, ISC, vendored as path data; no dependency). Emoji stay for game and reward content (medals, streak flames in text, stickers, store art).
+- **Consequences**: Icons follow `currentColor` (blue when current). New nav entries keep an emoji in config; `uiIcon` maps it, and the test fails if a rail emoji has no icon.

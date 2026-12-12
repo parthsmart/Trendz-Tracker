@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Design polish part 2: line icons instead of emoji)
+
+#### Summary
+- `js/icons.js`: one set of inline SVG line icons (shapes copied from Lucide, ISC licence; no package, no CDN). `uiIcon('🏠')` returns the SVG; unknown glyphs come back unchanged, so reward emoji (medals, stickers, store items) stay emoji on purpose.
+- Used in: side rail, phone tab bar and sheets (`js/appRail.js`), staff page emblems and settings entries (`js/staffUi.js`), student home tiles and Coming up rows (`js/studentHome.js`), Practice page tiles (`js/practiceHub.js`), student home header facts (`data-ui-icon` + `hydrateIcons`).
+- Staff panels: `enhanceStaffUi` now also swaps emoji in icon slots (tabs, menu items, tiles, avatars, alerts) and at the start of KPI labels, hero facts and buttons, as lists re-render (`iconizeLeadingEmoji`).
+- Page titles (h1/h2) lost their emoji prefixes; greeting 👋 removed.
+- To add an icon: add the emoji and Lucide name to the map and regenerate `ICON_PATHS` (copy the inner `<path>`s of the Lucide SVG).
+- Tests: `tests/uiIcons.test.js`.
 ### Session: 2026-12-12 (Design polish part 1: self-hosted fonts, display headings)
 
 #### Summary

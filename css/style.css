@@ -43,6 +43,13 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-main);
 }
 
+/* Interface icons (js/icons.js): inline SVG line icons that take the text colour */
+.ui-icon { display: block; flex: none; }
+.ic > .ui-icon, .art > .ui-icon { margin: 0 auto; }
+.ui-icon-lead { display: inline-block; vertical-align: -0.2em; margin-right: 0.4em; }
+[role="tab"] > span[data-ui-iconized], [role="menuitem"] > span[data-ui-iconized], .pn-link > span[data-ui-iconized], .pn-alert > span[data-ui-iconized] { display: inline-grid; place-items: center; vertical-align: middle; }
+.pn-kpi .lbl .ui-icon-lead, .sf-hero .facts .ui-icon-lead { color: var(--text-dim); }
+
 h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
 h1 { font-size: var(--text-2xl); }
 h2 { font-size: var(--text-xl); }

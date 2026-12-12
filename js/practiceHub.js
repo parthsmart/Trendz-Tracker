@@ -7,6 +7,7 @@
  */
 
 import { getRoleNavItems } from './navConfig.js';
+import { uiIcon } from './icons.js';
 
 /** Practice modes in display order. `id` is the NAV_CONFIG student item. */
 export const PRACTICE_MODES = Object.freeze([
@@ -38,7 +39,7 @@ function esc(str) {
  * @param {Array<{id: string, href: string}>} navItems - from getRoleNavItems('student', ...)
  */
 function tileHtml(href, icon, label) {
-  return `<a class="sh-tile" href="${esc(href)}"><span class="art" aria-hidden="true">${icon}</span><span class="nm">${esc(label)}</span></a>`;
+  return `<a class="sh-tile" href="${esc(href)}"><span class="art" aria-hidden="true">${uiIcon(icon, { size: 28 })}</span><span class="nm">${esc(label)}</span></a>`;
 }
 
 export function buildPracticeHubHtml(navItems) {
