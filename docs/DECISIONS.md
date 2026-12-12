@@ -933,3 +933,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: One database function `move_student(student, teacher, centre)`. Centre heads and vice heads change the teacher for students of their own centre; owners and directors can also change the centre (it calls `set_person_role()`, so the profiles guard, the active-centre check and the `transfer` audit row still apply). The student ends with exactly one teacher (or none); every other teacher loses them, logged in `teacher_audit_log` with `via = 'move_student'`.
 - **History**: nothing is copied or deleted. Login ID, XP, results, attendance, fees and tests are keyed by student id and follow the student; leaderboards read `profiles.centre_id`, so the student shows in the new centre at once. Past league awards keep the centre they were won in.
 - **Why one teacher**: production had no student with two teachers (checked 2026-12-12). The teacher's "Students and permissions" dialog can still give a student several teachers.
+
+### ADR-037: Masters and Grandmasters of every centre appear on every leaderboard (migration 61)
+- **Date**: 2026-12-12
+- **Context**: Every leaderboard covered one centre (Q5, migration 37). Parth asked that Master and Grandmaster level students be shown to every centre, on every centre's leaderboard, while their full profile stays with their own centre.
+- **Choice**: Only `leaderboard()` and `leaderboard_group_size()` change: the centre filter becomes "my centre, or a Master/Grandmaster of any centre". Rows from another centre carry a `centre_code` chip. Student ids stay owner/director only, so no profile links cross centres.
+- **Why not weekly-test or speed-task boards**: those rank one centre's tests and tasks, so other centres' students have nothing comparable there.

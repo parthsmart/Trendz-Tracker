@@ -58,6 +58,8 @@ export function readRow(tr) {
     name,
     value,
     level: (tr.getAttribute('data-level') || '').trim(),
+    // A Master or Grandmaster of another centre (migration 61).
+    centre: (tr.getAttribute('data-centre') || '').trim(),
     band: (tr.getAttribute('data-band') || '').trim(),
     photo,
     me: tr.getAttribute('data-is-me') === 'true',
@@ -100,6 +102,7 @@ export function buildPodiumHtml(rows, metric) {
           ${avatarFor(r)}
           <b class="lb-name">${esc(r.name)}</b>
           ${r.level ? `<span class="lb-level">${esc(r.level)}</span>` : ''}
+          ${r.centre ? `<span class="lb-level" title="From another centre">🏫 ${esc(r.centre)}</span>` : ''}
           ${r.me ? '<span class="lb-you">You</span>' : ''}
           <span class="lb-val num">${esc(r.value)}</span>
         </div>
