@@ -16,6 +16,7 @@
 - Login: `resolveLoginEmail()` in `js/auth.js` calls `login_email_for(id)` (anon may call it) so old and new IDs both work. It only answers for `@trendz.local` accounts, so real email addresses are never handed out. If the function is missing (migration not applied yet), login works as before.
 - Add-person forms (Students page, Teachers page, Centre panel, Network panel) no longer have an ID box; the toast shows the new ID after saving. The API ignores any code the browser sends (`api/_userCodes.js`).
 - Demo mode mirrors the format with `shared/userCodes.js`.
+- The migration also makes TEACH_02, TEACH_03 and TEACH_04 (Baran) teachers with default permissions; they had been added as students by mistake (confirmed by Parth 2026-12-12). Their past practice results stay.
 - Rollback: `supabase/rollbacks/58_simple_user_ids_rollback.sql` gives the old IDs back.
 - Applied and checked on staging (`trendz-tracker-staging`). Not applied to production; the owner applies it after a backup.
 - After applying on production, list old and new IDs for the centre with:

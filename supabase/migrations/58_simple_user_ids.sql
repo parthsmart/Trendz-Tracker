@@ -13,6 +13,9 @@
 --   * Every existing person gets a new ID, in the order they joined (deleted
 --     people too, so a restore still works). Their old ID moves to
 --     profiles.legacy_code and still works at login.
+--   * TEACH_02, TEACH_03 and TEACH_04 at Baran were added as students by mistake;
+--     they become teachers (confirmed by Parth 2026-12-12) before the renumbering,
+--     so they get staff IDs. Their past practice results are kept.
 --   * Sign-in emails in auth.users are NOT changed. login_email_for() turns an
 --     old or new ID into the sign-in email, for @trendz.local accounts only
 --     (real email addresses are never handed out to anonymous callers).
@@ -152,6 +155,20 @@ BEGIN
     RAISE NOTICE '58: counters already exist, skipping the renumbering.';
     RETURN;
   END IF;
+
+  -- Baran teachers that were created as students (confirmed 2026-12-12).
+  UPDATE public.profiles
+     SET role = 'teacher', level = 'Teacher'
+   WHERE role = 'student'
+     AND deleted_at IS NULL
+     AND upper(student_code) IN ('TEACH_02', 'TEACH_03', 'TEACH_04')
+     AND centre_id = (SELECT id FROM public.centres WHERE code = 'BAR');
+
+  -- Same default permissions a new teacher gets (admin_create_teacher_entry).
+  INSERT INTO public.teacher_permissions (teacher_id)
+  SELECT id FROM public.profiles
+   WHERE role = 'teacher' AND upper(student_code) IN ('TEACH_02', 'TEACH_03', 'TEACH_04')
+  ON CONFLICT (teacher_id) DO NOTHING;
 
   -- Park every current ID in legacy_code first, so a new ID can never clash
   -- with someone's old one while the loop runs.

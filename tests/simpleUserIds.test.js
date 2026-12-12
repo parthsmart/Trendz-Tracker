@@ -42,11 +42,17 @@ const BASE = `
     student_code text UNIQUE NOT NULL,
     full_name text,
     role text NOT NULL,
+    level text,
     centre_id uuid REFERENCES public.centres (id),
     created_at timestamptz NOT NULL DEFAULT now(),
     deleted_at timestamptz
   );
   GRANT SELECT ON public.profiles TO anon, authenticated;
+  CREATE TABLE public.teacher_permissions (
+    teacher_id uuid PRIMARY KEY REFERENCES public.profiles (id),
+    can_view_students boolean NOT NULL DEFAULT true,
+    can_schedule_live_classes boolean NOT NULL DEFAULT false
+  );
 
   INSERT INTO public.centres (id, code, is_default) VALUES ('${BAR}', 'BAR', true), ('${KTA}', 'KTA', false);
 `;
@@ -65,6 +71,8 @@ const PEOPLE = [
   [9, 'KOTA-1', 'student', KTA, 8, false],
   [10, 'REAL-MAIL', 'director', null, 9, false, 'someone@example.com'],
   [11, 'BAR_03', 'student', BAR, 10, false], // an old ID that looks like a new one
+  [12, 'TEACH_02', 'student', BAR, 11, false], // a teacher added as a student by mistake
+  [13, 'TEACH_03', 'student', KTA, 12, false], // same pattern in another centre: left alone
 ];
 
 async function freshDb({ withMigration = true } = {}) {
@@ -108,14 +116,28 @@ describe('migration 58: new IDs for everyone already here', () => {
       'KOTA-1': 'KTA_01', // every centre counts on its own
       'REAL-MAIL': 'TZ_02',
       BAR_03: 'BAR_06',
+      TEACH_02: 'BAR_T04', // now a teacher, so a staff ID
+      TEACH_03: 'KTA_02',
     });
     const { rows } = await db.query('SELECT prefix, last_seq FROM public.user_code_counters ORDER BY prefix');
     assert.deepEqual(rows, [
       { prefix: 'BAR_', last_seq: 6 },
-      { prefix: 'BAR_T', last_seq: 3 },
-      { prefix: 'KTA_', last_seq: 1 },
+      { prefix: 'BAR_T', last_seq: 4 },
+      { prefix: 'KTA_', last_seq: 2 },
       { prefix: 'TZ_', last_seq: 2 },
     ]);
+  });
+
+  it('TEACH_02/03/04 at Baran become teachers with default permissions; others are untouched', async () => {
+    const db = await freshDb();
+    const { rows } = await db.query(
+      `SELECT p.id, p.role, p.level, (t.teacher_id IS NOT NULL) AS has_perms, t.can_schedule_live_classes
+         FROM public.profiles p LEFT JOIN public.teacher_permissions t ON t.teacher_id = p.id
+        WHERE p.id IN ($1, $2)`, [id(12), id(13)]);
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+    assert.deepEqual(byId[id(12)], { id: id(12), role: 'teacher', level: 'Teacher', has_perms: true, can_schedule_live_classes: false });
+    assert.equal(byId[id(13)].role, 'student', 'only Baran');
+    assert.equal(byId[id(13)].has_perms, false);
   });
 
   it('running it again changes nothing', async () => {
@@ -136,7 +158,7 @@ describe('migration 58: next_user_code', () => {
   it('continues each list, pads to two digits and grows past 99', async () => {
     const db = await freshDb();
     assert.equal(await one(db, `SELECT public.next_user_code('student', '${BAR}')`), 'BAR_07');
-    assert.equal(await one(db, `SELECT public.next_user_code('teacher', '${BAR}')`), 'BAR_T04');
+    assert.equal(await one(db, `SELECT public.next_user_code('teacher', '${BAR}')`), 'BAR_T05');
     assert.equal(await one(db, `SELECT public.next_user_code('director', NULL)`), 'TZ_03');
     assert.equal(await one(db, `SELECT public.next_user_code('owner', '${BAR}')`), 'TZ_04', 'network roles ignore the centre');
     assert.equal(await one(db, `SELECT public.next_user_code('student', NULL)`), 'BAR_08', 'no centre = the default centre');

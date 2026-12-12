@@ -3,6 +3,8 @@
 -- sign-in email was made from it, so it is the only ID that works for them).
 -- Nothing is deleted: legacy_code, user_code_counters and the functions stay, so the
 -- add-person screens keep working. Sign-in emails were never changed by 58.
+-- TEACH_02/03/04 stay teachers (that was a correction, not part of the ID change);
+-- change them back with set_person_role() from the site if ever needed.
 --
 -- To apply 58 again after this rollback, first run:
 --   DELETE FROM public.user_code_counters;
