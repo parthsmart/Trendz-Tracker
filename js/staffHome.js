@@ -31,6 +31,11 @@ export function renderStaffHome(profile) {
   document.querySelectorAll('[data-staff-first-name]').forEach((el) => { el.textContent = staffFirstName(profile.full_name); });
 
   const perms = profile.role === 'teacher' ? profile.permissions || null : null;
+  // Any other block or button that needs a teacher permission (data-perm outside the tiles).
+  document.querySelectorAll('.main-content [data-perm]:not(.sf-tile)').forEach((el) => {
+    const perm = el.getAttribute('data-perm');
+    if (perms && perms[perm] === false) el.hidden = true;
+  });
   document.querySelectorAll('.sf-quick').forEach((quick) => {
     let shown = 0;
     quick.querySelectorAll('.sf-tile').forEach((tile) => {

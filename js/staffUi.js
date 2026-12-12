@@ -23,6 +23,7 @@ export function initialFor(name) {
 }
 
 function decorate(root) {
+  root.querySelectorAll(STACK_TABLES).forEach(labelStackTable);
   root.querySelectorAll('td .student-name-link:not([data-sf-av])').forEach((a) => {
     a.dataset.sfAv = '1';
     a.insertAdjacentHTML('afterbegin', `<span class="sf-av" aria-hidden="true">${initialFor(a.textContent)}</span>`);
@@ -36,6 +37,30 @@ function decorate(root) {
     const icon = STAFF_PAGE_ICONS[(a.getAttribute('href') || '').split('/').pop()] || '⚙️';
     a.insertAdjacentHTML('afterbegin', `<span class="sf-entry-ic" aria-hidden="true">${icon}</span>`);
   });
+}
+
+// Wide tables that become one card per row on phones (css/staffPages.css .sf-stack).
+const STACK_TABLES = '#students-table, #review-table, #attendance-marks-table';
+
+/** Labels each cell with its column name so a phone can show rows as cards. Exported for tests. */
+export function labelStackTable(table) {
+  if (!table) return;
+  table.classList.add('sf-stack');
+  const heads = [...(table.tHead?.rows?.[0]?.cells || [])].filter((th) => !th.hidden).map((th) => th.textContent.replace(/\s+/g, ' ').trim().replace(/\s[iⓘ]$/, ''));
+  for (const tr of table.tBodies?.[0]?.rows || []) {
+    const first = tr.cells[0];
+    const hasSel = Boolean(first && first.querySelector('input[type="checkbox"]') && !first.textContent.trim());
+    const titleIndex = hasSel ? 1 : 0;
+    [...tr.cells].forEach((td, i) => {
+      if (td.dataset.sfLabelled) return;
+      td.dataset.sfLabelled = '1';
+      if (td.colSpan > 1) { td.classList.add('sf-wide'); return; }
+      if (hasSel && i === 0) td.classList.add('sf-sel');
+      else if (i === titleIndex) td.classList.add('sf-title');
+      else if (i === tr.cells.length - 1 && (!heads[i] || /^actions?$/i.test(heads[i]))) td.classList.add('sf-actions');
+      else if (heads[i]) td.setAttribute('data-label', heads[i]);
+    });
+  }
 }
 
 /** Decorates the page now and whenever its content changes. Safe to call more than once. */

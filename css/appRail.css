@@ -186,3 +186,6 @@ body.rail-expanded .app-rail .rail-fly-link.is-current { background: var(--color
 @media (max-width: 1023.98px) {
   body.has-staff-rail .msheet-grid .msheet-link { font-size: 13.5px; padding: 12px 4px; overflow-wrap: anywhere; }
 }
+
+/* Collapsed staff rail: a thin line between groups (main pages, then More) */
+body.has-staff-rail:not(.rail-expanded) .app-rail .rail-group { display: block; height: 1px; margin: 6px 16px; padding: 0; overflow: hidden; font-size: 0; background: var(--border-hairline); }
