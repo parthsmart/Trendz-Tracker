@@ -6,6 +6,8 @@
     <title>Network — Trendz Tracker</title>
     <meta name="description" content="Owner and director panel: centres, staff, people and duel openings." />
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/staffHome.css" />
+    <link rel="stylesheet" href="/css/panels.css" />
     <script src="/theme-boot.js"></script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2563EB" />
@@ -66,77 +68,90 @@
         <div class="container">
           <div id="config-banner-placeholder"></div>
 
-          <div class="section-header-row" style="margin-bottom: var(--space-6); display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-4);">
-            <div>
-              <h1 style="margin: 0 0 var(--space-2) 0;">Network</h1>
-              <p style="font-size: var(--text-sm); margin: 0; color: var(--text-muted);">
-                Centres, staff and every person across Trendz. Signed in as <b id="network-actor-role">Owner</b>.
-              </p>
+          <section class="sf-hero" aria-labelledby="network-title">
+            <div class="who">
+              <p class="sf-eyebrow"><span id="network-actor-role">Owner</span> · All of Trendz</p>
+              <h1 id="network-title">Network</h1>
+              <div class="facts"><span>Centres, staff and every person across Trendz.</span></div>
             </div>
-            <div style="display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap;">
+            <div class="pn-hero-actions">
               <label for="network-centre-switch" class="form-label" style="margin: 0;">Viewing</label>
               <select id="network-centre-switch" class="form-select" style="width: auto; min-width: 180px;">
                 <option value="">All centres</option>
               </select>
             </div>
-          </div>
+          </section>
 
           <div id="network-error" class="banner banner-error" style="display: none;" role="alert"></div>
 
-          <section aria-label="Dashboard" style="margin-bottom: var(--space-6);">
-            <div class="stats-grid" id="network-totals"></div>
-            <div class="stats-grid" id="network-centre-cards"></div>
-          </section>
+          <div class="pn-kpis" id="network-totals" aria-label="Totals"></div>
 
-          <section class="card" aria-labelledby="network-centres-title" style="margin-bottom: var(--space-6);">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
-              <h2 id="network-centres-title" style="margin: 0; font-size: var(--text-lg);">Centres and schools</h2>
-              <button type="button" id="btn-open-create-centre" class="btn btn-primary btn-sm">+ Add centre</button>
-            </div>
-            <div class="card-body" id="network-centres-table"><div class="empty-state">Loading centres…</div></div>
-          </section>
-
-          <section class="card" aria-labelledby="network-people-title" style="margin-bottom: var(--space-6);">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
-              <div style="display: flex; align-items: center; gap: var(--space-3);">
-                <h2 id="network-people-title" style="margin: 0; font-size: var(--text-lg);">People</h2>
-                <span class="badge badge-neutral num" id="network-people-count">0</span>
-              </div>
-              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
-                <select id="network-people-role" class="form-select" style="width: auto;" aria-label="Filter by role">
-                  <option value="">Everyone</option>
-                  <option value="staff">All staff</option>
-                  <option value="owner">Owners</option>
-                  <option value="director">Directors</option>
-                  <option value="centre_head">Centre heads</option>
-                  <option value="vice_centre_head">Vice centre heads</option>
-                  <option value="teacher">Teachers</option>
-                  <option value="student">Students</option>
-                </select>
-                <input type="search" id="network-people-search" class="form-input" style="max-width: 220px;" placeholder="Search name or code…" autocomplete="off" aria-label="Search people" />
-                <button type="button" id="btn-open-create-staff" class="btn btn-primary btn-sm">+ Add staff</button>
-              </div>
-            </div>
-            <div class="card-body" id="network-people-table"><div class="empty-state">Loading people…</div></div>
-          </section>
-
-          <section class="card" aria-labelledby="network-grants-title" style="margin-bottom: var(--space-6);">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
+          <section class="card pn-card" aria-labelledby="network-centres-title">
+            <header class="pn-card-h">
               <div>
-                <h2 id="network-grants-title" style="margin: 0; font-size: var(--text-lg);">Cross-centre duels</h2>
-                <p class="form-hint" style="margin: var(--space-1) 0 0 0;">Choose which students other centres can challenge in live duels. Two centres duel only when each one is opened to the other. Top N goes by total XP.</p>
+                <h2 id="network-centres-title">Centres and schools</h2>
+                <p>Open a centre to manage its students and teachers like its head does.</p>
               </div>
-              <button type="button" id="btn-open-create-grant" class="btn btn-outline btn-sm">+ Open students for duels</button>
-            </div>
-            <div class="card-body" id="network-grants-list"><div class="empty-state">Loading…</div></div>
+              <button type="button" id="btn-open-create-centre" class="btn btn-primary btn-sm">+ Add centre</button>
+            </header>
+            <div id="network-centres-table"><div class="pn-empty">Loading centres…</div></div>
+            <div id="network-centre-cards" hidden></div>
           </section>
 
-          <section class="card" aria-labelledby="network-audit-title">
-            <div class="card-header">
-              <h2 id="network-audit-title" style="margin: 0; font-size: var(--text-lg);">Recent role and centre changes</h2>
+          <section class="card pn-card" aria-labelledby="network-people-title">
+            <header class="pn-card-h">
+              <div>
+                <h2 id="network-people-title">People <span class="pn-count num" id="network-people-count">0</span></h2>
+                <p>Change someone's role or centre, move a student, or pause an account from Manage.</p>
+              </div>
+              <button type="button" id="btn-open-create-staff" class="btn btn-primary btn-sm">+ Add staff</button>
+            </header>
+            <div class="pn-toolbar">
+              <input type="search" id="network-people-search" class="form-input" placeholder="Search name or ID…" autocomplete="off" aria-label="Search people" />
+              <div class="pn-chips" role="group" aria-label="Show" id="network-people-chips">
+                <button type="button" data-role="" aria-pressed="true">Everyone</button>
+                <button type="button" data-role="staff" aria-pressed="false">Staff</button>
+                <button type="button" data-role="centre_head" aria-pressed="false">Heads</button>
+                <button type="button" data-role="teacher" aria-pressed="false">Teachers</button>
+                <button type="button" data-role="student" aria-pressed="false">Students</button>
+              </div>
+              <select id="network-people-role" class="form-select" aria-label="Filter by role">
+                <option value="">Everyone</option>
+                <option value="staff">All staff</option>
+                <option value="owner">Owners</option>
+                <option value="director">Directors</option>
+                <option value="centre_head">Centre heads</option>
+                <option value="vice_centre_head">Vice centre heads</option>
+                <option value="teacher">Teachers</option>
+                <option value="student">Students</option>
+              </select>
             </div>
-            <div class="card-body" id="network-audit-list"><div class="empty-state">Loading…</div></div>
+            <div id="network-people-table"><div class="pn-empty">Loading people…</div></div>
           </section>
+
+          <details class="card pn-card pn-fold">
+            <summary class="pn-card-h">
+              <div>
+                <h2 id="network-grants-title">Cross-centre duels</h2>
+                <p>Choose which students other centres can challenge in live duels.</p>
+              </div>
+            </summary>
+            <div class="card-body">
+              <p class="form-hint" style="margin-top: 0;">Two centres duel only when each one is opened to the other. Top N goes by total XP.</p>
+              <button type="button" id="btn-open-create-grant" class="btn btn-outline btn-sm" style="margin-bottom: var(--space-3);">+ Open students for duels</button>
+              <div id="network-grants-list"><div class="empty-state">Loading…</div></div>
+            </div>
+          </details>
+
+          <details class="card pn-card pn-fold">
+            <summary class="pn-card-h">
+              <div>
+                <h2 id="network-audit-title">Recent role and centre changes</h2>
+                <p>Who changed what, newest first.</p>
+              </div>
+            </summary>
+            <div class="card-body" id="network-audit-list"><div class="empty-state">Loading…</div></div>
+          </details>
         </div>
       </main>
 

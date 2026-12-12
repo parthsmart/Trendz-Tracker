@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Owner / director panel made simpler, part 3 of the panels work)
+
+#### Summary
+- Admin Home (`pages/admin.html`, `js/adminOverview.js`): the hero says the real role (Owner / Director); four tappable "today" tiles (active, practised today with a bar, not practised yet, 7-day accuracy with the longest streak) replace the five stat cards; tapping a tile filters the student list. A "Centres today" card row shows practice per centre (owners/directors, only when there are 2+ centres; `centreTodayCards`). The "inactive for 3+ days" box is folded by default. Status chips (All, Practised today, Not yet today, Paused) replace the status select (kept hidden for the script). Quick tiles moved below the list.
+- Network page (`pages/network.html`, `js/network.js`): totals as tappable tiles (filter People), one card per centre with "Open centre" and a Manage menu (Edit, Suspend, Archive…), role chips on People, and a Manage menu per person (Move, Change role or centre, Pause). Cross-centre duels and the change log are folded.
+- Shared `js/panelMenu.js` (row Manage menus: one open at a time, opens upward above the phone tab bar); centre.js uses it too.
+- The admin overview table also turns into cards on phones (`#overview-table` in `STACK_TABLES`).
+- Tests: `tests/staffPanels.test.js`.
+
 ### Session: 2026-12-12 (Teacher panel made simpler, part 2 of the panels work)
 
 #### Summary
