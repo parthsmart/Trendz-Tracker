@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Design polish part 4: staff panels)
+
+#### Summary
+- Staff home headers (`.sf-hero`) and page header cards (`.sf-page-head`): plain white card with one hairline border, title in the normal text colour; no gradient, glow or thick blue bottom edge (same as the student header).
+- Stat cards on staff pages: no coloured side stripe or per-card rainbow tints (blue, green, amber, violet, pink); colour now only marks states.
+- Card headers plain; student initials avatar and active test row use the blue tokens (no violet).
+- Table rows: the Delete button is an outlined red button that only fills on hover, so it no longer shouts on every row.
+- Follow-up idea (not done): the Students table still shows five action buttons per row; the centre panel's one "Manage" menu would be calmer.
+- CSS only.
 ### Session: 2026-12-12 (Design polish part 3: student pages)
 
 #### Summary
