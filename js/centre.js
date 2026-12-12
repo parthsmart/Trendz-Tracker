@@ -19,6 +19,8 @@ import { isNetworkRole } from './roles.js';
 import { buildXlsx } from './xlsx.js';
 import { describeAudit, readActiveCentre, roleName } from './networkModel.js';
 import { formatUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
+import { renderStaffHome } from './staffHome.js';
+import { markCentreRailSection } from './appRail.js';
 import {
   PERMISSION_FIELDS,
   SETTINGS_FIELDS,
@@ -27,8 +29,9 @@ import {
   backupFileName,
   backupSheets,
   canOpenCentrePanel,
-  centreCounts,
+  centreHomeSummary,
   filterStudents,
+  lastPractisedLabel,
   panelCapabilities,
   splitPeople,
   teacherPermissions,
@@ -51,7 +54,8 @@ const state = {
   permissions: [],
   assignments: [],
   audit: [],
-  tab: 'students',
+  tab: 'home',
+  todayData: null,
   query: '',
   status: 'all',
 };
@@ -113,6 +117,17 @@ function demoPanel() {
     ...students,
   ];
   const firstStudents = students.slice(0, 3).map((s) => ({ teacher_id: 'demo-teacher-1', student_id: s.id }));
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const ago = (n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+  state.todayData = {
+    today: day,
+    students: students.map((s, i) => ({
+      id: s.id,
+      today_entries: i % 3 === 0 ? 2 : 0,
+      last_entry: i % 3 === 0 ? day : (i === 4 ? null : ago(i + 1)),
+      pending_review: i % 2,
+    })),
+  };
   return {
     centre,
     my_role: myRole,
@@ -145,6 +160,12 @@ async function loadData() {
   }
   const data = await rpc('centre_panel', { p_centre: state.centreId });
   applyPanel(data || {});
+  try {
+    // Migration 60. Without it the home simply leaves out the practice numbers.
+    state.todayData = await rpc('centre_today', { p_centre: state.centre?.id || state.centreId });
+  } catch {
+    state.todayData = null;
+  }
   state.audit = [];
   if (state.caps.audit && state.centre?.id) {
     const supabase = await getSupabase();
@@ -182,16 +203,14 @@ async function reload() {
 // Rendering
 // ---------------------------------------------------------------------------
 
-function statusBadge(p) {
-  if (p.deleted_at) return '<span class="badge badge-neutral">Deleted</span>';
-  return p.active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Inactive</span>';
-}
 
 function renderHeader() {
   const c = state.centre;
-  $('centre-title').textContent = c ? `${c.name}` : 'Centre';
+  $('centre-name').textContent = c ? c.name : 'Centre';
   $('centre-actor-role').textContent = roleName(state.myRole) || 'Staff';
   $('centre-subtitle').textContent = c ? `Code ${c.code}${c.city ? ` · ${c.city}` : ''}` : '';
+  $('centre-today').textContent = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
+  document.title = c ? `${c.name} — Trendz Tracker` : 'Centre — Trendz Tracker';
   const banner = $('centre-viewing-banner');
   if (state.network && c) {
     banner.textContent = `Viewing ${c.name} as ${roleName(state.myRole)}. Changes are recorded under your name.`;
@@ -205,29 +224,94 @@ function renderHeader() {
   }
 }
 
-function renderStats() {
-  const n = centreCounts(state.people);
-  const head = splitPeople(state.people).head;
-  const card = (label, value) => `<div class="stat-card"><div class="stat-label">${esc(label)}</div><div class="stat-value num">${esc(value)}</div></div>`;
+function initial(name) {
+  return (String(name || '').replace(/\(.*?\)/g, '').trim().match(/[A-Za-z0-9]/)?.[0] || '?').toUpperCase();
+}
+
+function whoCell(p, sub = '') {
+  return `<div class="pn-who"><span class="pn-av" aria-hidden="true">${esc(initial(p.full_name))}</span>
+    <span style="min-width: 0;"><b>${esc(p.full_name || p.student_code)}</b><small class="num">${esc(sub || p.student_code || '')}</small></span></div>`;
+}
+
+function summary() {
+  return centreHomeSummary({ people: state.people, assignments: state.assignments, todayData: state.todayData });
+}
+
+function renderHome() {
+  const sum = summary();
+  const kpi = (label, value, { sub = '', tone = '', bar = null, goto = '', filter = '' } = {}) => {
+    const tag = goto ? 'button' : 'div';
+    const attrs = goto ? ` type="button" data-goto="${goto}"${filter ? ` data-filter="${filter}"` : ''}` : '';
+    const barHtml = bar === null ? '' : `<div class="pn-bar" aria-hidden="true"><span style="width: ${Math.max(0, Math.min(100, bar))}%"></span></div>`;
+    return `<${tag} class="pn-kpi${tone ? ` is-${tone}` : ''}"${attrs}><span class="lbl">${label}</span><span class="val num">${value}</span>${barHtml}${sub ? `<span class="sub">${sub}</span>` : ''}</${tag}>`;
+  };
+  const hasToday = sum.practisedToday !== null;
+  const pct = hasToday && sum.activeStudents ? Math.round((100 * sum.practisedToday) / sum.activeStudents) : 0;
   $('centre-stats').innerHTML = [
-    card('Students', n.students),
-    card('Active students', n.activeStudents),
-    card('Teachers', n.teachers),
-    card('Head', head ? head.full_name : 'None'),
+    kpi('👥 Active students', esc(sum.activeStudents), { sub: `${esc(sum.totalStudents)} in total`, goto: 'students', filter: 'active' }),
+    hasToday
+      ? kpi('✅ Practised today', `${esc(sum.practisedToday)} <small>of ${esc(sum.activeStudents)}</small>`, { tone: pct >= 70 ? 'good' : '', bar: pct, sub: `${pct}% of active students` })
+      : kpi('🧑‍🏫 Teachers', esc(sum.teacherCards.length), { goto: 'teachers' }),
+    hasToday
+      ? kpi('⏰ Not practised', esc(sum.notPractised.length), { tone: sum.notPractised.length ? 'warn' : 'good', sub: 'Tap to see who', goto: 'students', filter: 'notpractised' })
+      : kpi('🧭 No teacher', esc(sum.unassigned.length), { tone: sum.unassigned.length ? 'warn' : '', goto: 'students', filter: 'noteacher' }),
+    hasToday
+      ? kpi('🔍 Waiting for review', esc(sum.pendingReview), { sub: 'Scores from the last 7 days' })
+      : kpi('🎖️ Head', esc(splitPeople(state.people).head?.full_name || 'None')),
   ].join('');
+
+  $('centre-alerts').innerHTML = sum.unassigned.length
+    ? `<div class="pn-alert" role="status"><span aria-hidden="true">🧭</span><span><b>${esc(sum.unassigned.length)} active student${sum.unassigned.length === 1 ? ' has' : 's have'} no teacher.</b> Give them a teacher so someone follows their practice.</span>
+        <button type="button" class="btn btn-outline btn-sm" data-goto="students" data-filter="noteacher">Show them</button></div>`
+    : '';
+
+  const np = $('centre-notpractised');
+  if (!hasToday) {
+    np.innerHTML = '<div class="pn-empty">Practice numbers will show here once the latest update is on the server.</div>';
+  } else if (!sum.notPractised.length) {
+    np.innerHTML = '<div class="pn-empty is-good">🎉 Every active student has practised today.</div>';
+  } else {
+    const max = 8;
+    np.innerHTML = `<ul class="pn-rows">${sum.notPractised.slice(0, max).map((s) => {
+      const label = lastPractisedLabel(s.last_entry, sum.day);
+      const old = !s.last_entry || (s.last_entry && label.includes('days'));
+      const teacher = sum.teacherOf.get(s.id)?.join(', ');
+      return `<li>${whoCell(s, `${s.student_code}${teacher ? ` · ${teacher}` : ' · no teacher'}`)}<span class="pn-dot${old ? ' is-warn' : ''}">${esc(label)}</span></li>`;
+    }).join('')}${sum.notPractised.length > max ? `<li class="pn-more">and ${sum.notPractised.length - max} more</li>` : ''}</ul>`;
+  }
+
+  const tc = $('centre-teachercards');
+  tc.innerHTML = sum.teacherCards.length
+    ? `<div class="pn-tcards">${sum.teacherCards.map((c) => teacherCard(c, hasToday)).join('')}</div>`
+    : '<div class="pn-empty">No teachers yet. Add one, then give them their students.</div>';
+}
+
+function teacherCard(c, hasToday) {
+  const t = c.teacher;
+  const pct = hasToday && c.students ? Math.round((100 * c.practisedToday) / c.students) : 0;
+  const meta = c.students
+    ? `${c.students} student${c.students === 1 ? '' : 's'}${hasToday ? ` · ${c.practisedToday} practised today` : ''}`
+    : '<span class="pn-warn-text">No students yet</span>';
+  return `<div class="pn-tcard${t.active ? '' : ' is-off'}">
+      <span class="pn-av" aria-hidden="true">${esc(initial(t.full_name))}</span>
+      <div style="min-width: 0;"><b>${esc(t.full_name)}</b> ${t.active ? '' : '<span class="badge badge-warning">Paused</span>'}
+        <div class="meta num">${esc(t.student_code)} · ${meta}</div>
+        ${hasToday && c.students ? `<div class="pn-bar" aria-hidden="true"><span style="width: ${pct}%"></span></div>` : ''}</div>
+      <button type="button" class="btn btn-outline btn-sm" data-action="teacher" data-id="${esc(t.id)}">Students and permissions</button>
+    </div>`;
 }
 
 function renderTabs() {
   document.querySelectorAll('[data-head-only]').forEach((el) => {
     el.hidden = !state.caps.deleteRestore;
   });
-  if (!state.caps.settings && (state.tab === 'settings' || state.tab === 'backup')) state.tab = 'students';
+  if (!state.caps.settings && (state.tab === 'settings' || state.tab === 'backup')) state.tab = 'home';
   document.querySelectorAll('#centre-tabs [data-tab]').forEach((b) => {
     const on = b.dataset.tab === state.tab;
-    b.classList.toggle('btn-primary', on);
-    b.classList.toggle('btn-ghost', !on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
   });
+  markCentreRailSection(state.tab);
   document.querySelectorAll('[data-panel]').forEach((p) => {
     p.hidden = p.dataset.panel !== state.tab;
   });
@@ -235,64 +319,88 @@ function renderTabs() {
 
 function personActions(p) {
   const caps = state.caps;
-  const b = (action, label, cls = 'btn-ghost') =>
-    `<button type="button" class="btn ${cls} btn-sm" data-action="${action}" data-id="${esc(p.id)}">${label}</button>`;
-  if (p.deleted_at) return caps.deleteRestore ? b('restore', 'Restore', 'btn-outline') : '';
-  const out = [b('edit', 'Edit'), b('password', 'Password')];
-  if (p.role === 'teacher') out.unshift(b('teacher', 'Students and permissions', 'btn-outline'));
-  out.push(p.active ? b('deactivate', 'Deactivate') : b('activate', 'Activate'));
-  if (caps.deleteRestore) out.push(b('delete', 'Delete'));
-  return out.join(' ');
+  const item = (action, label, icon, danger = false) =>
+    `<button type="button" role="menuitem" data-action="${action}" data-id="${esc(p.id)}"${danger ? ' class="is-danger"' : ''}><span aria-hidden="true">${icon}</span>${label}</button>`;
+  if (p.deleted_at) {
+    return caps.deleteRestore ? `<button type="button" class="btn btn-outline btn-sm" data-action="restore" data-id="${esc(p.id)}">Restore</button>` : '';
+  }
+  const items = [];
+  if (p.role === 'teacher') items.push(item('teacher', 'Students and permissions', '🧑‍🏫'));
+  items.push(item('edit', p.role === 'teacher' ? 'Edit name' : 'Edit name or level', '✏️'));
+  items.push(item('password', 'Reset password', '🔑'));
+  items.push('<hr />');
+  items.push(p.active ? item('deactivate', 'Pause (can\'t sign in)', '⏸️') : item('activate', 'Activate again', '▶️'));
+  if (caps.deleteRestore) items.push(item('delete', 'Delete', '🗑️', true));
+  return `<details class="pn-menu"><summary aria-label="Manage ${esc(p.full_name)}">Manage</summary><div class="pn-menu-pop" role="menu">${items.join('')}</div></details>`;
+}
+
+function statusBadge(p) {
+  if (p.deleted_at) return '<span class="badge badge-neutral">Deleted</span>';
+  return p.active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Paused</span>';
 }
 
 function renderStudents() {
+  const sum = summary();
   const { students, deleted } = splitPeople(state.people);
-  const list = filterStudents(students, { query: state.query, status: state.status });
+  if (state.status === 'notpractised' && !sum.today) state.status = 'all';
+  const list = filterStudents(students, { query: state.query, status: state.status, teacherOf: sum.teacherOf, today: sum.today });
   $('centre-students-count').textContent = String(students.length);
+  document.querySelectorAll('#centre-students-status [data-status]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.status === state.status ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-needs-today]').forEach((el) => { el.hidden = !sum.today; });
   const deletedStudents = deleted.filter((p) => p.role === 'student');
-  if (!list.length && !deletedStudents.length) {
-    $('centre-students-table').innerHTML = '<div class="empty-state">No students here yet.</div>';
+  if (!students.length && !deletedStudents.length) {
+    $('centre-students-table').innerHTML = '<div class="pn-empty">No students here yet. Add the first one with “+ Add student”.</div>';
     return;
   }
-  const row = (p) => `<tr>
-      <td class="num">${esc(p.student_code)}</td>
-      <td>${esc(p.full_name)}</td>
-      <td>${esc(p.level || '—')}</td>
-      <td>${statusBadge(p)}</td>
-      <td style="text-align: right; white-space: nowrap;">${personActions(p)}</td>
+  const practice = (p) => {
+    if (!sum.today || !p.active || p.deleted_at) return '';
+    const r = sum.today.get(p.id);
+    if (r?.today_entries > 0) return '<span class="pn-dot is-good">Today</span>';
+    const label = lastPractisedLabel(r?.last_entry, sum.day).replace('Last practised ', '');
+    return `<span class="pn-dot is-warn">${esc(label)}</span>`;
+  };
+  const row = (p) => {
+    const teacher = sum.teacherOf.get(p.id)?.join(', ');
+    return `<tr class="${p.active && !p.deleted_at ? '' : 'is-off'}">
+      <td>${whoCell(p)}</td>
+      <td data-label="Level">${esc(p.level || '—')}</td>
+      <td data-label="Teacher">${teacher ? esc(teacher) : (p.active && !p.deleted_at ? '<span class="pn-warn-text">None</span>' : '<span class="pn-muted">—</span>')}</td>
+      ${sum.today ? `<td data-label="Practice">${practice(p) || '<span class="pn-muted">—</span>'}</td>` : ''}
+      <td data-label="Status">${statusBadge(p)}</td>
+      <td class="pn-end">${personActions(p)}</td>
     </tr>`;
-  const deletedRows = state.caps.deleteRestore && deletedStudents.length
-    ? `<tr><td colspan="5" class="form-hint" style="padding-top: var(--space-4);">Deleted students</td></tr>${deletedStudents.map(row).join('')}`
+  };
+  const cols = sum.today ? 6 : 5;
+  const showDeleted = state.caps.deleteRestore && deletedStudents.length && state.status === 'all' && !state.query;
+  const deletedRows = showDeleted
+    ? `<tr class="pn-sep"><td colspan="${cols}">Deleted students</td></tr>${deletedStudents.map(row).join('')}`
     : '';
-  $('centre-students-table').innerHTML = `<div class="table-responsive"><table class="data-table">
-    <thead><tr><th>Code</th><th>Name</th><th>Level</th><th>Status</th><th></th></tr></thead>
-    <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty-state">No students match.</td></tr>'}${deletedRows}</tbody>
-  </table></div>`;
+  $('centre-students-table').innerHTML = `<table class="pn-list">
+    <thead><tr><th>Student</th><th>Level</th><th>Teacher</th>${sum.today ? '<th>Practice</th>' : ''}<th>Status</th><th class="pn-end"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>${list.map(row).join('') || `<tr><td colspan="${cols}" class="pn-empty">No students match.</td></tr>`}${deletedRows}</tbody>
+  </table>`;
 }
 
 function renderTeachers() {
+  const sum = summary();
   const { teachers, deleted } = splitPeople(state.people);
-  const counts = assignmentMap(state.assignments);
   $('centre-teachers-count').textContent = String(teachers.length);
   const deletedTeachers = deleted.filter((p) => p.role === 'teacher');
   if (!teachers.length && !deletedTeachers.length) {
-    $('centre-teachers-table').innerHTML = '<div class="empty-state">No teachers here yet.</div>';
+    $('centre-teachers-table').innerHTML = '<div class="pn-empty">No teachers here yet. Add one with “+ Add teacher”.</div>';
     return;
   }
-  const row = (p) => `<tr>
-      <td class="num">${esc(p.student_code)}</td>
-      <td>${esc(p.full_name)}</td>
-      <td class="num">${counts.get(p.id)?.size || 0}</td>
-      <td>${statusBadge(p)}</td>
-      <td style="text-align: right; white-space: nowrap;">${personActions(p)}</td>
-    </tr>`;
-  const deletedRows = state.caps.deleteRestore && deletedTeachers.length
-    ? `<tr><td colspan="5" class="form-hint" style="padding-top: var(--space-4);">Deleted teachers</td></tr>${deletedTeachers.map(row).join('')}`
+  const hasToday = sum.practisedToday !== null;
+  const cards = sum.teacherCards.map((c) => teacherCard(c, hasToday).replace(
+    /<button type="button" class="btn btn-outline btn-sm" data-action="teacher"[^>]*>Students and permissions<\/button>/,
+    `<div class="pn-tcard-actions">${c.teacher.active ? `<button type="button" class="btn btn-outline btn-sm" data-action="teacher" data-id="${esc(c.teacher.id)}">Choose students</button>` : ''}${personActions(c.teacher)}</div>`,
+  ));
+  const deletedHtml = state.caps.deleteRestore && deletedTeachers.length
+    ? `<p class="form-hint" style="margin: 0; padding: 0 18px;">Deleted teachers</p><div class="pn-tcards">${deletedTeachers.map((t) => `<div class="pn-tcard is-off"><span class="pn-av" aria-hidden="true">${esc(initial(t.full_name))}</span><div><b>${esc(t.full_name)}</b><div class="meta num">${esc(t.student_code)}</div></div>${personActions(t)}</div>`).join('')}</div>`
     : '';
-  $('centre-teachers-table').innerHTML = `<div class="table-responsive"><table class="data-table">
-    <thead><tr><th>Code</th><th>Name</th><th>Students</th><th>Status</th><th></th></tr></thead>
-    <tbody>${teachers.map(row).join('')}${deletedRows}</tbody>
-  </table></div>`;
+  $('centre-teachers-table').innerHTML = `<div class="pn-tcards pn-tcards-full">${cards.join('')}</div>${deletedHtml}`;
 }
 
 function renderStaff() {
@@ -339,7 +447,7 @@ function renderAudit() {
 
 function renderAll() {
   renderHeader();
-  renderStats();
+  renderHome();
   renderTabs();
   renderStudents();
   renderTeachers();
@@ -653,15 +761,75 @@ async function downloadBackup() {
   }
 }
 
+const TABS = ['home', 'students', 'teachers', 'staff', 'settings', 'backup'];
+
+function tabFromHash() {
+  const h = (window.location.hash || '').replace('#', '');
+  return TABS.includes(h) ? h : 'home';
+}
+
+/** Opens a section and keeps it in the address (so the side menu and Back work). */
+function goTo(tab) {
+  state.tab = TABS.includes(tab) ? tab : 'home';
+  const want = `#${state.tab}`;
+  if (window.location.hash !== want) history.replaceState(null, '', `${window.location.pathname}${window.location.search}${want}`);
+  renderTabs();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function setupListeners() {
   $('centre-tabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]');
-    if (!b) return;
-    state.tab = b.dataset.tab;
-    renderTabs();
+    if (b) goTo(b.dataset.tab);
+  });
+  $('centre-tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = [...document.querySelectorAll('#centre-tabs [data-tab]')].filter((t) => !t.hidden);
+    const i = tabs.findIndex((t) => t.dataset.tab === state.tab);
+    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    if (next) { goTo(next.dataset.tab); next.focus(); }
+  });
+  window.addEventListener('hashchange', () => {
+    const tab = tabFromHash();
+    if (tab !== state.tab) { state.tab = tab; renderTabs(); }
   });
   $('centre-students-search').addEventListener('input', (e) => { state.query = e.target.value; renderStudents(); });
-  $('centre-students-status').addEventListener('change', (e) => { state.status = e.target.value; renderStudents(); });
+  $('centre-students-status').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-status]');
+    if (!b) return;
+    state.status = b.dataset.status;
+    renderStudents();
+  });
+  document.querySelector('.main-content').addEventListener('click', (e) => {
+    const go = e.target.closest('[data-goto]');
+    if (go) {
+      if (go.dataset.filter) { state.status = go.dataset.filter; state.query = ''; $('centre-students-search').value = ''; renderStudents(); }
+      goTo(go.dataset.goto);
+      return;
+    }
+    const add = e.target.closest('[data-add]');
+    if (add) openAddModal(add.dataset.add);
+  });
+  // Row menus open upward when there is no room below (phones have a tab bar there).
+  document.querySelector('.main-content').addEventListener('toggle', (e) => {
+    const menu = e.target;
+    if (!menu.classList?.contains('pn-menu') || !menu.open) return;
+    menu.classList.remove('pn-up');
+    const pop = menu.querySelector('.pn-menu-pop');
+    const bar = document.getElementById('app-mtabs');
+    const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0;
+    const room = window.innerHeight - barH - menu.getBoundingClientRect().bottom;
+    if (pop && room < pop.offsetHeight + 12 && menu.getBoundingClientRect().top > pop.offsetHeight + 12) menu.classList.add('pn-up');
+  }, true);
+  // One row menu open at a time; clicks outside close it.
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.pn-menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('.pn-menu[open]');
+    if (open) { open.open = false; open.querySelector('summary')?.focus(); }
+  });
   $('btn-add-student').addEventListener('click', () => openAddModal('student'));
   $('btn-add-teacher').addEventListener('click', () => openAddModal('teacher'));
   $('btn-make-vice').addEventListener('click', makeVice);
@@ -682,6 +850,8 @@ function setupListeners() {
   document.querySelector('.main-content').addEventListener('click', (e) => {
     const b = e.target.closest('[data-action][data-id]');
     if (!b) return;
+    const menu = b.closest('.pn-menu');
+    if (menu) menu.open = false;
     const p = personById(b.dataset.id);
     if (!p) return;
     const action = b.dataset.action;
@@ -700,6 +870,8 @@ export async function initCentrePage() {
     return;
   }
   state.actor = profile;
+  state.tab = tabFromHash();
+  renderStaffHome(profile);
   state.network = isNetworkRole(profile.network_role || profile.role);
   state.demo = !isSupabaseConfigured();
   setupModalListeners();

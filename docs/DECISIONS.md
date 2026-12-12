@@ -926,3 +926,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Why not change the sign-in emails**: changing `auth.users` emails touches Supabase Auth internals and every session. Instead `login_email_for()` maps old or new IDs to the existing email; new people simply get `newid@trendz.local`.
 - **Trade-off**: An anonymous caller can learn whether an ID exists (IDs are sequential anyway). The function never returns real email addresses, so accounts that sign in with a real email keep using it.
 
+### ADR-036: Simpler staff panels, one shared look (css/panels.css)
+- **Date**: 2026-12-12
+- **Context**: Parth said the teacher panel is hard to use and the centre head and director panels look plain. The centre head page had no menu at all and four text links on every row.
+- **Choice**: Centre heads and vice heads get the same side menu / phone tab bar as teachers (`ROLE_LAYOUTS.centre_head` in `js/appRail.js`); the centre page's sections open by `#hash` so menu links, tabs and Back all agree. Each panel home leads with "today" numbers that are tappable, and people lists use one "Manage" menu per row that becomes a card on phones. Shared pieces live in `css/panels.css` (`pn-` classes).
+- **Why a new read-only function (`centre_today`)**: centre heads cannot read `results` rows (RLS), and they should not; the function returns only counts and dates for their own centre.
+

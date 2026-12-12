@@ -348,6 +348,13 @@ const ADMIN_SUMMARY = [
   { icon: '⚙️', name: 'Settings', text: 'Categories, rounds, targets, import and backup', state: 'full' },
 ];
 
+const CENTRE_SUMMARY = [
+  { icon: '👥', name: 'Students and teachers', text: 'Add, edit and pause people in your centre', state: 'full' },
+  { icon: '🧑‍🏫', name: 'Teachers', text: 'Assign students and set what teachers may do', state: 'full' },
+  { icon: '⚖️', name: 'Fair play and community', text: 'Check flagged scores and reports', state: 'full' },
+  { icon: '🌐', name: 'Other centres', text: 'Only the owner and directors see other centres', state: 'none' },
+];
+
 function renderAccessRows(listId, rows, labels) {
   const list = document.getElementById(listId);
   if (!list) return;
@@ -371,7 +378,8 @@ function showRoleSections(isStaff) {
 
 function renderStaffAccount(p) {
   const isAdmin = p.role === 'admin';
-  const roleLabel = isAdmin ? 'Admin' : 'Teacher';
+  const isCentre = p.role === 'centre_head' || p.role === 'vice_centre_head';
+  const roleLabel = isAdmin ? 'Admin' : (isCentre ? (p.role === 'centre_head' ? 'Centre head' : 'Vice centre head') : 'Teacher');
   const name = p.full_name || roleLabel;
   const code = p.student_code || '—';
   const active = p.active !== false;
@@ -380,7 +388,7 @@ function renderStaffAccount(p) {
   setText('account-avatar', name.trim().charAt(0).toUpperCase() || roleLabel.charAt(0));
   setText('account-name', name);
   setText('account-code', code);
-  setText('account-level-icon', isAdmin ? '🛡️' : '🧑‍🏫');
+  setText('account-level-icon', isAdmin ? '🛡️' : (isCentre ? '🏫' : '🧑‍🏫'));
   setText('account-level', roleLabel);
   const joinedFact = document.getElementById('account-joined-fact');
   if (joinedFact) joinedFact.hidden = !joined;
@@ -393,7 +401,9 @@ function renderStaffAccount(p) {
 
   const links = document.getElementById('account-hero-links');
   if (links) {
-    links.innerHTML = isAdmin
+    links.innerHTML = isCentre
+      ? '<a href="/pages/centre.html" class="btn btn-outline btn-sm">🏠 Centre home</a><a href="/pages/centre.html#students" class="btn btn-outline btn-sm">👥 Students</a>'
+      : isAdmin
       ? '<a href="/pages/admin.html" class="btn btn-outline btn-sm">🏠 Overview</a><a href="/pages/settings.html" class="btn btn-outline btn-sm">⚙️ Settings</a>'
       : '<a href="/pages/teacher.html" class="btn btn-outline btn-sm">🏠 Overview</a><a href="/pages/live-classes.html" class="btn btn-outline btn-sm">🎥 Live classes</a>';
   }
@@ -407,7 +417,12 @@ function renderStaffAccount(p) {
   setText('account-detail-status', active ? 'Active' : 'Paused');
   setText('account-detail-joined', joined || '—');
 
-  if (isAdmin) {
+  if (isCentre) {
+    setText('account-perms-source', 'Your own centre');
+    renderAccessRows('account-perms-list', CENTRE_SUMMARY, { full: 'Allowed', none: 'Off' });
+    setText('account-password-text', 'Forgot it or want a new one? Ask the owner or a director to reset it.');
+    setText('account-password-tag', '🔒 Managed by the owner');
+  } else if (isAdmin) {
     setText('account-perms-source', 'Admins can open every page');
     renderAccessRows('account-perms-list', ADMIN_SUMMARY, { full: 'Full', none: 'Off' });
     setText('account-password-text', 'Admin passwords are changed by the Trendz system owner.');
@@ -423,7 +438,7 @@ function renderStaffAccount(p) {
 }
 
 async function initAccountPage() {
-  const profile = await requireAuth(['student', 'teacher', 'admin']);
+  const profile = await requireAuth(['student', 'teacher', 'admin', 'centre_head', 'vice_centre_head']);
   if (!profile) return;
 
   if (profile.role !== 'student') {

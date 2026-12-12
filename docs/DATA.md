@@ -36,6 +36,12 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
 
 ---
 
+### 1c. Function: `centre_today(centre)` (migration 60)
+- **Purpose**: The centre head home. For each student of the centre (not deleted): `today_entries` (practice entries today, India time), `last_entry` (date of the last entry with questions) and `pending_review` (unverified entries from the last 7 days).
+- **Who may call it**: the same gate as `centre_panel()`: heads and vice heads for their own centre, owners and directors for any centre. Read only; returns counts and dates, never scores.
+
+---
+
 ### 2. Table: `categories`
 - **Purpose**: Defines championship calculation disciplines (the 24 official round disciplines, plus speed basics drills, elements, and flash anzan).
 - **Columns**:

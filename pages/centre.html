@@ -6,6 +6,8 @@
     <title>Centre — Trendz Tracker</title>
     <meta name="description" content="Centre head panel: students, teachers, vice heads, settings and backup." />
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/staffHome.css" />
+    <link rel="stylesheet" href="/css/panels.css" />
     <script src="/theme-boot.js"></script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2563EB" />
@@ -66,79 +68,114 @@
         <div class="container">
           <div id="config-banner-placeholder"></div>
 
-          <div class="section-header-row" style="margin-bottom: var(--space-5); display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-4);">
-            <div>
-              <h1 style="margin: 0 0 var(--space-2) 0;" id="centre-title">Centre</h1>
-              <p style="font-size: var(--text-sm); margin: 0; color: var(--text-muted);">
-                Signed in as <b id="centre-actor-role">Centre head</b>. <span id="centre-subtitle"></span>
-              </p>
+          <section class="sf-hero" aria-labelledby="centre-title">
+            <div class="who">
+              <p class="sf-eyebrow"><span id="centre-actor-role">Centre head</span> · <span id="centre-subtitle">Centre</span></p>
+              <h1 id="centre-title"><span data-staff-greeting>Hello</span>, <span data-staff-first-name>there</span> <span aria-hidden="true">👋</span></h1>
+              <div class="facts">
+                <span>🏫 <strong id="centre-name">Centre</strong></span>
+                <span>📅 <strong id="centre-today" class="num">—</strong></span>
+              </div>
             </div>
-            <div style="display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap;">
-              <a href="/pages/community.html" class="btn btn-ghost btn-sm">🛡️ Community</a>
-              <a href="/pages/fair-play.html" class="btn btn-ghost btn-sm">Fair play checks</a>
-              <a href="/pages/account.html" class="btn btn-ghost btn-sm">My account</a>
-              <a href="/pages/network.html" class="btn btn-outline btn-sm" id="centre-back-network" style="display: none;">Back to Network</a>
+            <div class="pn-hero-actions">
+              <a href="/pages/network.html" class="btn btn-outline btn-sm" id="centre-back-network" style="display: none;">← Back to Network</a>
+              <button type="button" class="btn btn-primary btn-sm" data-add="student">+ Add student</button>
             </div>
-          </div>
+          </section>
 
           <div id="centre-viewing-banner" class="banner banner-info" style="display: none;" role="status"></div>
           <div id="centre-error" class="banner banner-error" style="display: none;" role="alert"></div>
 
-          <section aria-label="Centre summary" style="margin-bottom: var(--space-5);">
-            <div class="stats-grid" id="centre-stats"></div>
+          <nav class="pn-tabs" role="tablist" aria-label="Centre sections" id="centre-tabs">
+            <button type="button" role="tab" data-tab="home" aria-selected="true"><span aria-hidden="true">🏠</span> Home</button>
+            <button type="button" role="tab" data-tab="students" aria-selected="false"><span aria-hidden="true">👥</span> Students <span class="pn-count num" id="centre-students-count">0</span></button>
+            <button type="button" role="tab" data-tab="teachers" aria-selected="false"><span aria-hidden="true">🧑‍🏫</span> Teachers <span class="pn-count num" id="centre-teachers-count">0</span></button>
+            <button type="button" role="tab" data-tab="staff" aria-selected="false"><span aria-hidden="true">🎖️</span> Heads</button>
+            <button type="button" role="tab" data-tab="settings" aria-selected="false" data-head-only><span aria-hidden="true">⚙️</span> Settings</button>
+            <button type="button" role="tab" data-tab="backup" aria-selected="false" data-head-only><span aria-hidden="true">💾</span> Backup</button>
+          </nav>
+
+          <!-- Home -->
+          <section data-panel="home" aria-label="Centre today">
+            <div class="pn-kpis" id="centre-stats"></div>
+            <div id="centre-alerts"></div>
+            <div class="pn-grid">
+              <section class="card pn-card" aria-labelledby="centre-notpractised-title">
+                <header class="pn-card-h">
+                  <div>
+                    <h2 id="centre-notpractised-title">Not practised today</h2>
+                    <p>Active students with no practice entry today (India time).</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-goto="students" data-filter="notpractised">See all</button>
+                </header>
+                <div id="centre-notpractised"><div class="empty-state">Loading…</div></div>
+              </section>
+              <section class="card pn-card" aria-labelledby="centre-teachercards-title">
+                <header class="pn-card-h">
+                  <div>
+                    <h2 id="centre-teachercards-title">Teachers</h2>
+                    <p>Students each teacher looks after, and how many practised today.</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-add="teacher">+ Add teacher</button>
+                </header>
+                <div id="centre-teachercards"><div class="empty-state">Loading…</div></div>
+              </section>
+            </div>
+            <nav class="pn-links" aria-label="More for this centre">
+              <a href="/pages/fair-play.html" class="pn-link"><span aria-hidden="true">⚖️</span><span><b>Fair play checks</b><small>Scores that look too fast</small></span></a>
+              <a href="/pages/community.html" class="pn-link"><span aria-hidden="true">🛡️</span><span><b>Community</b><small>Friends and reports</small></span></a>
+              <a href="/pages/account.html" class="pn-link"><span aria-hidden="true">👤</span><span><b>My account</b><small>Your sign-in details</small></span></a>
+            </nav>
           </section>
 
-          <div class="tabs" role="tablist" aria-label="Centre sections" id="centre-tabs" style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4);">
-            <button type="button" class="btn btn-sm btn-primary" role="tab" data-tab="students" aria-selected="true">Students</button>
-            <button type="button" class="btn btn-sm btn-ghost" role="tab" data-tab="teachers" aria-selected="false">Teachers</button>
-            <button type="button" class="btn btn-sm btn-ghost" role="tab" data-tab="staff" aria-selected="false">Head and vice heads</button>
-            <button type="button" class="btn btn-sm btn-ghost" role="tab" data-tab="settings" aria-selected="false" data-head-only>Settings</button>
-            <button type="button" class="btn btn-sm btn-ghost" role="tab" data-tab="backup" aria-selected="false" data-head-only>Backup and log</button>
-          </div>
-
-          <section class="card" data-panel="students" aria-labelledby="centre-students-title">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
-              <div style="display: flex; align-items: center; gap: var(--space-3);">
-                <h2 id="centre-students-title" style="margin: 0; font-size: var(--text-lg);">Students</h2>
-                <span class="badge badge-neutral num" id="centre-students-count">0</span>
+          <!-- Students -->
+          <section class="card pn-card" data-panel="students" aria-labelledby="centre-students-title" hidden>
+            <header class="pn-card-h">
+              <div>
+                <h2 id="centre-students-title">Students</h2>
+                <p>Tap Manage on a student to edit, reset their password or pause them.</p>
               </div>
-              <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
-                <select id="centre-students-status" class="form-select" style="width: auto;" aria-label="Filter by status">
-                  <option value="all">All</option>
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </select>
-                <input type="search" id="centre-students-search" class="form-input" style="max-width: 220px;" placeholder="Search name or code…" autocomplete="off" aria-label="Search students" />
-                <button type="button" id="btn-add-student" class="btn btn-primary btn-sm">+ Add student</button>
+              <button type="button" id="btn-add-student" class="btn btn-primary btn-sm">+ Add student</button>
+            </header>
+            <div class="pn-toolbar">
+              <input type="search" id="centre-students-search" class="form-input" placeholder="Search name or ID…" autocomplete="off" aria-label="Search students" />
+              <div class="pn-chips" role="group" aria-label="Show" id="centre-students-status">
+                <button type="button" data-status="all" aria-pressed="true">All</button>
+                <button type="button" data-status="active" aria-pressed="false">Active</button>
+                <button type="button" data-status="notpractised" aria-pressed="false" data-needs-today hidden>Not practised today</button>
+                <button type="button" data-status="noteacher" aria-pressed="false">No teacher</button>
+                <button type="button" data-status="inactive" aria-pressed="false">Paused</button>
               </div>
             </div>
-            <div class="card-body" id="centre-students-table"><div class="empty-state">Loading students…</div></div>
+            <div id="centre-students-table"><div class="empty-state">Loading students…</div></div>
           </section>
 
-          <section class="card" data-panel="teachers" aria-labelledby="centre-teachers-title" hidden>
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
-              <div style="display: flex; align-items: center; gap: var(--space-3);">
-                <h2 id="centre-teachers-title" style="margin: 0; font-size: var(--text-lg);">Teachers</h2>
-                <span class="badge badge-neutral num" id="centre-teachers-count">0</span>
+          <!-- Teachers -->
+          <section class="card pn-card" data-panel="teachers" aria-labelledby="centre-teachers-title" hidden>
+            <header class="pn-card-h">
+              <div>
+                <h2 id="centre-teachers-title">Teachers</h2>
+                <p>Choose each teacher's students and what they may do.</p>
               </div>
               <button type="button" id="btn-add-teacher" class="btn btn-primary btn-sm">+ Add teacher</button>
-            </div>
-            <div class="card-body" id="centre-teachers-table"><div class="empty-state">Loading teachers…</div></div>
+            </header>
+            <div id="centre-teachers-table"><div class="empty-state">Loading teachers…</div></div>
           </section>
 
-          <section class="card" data-panel="staff" aria-labelledby="centre-staff-title" hidden>
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
+          <!-- Head and vice heads -->
+          <section class="card pn-card" data-panel="staff" aria-labelledby="centre-staff-title" hidden>
+            <header class="pn-card-h">
               <div>
-                <h2 id="centre-staff-title" style="margin: 0; font-size: var(--text-lg);">Head and vice heads</h2>
-                <p class="form-hint" style="margin: var(--space-1) 0 0 0;">The centre head can make a teacher of this centre a vice head, or turn a vice head back into a teacher.</p>
+                <h2 id="centre-staff-title">Head and vice heads</h2>
+                <p>The centre head can make a teacher a vice head, or turn a vice head back into a teacher.</p>
               </div>
-              <div style="display: flex; gap: var(--space-2); align-items: center;" id="centre-vice-add" data-head-only>
-                <select id="centre-vice-candidate" class="form-select" style="width: auto; min-width: 200px;" aria-label="Teacher to make vice head"></select>
-                <button type="button" id="btn-make-vice" class="btn btn-primary btn-sm">Make vice head</button>
-              </div>
+            </header>
+            <div class="pn-toolbar" id="centre-vice-add" data-head-only>
+              <select id="centre-vice-candidate" class="form-select" aria-label="Teacher to make vice head"></select>
+              <button type="button" id="btn-make-vice" class="btn btn-primary btn-sm">Make vice head</button>
             </div>
             <div class="card-body" id="centre-staff-list"><div class="empty-state">Loading…</div></div>
-            <form id="report-email-form" class="card-body" novalidate hidden style="border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-2); max-width: 560px;">
+            <form id="report-email-form" class="card-body pn-form" novalidate hidden>
               <label for="report-email" class="form-label" style="margin: 0;">My weekly report email</label>
               <p class="form-hint" style="margin: 0;">Every Sunday evening the centre's weekly report goes to this address. Leave it empty to stop it.</p>
               <div id="report-email-error" class="banner banner-error" style="display: none;" role="alert"></div>
@@ -149,32 +186,37 @@
             </form>
           </section>
 
-          <section class="card" data-panel="settings" aria-labelledby="centre-settings-title" hidden>
-            <div class="card-header">
-              <h2 id="centre-settings-title" style="margin: 0; font-size: var(--text-lg);">Centre settings</h2>
-              <p class="form-hint" style="margin: var(--space-1) 0 0 0;">The code, type and status are set by the owner or a director.</p>
-            </div>
-            <form id="settings-form" class="card-body" novalidate style="display: flex; flex-direction: column; gap: var(--space-4); max-width: 560px;">
-              <div id="settings-form-error" class="banner banner-error" style="display: none;" role="alert"></div>
-              <div class="form-group">
-                <label for="settings-name" class="form-label">Centre name</label>
-                <input id="settings-name" class="form-input" maxlength="80" required />
+          <!-- Settings -->
+          <section class="card pn-card" data-panel="settings" aria-labelledby="centre-settings-title" hidden>
+            <header class="pn-card-h">
+              <div>
+                <h2 id="centre-settings-title">Centre settings</h2>
+                <p>The code, type and status are set by the owner or a director.</p>
               </div>
-              <div class="form-group">
-                <label for="settings-city" class="form-label">City</label>
-                <input id="settings-city" class="form-input" maxlength="80" />
+            </header>
+            <form id="settings-form" class="card-body pn-form" novalidate>
+              <div id="settings-form-error" class="banner banner-error" style="display: none;" role="alert"></div>
+              <div class="pn-form-grid">
+                <div class="form-group">
+                  <label for="settings-name" class="form-label">Centre name</label>
+                  <input id="settings-name" class="form-input" maxlength="80" required />
+                </div>
+                <div class="form-group">
+                  <label for="settings-city" class="form-label">City</label>
+                  <input id="settings-city" class="form-input" maxlength="80" />
+                </div>
+                <div class="form-group">
+                  <label for="settings-phone" class="form-label">Phone</label>
+                  <input id="settings-phone" class="form-input" maxlength="30" inputmode="tel" />
+                </div>
+                <div class="form-group">
+                  <label for="settings-email" class="form-label">Email</label>
+                  <input id="settings-email" class="form-input" maxlength="120" type="email" />
+                </div>
               </div>
               <div class="form-group">
                 <label for="settings-address" class="form-label">Address</label>
                 <input id="settings-address" class="form-input" maxlength="200" />
-              </div>
-              <div class="form-group">
-                <label for="settings-phone" class="form-label">Phone</label>
-                <input id="settings-phone" class="form-input" maxlength="30" inputmode="tel" />
-              </div>
-              <div class="form-group">
-                <label for="settings-email" class="form-label">Email</label>
-                <input id="settings-email" class="form-input" maxlength="120" type="email" />
               </div>
               <div class="form-group">
                 <label for="settings-notes" class="form-label">Notes</label>
@@ -186,21 +228,22 @@
             </form>
           </section>
 
+          <!-- Backup and log -->
           <section data-panel="backup" hidden>
-            <div class="card" style="margin-bottom: var(--space-5);">
-              <div class="card-header">
-                <h2 style="margin: 0; font-size: var(--text-lg);">Centre backup</h2>
-                <p class="form-hint" style="margin: var(--space-1) 0 0 0;">An Excel file with this centre's students, teachers and their records. Practice content and answer keys are not included. Each download is recorded.</p>
-              </div>
+            <div class="card pn-card" style="margin-bottom: var(--space-5);">
+              <header class="pn-card-h">
+                <div>
+                  <h2>Centre backup</h2>
+                  <p>An Excel file with this centre's students, teachers and their records. Practice content and answer keys are not included. Each download is recorded.</p>
+                </div>
+              </header>
               <div class="card-body">
                 <button type="button" id="btn-centre-backup" class="btn btn-primary">Download centre backup (Excel)</button>
                 <span id="centre-backup-status" class="form-hint" style="margin-left: var(--space-3);"></span>
               </div>
             </div>
-            <div class="card">
-              <div class="card-header">
-                <h2 style="margin: 0; font-size: var(--text-lg);">Recent changes in this centre</h2>
-              </div>
+            <div class="card pn-card">
+              <header class="pn-card-h"><div><h2>Recent changes in this centre</h2></div></header>
               <div class="card-body" id="centre-audit-list"><div class="empty-state">Loading…</div></div>
             </div>
           </section>

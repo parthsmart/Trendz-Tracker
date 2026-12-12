@@ -75,11 +75,13 @@ export function splitPeople(people = []) {
 }
 
 /** Student list filter: status 'all' | 'active' | 'inactive', and name / code search. */
-export function filterStudents(students = [], { query = '', status = 'all' } = {}) {
+export function filterStudents(students = [], { query = '', status = 'all', teacherOf = null, today = null } = {}) {
   const q = String(query || '').trim().toLowerCase();
   return students.filter((s) => {
     if (status === 'active' && !s.active) return false;
     if (status === 'inactive' && s.active) return false;
+    if (status === 'noteacher' && (!s.active || (teacherOf && teacherOf.get(s.id)?.length))) return false;
+    if (status === 'notpractised' && (!s.active || !today || today.get(s.id)?.today_entries > 0)) return false;
     if (!q) return true;
     return String(s.full_name || '').toLowerCase().includes(q)
       || String(s.student_code || '').toLowerCase().includes(q);
@@ -217,3 +219,88 @@ export function backupFileName(centre, now = new Date()) {
 }
 
 export const STUDENT_LEVELS = STANDARD_STUDENT_LEVELS;
+
+/**
+ * Student id -> names of the active teachers they are assigned to.
+ * @returns {Map<string, string[]>}
+ */
+export function teachersByStudent(assignments = [], people = []) {
+  const teachers = new Map(
+    (Array.isArray(people) ? people : [])
+      .filter((p) => p.role === 'teacher' && !p.deleted_at)
+      .map((p) => [p.id, p.full_name || p.student_code || 'Teacher'])
+  );
+  const out = new Map();
+  for (const a of Array.isArray(assignments) ? assignments : []) {
+    const name = teachers.get(a?.teacher_id);
+    if (!name || !a.student_id) continue;
+    if (!out.has(a.student_id)) out.set(a.student_id, []);
+    if (!out.get(a.student_id).includes(name)) out.get(a.student_id).push(name);
+  }
+  return out;
+}
+
+/** Practice rows from centre_today() keyed by student id. */
+export function todayMap(todayData) {
+  const rows = Array.isArray(todayData?.students) ? todayData.students : [];
+  return new Map(rows.filter((r) => r?.id).map((r) => [r.id, r]));
+}
+
+/** Whole days between two YYYY-MM-DD dates (b - a), or null. */
+export function daysBetween(a, b) {
+  if (!a || !b) return null;
+  const ms = Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`);
+  return Number.isFinite(ms) ? Math.round(ms / 86400000) : null;
+}
+
+/** Short words for when a student last practised. */
+export function lastPractisedLabel(lastEntry, today) {
+  if (!lastEntry) return 'Never practised';
+  const d = daysBetween(lastEntry, today);
+  if (d === null) return '';
+  if (d <= 0) return 'Practised today';
+  if (d === 1) return 'Last practised yesterday';
+  return `Last practised ${d} days ago`;
+}
+
+/**
+ * Everything the centre home shows, from the panel data and centre_today().
+ * `today` is null when practice data is not available (then practice numbers are null).
+ */
+export function centreHomeSummary({ people = [], assignments = [], todayData = null } = {}) {
+  const { students, teachers } = splitPeople(people);
+  const active = students.filter((s) => s.active);
+  const teacherOf = teachersByStudent(assignments, people);
+  const today = todayData ? todayMap(todayData) : null;
+  const day = todayData?.today || null;
+  const practised = today ? active.filter((s) => today.get(s.id)?.today_entries > 0) : null;
+  const notPractised = today
+    ? active
+      .filter((s) => !(today.get(s.id)?.today_entries > 0))
+      .map((s) => ({ ...s, last_entry: today.get(s.id)?.last_entry || null }))
+      .sort((a, b) => String(a.last_entry || '').localeCompare(String(b.last_entry || '')) || String(a.full_name).localeCompare(String(b.full_name)))
+    : null;
+  const pendingReview = today ? active.reduce((n, s) => n + (Number(today.get(s.id)?.pending_review) || 0), 0) : null;
+  const byTeacher = assignmentMap(assignments);
+  const activeIds = new Set(active.map((s) => s.id));
+  const teacherCards = teachers.map((t) => {
+    const ids = [...(byTeacher.get(t.id) || [])].filter((id) => activeIds.has(id));
+    return {
+      teacher: t,
+      students: ids.length,
+      practisedToday: today ? ids.filter((id) => today.get(id)?.today_entries > 0).length : null,
+    };
+  });
+  return {
+    day,
+    activeStudents: active.length,
+    totalStudents: students.length,
+    practisedToday: practised ? practised.length : null,
+    notPractised,
+    pendingReview,
+    unassigned: active.filter((s) => !teacherOf.get(s.id)?.length),
+    teacherCards,
+    teacherOf,
+    today,
+  };
+}
