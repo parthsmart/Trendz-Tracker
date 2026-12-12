@@ -22,6 +22,11 @@
 .pn-tabs [aria-selected="true"] .pn-count { background: rgba(255, 255, 255, .22); color: #fff; }
 
 /* KPI tiles */
+.pn-pulse { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--space-3); padding: 10px 14px; border: 1px solid var(--border-hairline); border-radius: 12px; background: var(--bg-surface); font-size: 14px; color: var(--text-main); }
+.pn-pulse[hidden] { display: none; }
+.pn-pulse-arrow { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; font-size: 12px; background: var(--bg-surface-subtle); color: var(--text-muted); flex: none; }
+.pn-pulse-arrow.is-up, .pn-pulse-change.is-up { color: var(--color-success, #15803d); }
+.pn-pulse-arrow.is-down, .pn-pulse-change.is-down { color: var(--color-danger, #b91c1c); }
 .pn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: var(--space-4); }
 .pn-kpi { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border-hairline); border-radius: 14px; background: var(--bg-surface); color: inherit; text-decoration: none; text-align: left; font: inherit; }
 button.pn-kpi, a.pn-kpi { cursor: pointer; transition: border-color var(--transition-fast), transform var(--transition-fast); }

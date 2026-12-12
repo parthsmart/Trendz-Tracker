@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { formatUserCode, isSimpleUserCode, nextFreeUserCode, userCodePrefix } from '../shared/userCodes.js';
 import { loginEmailForCode, nextUserCode } from '../api/_userCodes.js';
-import { resolveLoginEmail } from '../js/auth.js';
+import { resolveLoginEmail, loginIdCandidates } from '../js/auth.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -300,5 +300,37 @@ describe('resolveLoginEmail (js/auth.js)', () => {
     const c = client({ data: 'other@trendz.local', error: null });
     assert.equal(await resolveLoginEmail(c, 'Admin@Example.com'), 'admin@example.com');
     assert.equal(c.calls.length, 0);
+  });
+});
+
+describe('forgiving login IDs (loginIdCandidates, js/auth.js)', () => {
+  it('tries the typed ID first, then the tidy BAR_01 form', () => {
+    assert.deepEqual(loginIdCandidates('bar01'), ['bar01', 'BAR_01']);
+    assert.deepEqual(loginIdCandidates(' bar 1 '), ['bar 1', 'BAR_01']);
+    assert.deepEqual(loginIdCandidates('Bar-100'), ['Bar-100', 'BAR_100']);
+    assert.deepEqual(loginIdCandidates('bart2'), ['bart2', 'BAR_T02']);
+    assert.deepEqual(loginIdCandidates('tz1'), ['tz1', 'TZ_01']);
+    assert.deepEqual(loginIdCandidates('stud04'), ['stud04', 'STUD_04']);
+  });
+
+  it('adds nothing when the typed ID is already tidy or is not an ID shape', () => {
+    assert.deepEqual(loginIdCandidates('BAR_01'), ['BAR_01']);
+    assert.deepEqual(loginIdCandidates('bar_01'), ['bar_01']);
+    assert.deepEqual(loginIdCandidates('admin'), ['admin']);
+    assert.deepEqual(loginIdCandidates(''), []);
+  });
+
+  it('a mistyped ID still finds the account through the tidy form', async () => {
+    const calls = [];
+    const c = { rpc(fn, args) { calls.push(args.p_login); return Promise.resolve({ data: args.p_login === 'BAR_01' ? 'stud_01@trendz.local' : null, error: null }); } };
+    assert.equal(await resolveLoginEmail(c, 'bar01'), 'stud_01@trendz.local');
+    assert.deepEqual(calls, ['bar01', 'BAR_01']);
+  });
+
+  it('stops after a lookup error instead of trying more forms', async () => {
+    const calls = [];
+    const c = { rpc(fn, args) { calls.push(args.p_login); return Promise.resolve({ data: null, error: { message: 'function not found' } }); } };
+    assert.equal(await resolveLoginEmail(c, 'bar01'), 'bar01@trendz.local');
+    assert.deepEqual(calls, ['bar01']);
   });
 });

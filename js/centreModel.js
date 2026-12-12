@@ -267,16 +267,19 @@ export function lastPractisedLabel(lastEntry, today) {
  * Everything the centre home shows, from the panel data and centre_today().
  * `today` is null when practice data is not available (then practice numbers are null).
  */
-export function centreHomeSummary({ people = [], assignments = [], todayData = null } = {}) {
+export function centreHomeSummary({ people = [], assignments = [], todayData = null, pulse = null } = {}) {
   const { students, teachers } = splitPeople(people);
   const active = students.filter((s) => s.active);
   const teacherOf = teachersByStudent(assignments, people);
   const today = todayData ? todayMap(todayData) : null;
   const day = todayData?.today || null;
-  const practised = today ? active.filter((s) => today.get(s.id)?.today_entries > 0) : null;
+  // practice_pulse() (migration 65) also sees online practice (drills, Flash Anzan, duels...).
+  const pulseToday = new Set((pulse?.students || []).filter((p) => p?.today).map((p) => p.id));
+  const didToday = (id) => today?.get(id)?.today_entries > 0 || pulseToday.has(id);
+  const practised = today ? active.filter((s) => didToday(s.id)) : null;
   const notPractised = today
     ? active
-      .filter((s) => !(today.get(s.id)?.today_entries > 0))
+      .filter((s) => !didToday(s.id))
       .map((s) => ({ ...s, last_entry: today.get(s.id)?.last_entry || null }))
       .sort((a, b) => String(a.last_entry || '').localeCompare(String(b.last_entry || '')) || String(a.full_name).localeCompare(String(b.full_name)))
     : null;
@@ -288,7 +291,8 @@ export function centreHomeSummary({ people = [], assignments = [], todayData = n
     return {
       teacher: t,
       students: ids.length,
-      practisedToday: today ? ids.filter((id) => today.get(id)?.today_entries > 0).length : null,
+      practisedToday: today ? ids.filter((id) => didToday(id)).length : null,
+      pendingReview: today ? ids.reduce((n, id) => n + (Number(today.get(id)?.pending_review) || 0), 0) : null,
     };
   });
   return {

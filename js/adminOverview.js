@@ -35,6 +35,7 @@ import { showToast } from './toast.js';
 import { levelFilterOptionsHtml, matchesLevelFilter } from '../shared/levels.js';
 import { centreCellHtml, loadCentreLabels, loadStudentCentres, showsCentreColumn } from './centreColumn.js';
 import { roleLabel } from './roles.js';
+import { loadPracticePulse, weekPulse, weekPulseHtml } from './practicePulse.js';
 
 export function formatTimeIST(dateVal) {
   if (!dateVal) return 'Unavailable';
@@ -112,7 +113,17 @@ async function initAdminOverview() {
     loadMilestoneAlerts(),
     loadReportLogs(),
     checkBackupStalenessBanner(),
+    renderWeekPulse(),
   ]);
+}
+
+/** "16 of 28 students practised this week, up from 14" (practice_pulse, migration 65). */
+async function renderWeekPulse() {
+  const el = document.getElementById('overview-pulse');
+  if (!el || !isSupabaseConfigured() || isDemoMode()) return;
+  const wk = weekPulse(await loadPracticePulse(await getSupabase()));
+  el.hidden = !wk;
+  el.innerHTML = wk ? weekPulseHtml(wk) : '';
 }
 
 /**
