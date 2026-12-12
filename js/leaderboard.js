@@ -43,7 +43,8 @@ import {
   XP_PERIOD_LABELS,
   formatTaskFilterOptions,
   mapLeaderboardRows,
-  mapTaskLeaderboardRows
+  mapTaskLeaderboardRows,
+  NETWORK_LEVELS_NOTE
 } from './leaderboardView.js';
 import { setupAdminNav } from './modal.js';
 import {
@@ -638,7 +639,8 @@ function buildRowDataAttrs(row) {
   const banded = rowUsesBands(row)
     ? ` data-band="${escapeHtml(toFriendlyBand(row.rank, bandCtx.total).key)}"`
     : '';
-  return `data-name="${escapeHtml(row.display_name || '')}"${level} data-rank="${escapeHtml(row.rank)}"${banded}`;
+  const centre = row.centre_code ? ` data-centre="${escapeHtml(row.centre_code)}"` : '';
+  return `data-name="${escapeHtml(row.display_name || '')}"${level}${centre} data-rank="${escapeHtml(row.rank)}"${banded}`;
 }
 
 function buildStudentCellHtml(row) {
@@ -667,10 +669,16 @@ function buildStudentCellHtml(row) {
     ? `<span class="badge badge-neutral" style="margin-left: 8px;">You</span>`
     : '';
 
+  // A Master or Grandmaster from another centre: show which centre (no profile link).
+  const centreChipHtml = row.centre_code
+    ? `<span class="badge badge-neutral" style="margin-left: 8px;" title="From another centre">🏫 ${escapeHtml(row.centre_code)}</span>`
+    : '';
+
   return `
     <div style="display: inline-flex; align-items: center; flex-wrap: wrap;">
       ${avatar}${nameCellHtml}
       ${levelChipHtml}
+      ${centreChipHtml}
       ${youBadgeHtml}
     </div>
   `;
@@ -752,6 +760,14 @@ function renderBandBanner(rows, boardKey) {
 /**
  * Fetches and renders the active leaderboard from RPC `leaderboard()`, `weekly_test_leaderboard()`, or `todo_task_leaderboard()`.
  */
+/** Shows the "Masters and Grandmasters from every centre" line when other centres' students are listed. */
+function showNetworkNote(show) {
+  const el = document.getElementById('leaderboard-network-note');
+  if (!el) return;
+  el.textContent = NETWORK_LEVELS_NOTE;
+  el.style.display = show ? 'flex' : 'none';
+}
+
 async function loadActiveBoard() {
   if (currentBoard === 'todo' && todoTaskOptions.length === 0) {
     await syncTodoTaskFilterOptions();
@@ -759,6 +775,7 @@ async function loadActiveBoard() {
 
   persistLeaderboardState();
   updateBoardChrome();
+  showNetworkNote(false);
 
   const selectedTaskOpt = currentBoard === 'todo' ? getSelectedTaskOption() : null;
   const isTaskSpeedBoard = Boolean(selectedTaskOpt && isSpeedRankableTask(selectedTaskOpt));
@@ -975,6 +992,7 @@ async function loadActiveBoard() {
 
     if (emptyState) emptyState.style.display = 'none';
     if (tableEl) tableEl.style.display = 'table';
+    showNetworkNote(mappedRows.some((r) => r.centre_code));
 
     await prepareBands(mappedRows, effectiveScope);
     const htmlRows = [];
