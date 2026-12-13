@@ -139,6 +139,28 @@ async function saveRemote() {
   }
 }
 
+/** How often one tab pulls the saved settings from the database (ms). */
+export const PREFS_PULL_INTERVAL_MS = 10 * 60 * 1000;
+const PULL_MARK_KEY = 'tt_prefs_pulled_v1';
+
+function recentlySynced(userId) {
+  try {
+    const mark = JSON.parse(globalThis.sessionStorage?.getItem(PULL_MARK_KEY) || 'null');
+    const age = Date.now() - Number(mark?.at || 0);
+    return mark?.userId === userId && age >= 0 && age < PREFS_PULL_INTERVAL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markSynced(userId) {
+  try {
+    globalThis.sessionStorage?.setItem(PULL_MARK_KEY, JSON.stringify({ userId, at: Date.now() }));
+  } catch {
+    // private mode: pull again next page
+  }
+}
+
 /**
  * Loads the student's saved settings from the database and keeps whichever copy
  * is newer. Called once per page by guard.js after sign-in. Never throws.
@@ -148,6 +170,12 @@ export function syncPrefsForProfile(profile) {
   if (!profile?.id) return Promise.resolve(false);
   if (state.userId === profile.id && (state.synced || state.syncing)) return state.syncing || Promise.resolve(true);
   state.userId = profile.id;
+  // Pulling the saved copy once every few minutes per tab is enough: local edits are
+  // pushed on their own (scheduleRemoteSave), and each pull is a line in the API logs.
+  if (recentlySynced(profile.id)) {
+    state.synced = true;
+    return Promise.resolve(true);
+  }
   state.syncing = (async () => {
     const supabase = await getClient();
     if (!supabase) return false;
@@ -168,6 +196,7 @@ export function syncPrefsForProfile(profile) {
         await saveRemote();
       }
       state.synced = true;
+      markSynced(profile.id);
       return true;
     } catch {
       return false;

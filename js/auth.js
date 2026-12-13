@@ -8,6 +8,7 @@ import { getSupabase, DemoDB, clearStaleSupabaseSession } from './supabaseClient
 import { isDemoMode } from './demoDb.js';
 import { readProfileCache, writeProfileCache, clearProfileCache } from './profileCache.js';
 import { normalizeProfileRole } from './roles.js';
+import { cachedRpc } from './rpcCache.js';
 import { clearNotificationsCache } from './notificationBadge.js';
 import { clearAllJmcwcLocalRecovery, syncJmcwcRecoveryUserScope } from './jmcwcClient.js';
 import { loadMyAccountStatus, loginMessageFor } from './inactivity.js';
@@ -76,7 +77,10 @@ async function fetchProfileFromSupabase(supabase, userId) {
       // like a deactivated account, so every existing sign-out path applies.
       if (profile.centre_id && !['owner', 'director', 'admin'].includes(profile.role)) {
         try {
-          const { data: centreStatus, error: statusErr } = await supabase.rpc('my_centre_status');
+          const { data: centreStatus, error: statusErr } = await cachedRpc(supabase, 'my_centre_status', undefined, {
+            ttlMs: CENTRE_STATUS_TTL_MS,
+            scope: userId,
+          });
           if (!statusErr && isCentreStatusBlocked(centreStatus)) {
             profile.active = false;
             profile.centre_blocked = true;
@@ -96,6 +100,9 @@ async function fetchProfileFromSupabase(supabase, userId) {
 
   return inFlightProfilePromise;
 }
+
+/** A centre's status is re-checked at most this often per tab (ms). */
+export const CENTRE_STATUS_TTL_MS = 5 * 60 * 1000;
 
 /**
  * True when a centre status means its people may not sign in.

@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-13 (Fewer API calls for Supabase Logs Ingest)
+
+#### Summary
+- Supabase now meters Logs Ingest (5 GB a month for the whole org). On prod ~90% of log bytes are API gateway (edge) logs, one line per request, about 2.4 KB each, so the lever is fewer repeated requests.
+- `js/rpcCache.js`: sessionStorage cache (per tab) for read-only RPCs, joins simultaneous calls, never caches errors, cleared by `clearProfileCache()` (sign-out, profile edits).
+- Uses: `get_student_effective_access` 2 min (cleared by every access save; teacher student-detail view reads fresh), `my_centre_status` 5 min per user, `today_ist` 5 min (7 callers via `cachedTodayIst`). `syncPrefsForProfile` pulls `my_preferences` once per 10 min per tab (local edits still push right away).
+- Android emulator left open on staging polled ~2,000 requests an hour (lobby every 3 s); that fix is in the Android repo.
+- No migration. Tests: `tests/rpcCache.test.js`.
+
 ### Session: 2026-12-12 (Homework ticks itself off)
 
 #### Summary

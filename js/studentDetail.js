@@ -981,6 +981,7 @@ export async function openStudentAccessModal(studentProfile, staffProfile) {
       supabase,
       isDemo,
       DemoDB,
+      fresh: true,
     });
 
     if (!accessRes || !accessRes.ok) {

@@ -12,6 +12,7 @@
  */
 
 import { getSupabase, DemoDB } from './supabaseClient.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { isSupabaseConfigured } from './config.js';
 import { getISTDateString } from './stats.js';
 
@@ -207,7 +208,7 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
     (async () => {
       if (supabase) {
         try {
-          const { data, error } = await supabase.rpc('today_ist');
+          const { data, error } = await cachedTodayIst(supabase);
           if (!error && data) return String(data).trim();
         } catch {
           // fall through

@@ -9,6 +9,7 @@
  */
 
 import { normalizeProfileRole } from './roles.js';
+import { clearCachedRpc } from './rpcCache.js';
 
 export const PROFILE_CACHE_KEY = 'tt_profile_cache_v1';
 export const PROFILE_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
@@ -118,6 +119,8 @@ export function writeProfileCache(
 export function clearProfileCache(
   storage = typeof window !== 'undefined' ? window.sessionStorage : null
 ) {
+  // Short-lived RPC answers (access, centre status, today's date) go with the profile.
+  clearCachedRpc();
   if (!storage) return;
   try {
     storage.removeItem(PROFILE_CACHE_KEY);
