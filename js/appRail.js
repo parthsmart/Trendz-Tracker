@@ -139,6 +139,7 @@ const CENTRE_LAYOUT = {
     { id: 'centre-staff', href: '/pages/centre.html#staff', label: 'Head and vice heads', short: 'Heads', icon: '🎖️', group: 'Centre' },
     { id: 'centre-fair-play', href: '/pages/fair-play.html', label: 'Fair play checks', short: 'Fair play', icon: '⚖️', group: 'Watch' },
     { id: 'centre-community', href: '/pages/community.html', label: 'Community', short: 'Community', icon: '🛡️', group: 'Watch' },
+    { id: 'centre-fees', href: '/pages/fee-payments.html', label: 'Fee payments', short: 'Fees', icon: '💳', group: 'Manage' },
     { id: 'centre-settings', href: '/pages/centre.html#settings', label: 'Centre settings', short: 'Settings', icon: '⚙️', group: 'Manage', headOnly: true },
     { id: 'centre-backup', href: '/pages/centre.html#backup', label: 'Backup and log', short: 'Backup', icon: '💾', group: 'Manage', headOnly: true },
   ],
@@ -147,7 +148,7 @@ const CENTRE_LAYOUT = {
     { id: 'centre-teachers', icon: '🧑‍🏫', label: 'Teachers' },
     { id: 'centre-fair-play', icon: '⚖️', label: 'Fair play' },
   ],
-  more: ['centre-staff', 'centre-community', 'centre-settings', 'centre-backup', 'centre-account'],
+  more: ['centre-staff', 'centre-community', 'centre-fees', 'centre-settings', 'centre-backup', 'centre-account'],
 };
 ROLE_LAYOUTS.centre_head = CENTRE_LAYOUT;
 ROLE_LAYOUTS.vice_centre_head = { ...CENTRE_LAYOUT, label: 'Vice head' };
