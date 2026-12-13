@@ -24,6 +24,8 @@ import { renderStaffHome } from './staffHome.js';
 import { markCentreRailSection } from './appRail.js';
 import { setupPanelMenus } from './panelMenu.js';
 import { loadPracticePulse, weekPulse, weekPulseHtml } from './practicePulse.js';
+import { loadInactivityOverview } from './inactivity.js';
+import { demoOverview, slippingAway, slippingAwayHtml } from './slippingAway.js';
 import {
   PERMISSION_FIELDS,
   SETTINGS_FIELDS,
@@ -171,6 +173,8 @@ async function loadData() {
   }
   // Migration 65: this week vs last week (null until it is on the server).
   state.pulse = await loadPracticePulse(await getSupabase(), state.centre?.id || state.centreId);
+  // Migration 63: last practice day per student, for the "Slipping away" card.
+  state.idle = await loadInactivityOverview(state.network ? (state.centre?.id || state.centreId) : null);
   state.audit = [];
   if (state.caps.audit && state.centre?.id) {
     const supabase = await getSupabase();
@@ -242,6 +246,23 @@ function summary() {
   return centreHomeSummary({ people: state.people, assignments: state.assignments, todayData: state.todayData, pulse: state.pulse });
 }
 
+/** "Slipping away": active students with no practice for 3 to 6 days. */
+function renderSlipping() {
+  const section = $('centre-slipping');
+  const box = $('centre-slipping-list');
+  if (!section || !box) return;
+  const students = state.people.filter((p) => p.role === 'student');
+  const overview = state.demo
+    ? demoOverview(students, new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()))
+    : state.idle;
+  const list = slippingAway(overview, students);
+  const html = slippingAwayHtml(list, state.actor?.full_name);
+  section.hidden = !html;
+  box.innerHTML = html;
+  const count = $('centre-slipping-count');
+  if (count) count.textContent = String(list.length);
+}
+
 function renderHome() {
   const sum = summary();
   const kpi = (label, value, { sub = '', tone = '', bar = null, goto = '', filter = '' } = {}) => {
@@ -276,6 +297,8 @@ function renderHome() {
     ? `<div class="pn-alert" role="status"><span aria-hidden="true">🧭</span><span><b>${esc(sum.unassigned.length)} active student${sum.unassigned.length === 1 ? ' has' : 's have'} no teacher.</b> Give them a teacher so someone follows their practice.</span>
         <button type="button" class="btn btn-outline btn-sm" data-goto="students" data-filter="noteacher">Show them</button></div>`
     : '';
+
+  renderSlipping();
 
   const np = $('centre-notpractised');
   if (!hasToday) {

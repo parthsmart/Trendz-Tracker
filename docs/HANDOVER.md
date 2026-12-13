@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Slipping-away list for teachers and heads)
+
+#### Summary
+- Teacher home (`pages/teacher.html`) and centre home (`pages/centre.html`) show "Slipping away": active students with no practice for 3 to 6 days (last practice from `inactivity_overview`, migration 63), longest gap first. Each row has "WhatsApp parent" (`wa.me/?text=`, no phone stored) with a short English + Hindi message that uses first names only.
+- `js/slippingAway.js` (pure helpers + demo data), `loadInactivityOverview(centreId)` now narrows an owner's view to one centre. No migration. The card hides when nobody is slipping or the data is unavailable.
+- Tests: `tests/slippingAway.test.js`.
+
 ### Session: 2026-12-12 (Cash fees: heads record fees paid in cash)
 
 #### Summary

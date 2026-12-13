@@ -72,12 +72,15 @@ async function supabaseOrNull() {
   return getSupabase();
 }
 
-/** inactivity_overview() for the signed-in staff member, or null if unavailable. */
-export async function loadInactivityOverview() {
+/** inactivity_overview() for the signed-in staff member, or null if unavailable.
+ *  centreId (optional) narrows an owner's or director's view to one centre. */
+export async function loadInactivityOverview(centreId = null) {
   try {
     const supabase = await supabaseOrNull();
     if (!supabase) return null;
-    const { data, error } = await supabase.rpc('inactivity_overview');
+    const { data, error } = centreId
+      ? await supabase.rpc('inactivity_overview', { p_centre: centreId })
+      : await supabase.rpc('inactivity_overview');
     if (error) return null;
     return data || null;
   } catch {
