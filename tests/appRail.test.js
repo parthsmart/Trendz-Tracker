@@ -57,6 +57,7 @@ test('centre heads get their own menu; vice heads do not see settings or backup'
   assert.ok(head.byId.has('centre-settings'));
   assert.ok(head.byId.has('centre-backup'));
   assert.ok(head.byId.has('centre-fees'));
+  assert.ok(head.byId.has('centre-perks'));
   assert.deepEqual(currentIds(head), ['centre-students']);
   assert.ok(![...head.byId.keys()].some((id) => id.startsWith('student-')), 'no student pages for centre heads');
   const home = resolveRailItems({ role: 'centre_head' }, '/pages/centre.html');
