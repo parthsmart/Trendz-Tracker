@@ -33,6 +33,7 @@ import {
   buildBestsHtml,
   buildChallengeHistoryHtml,
   buildParentSummaryText,
+  buildParentShareText,
   buildSeasonHistoryHtml,
   buildStatsHtml,
   buildTitlesHtml,
@@ -124,7 +125,10 @@ function render(data) {
   const summary = buildParentSummaryText(data);
   setText('pf-parent-text', summary);
   setText('pf-parent-range', `${shortDate(data.week?.from)} – ${shortDate(data.week?.to, true)}`);
-  $('pf-parent-whatsapp').href = whatsappShareUrl(summary);
+  // With the Sunday parents switch on, the WhatsApp text also carries a Hindi version.
+  $('pf-parent-whatsapp').href = whatsappShareUrl(
+    isFeatureVisible('parents_sunday', state.viewer) ? buildParentShareText(data) : summary
+  );
 
   $('pf-photo-actions').hidden = !(own || data.can_moderate);
   $('pf-upload-label').hidden = !own;
