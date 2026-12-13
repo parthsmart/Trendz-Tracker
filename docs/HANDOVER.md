@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Night-owl mode and Sunday parents card)
+
+#### Summary
+- Migration `67_night_owl_parents_sunday.sql` adds two switches, both "Only me" first: `night_owl` and `parents_sunday` (switch rows only). Rollback deletes the rows.
+- Night-owl mode (`js/nightOwl.js`): 10 pm to 5 am India time the student home shows a calm banner with "One short round" (Basics), hides the live duels card and leaderboard/duel/arena tiles (`.night-owl` in `css/studentHome.css`). Nothing is blocked and the streak counts as usual.
+- Sunday parents card (`js/sundayParents.js`): Sunday from 4 pm India time the student home shows "This week, for parents" (from `my_profile`) with "Send to parent on WhatsApp"; Hide keeps it away until next Sunday (localStorage per date). The WhatsApp text is English then Hindi (`buildParentSummaryHindi`, `buildParentShareText` in `js/profileView.js`); the profile card uses the same bilingual text while the switch is visible. Demo mode has no `my_profile`, so the card does not show there.
+- `fullBackup.js` schema version `67_night_owl_parents_sunday`. Tests: `tests/nightOwlParents.test.js`.
+
 ### Session: 2026-12-12 (Slipping-away list for teachers and heads)
 
 #### Summary

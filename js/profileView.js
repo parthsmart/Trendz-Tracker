@@ -233,6 +233,35 @@ export function buildParentSummaryText(p) {
   return lines.join('\n');
 }
 
+/** Short Hindi version of the weekly parents summary (same numbers, plain words). */
+export function buildParentSummaryHindi(p) {
+  const profile = p?.profile || {};
+  const week = p?.week || {};
+  const name = firstName(profile.full_name);
+  const lines = [`${name} का इस हफ्ते का Trendz अबेकस सारांश`];
+  const rounds = Number(week.rounds) || 0;
+  const days = Number(week.practice_days) || 0;
+  if (!rounds) {
+    lines.push(`${name} ने इस हफ्ते अभी तक ऑनलाइन अभ्यास नहीं किया है।`);
+  } else {
+    lines.push(`• ${days} दिन अभ्यास किया (${rounds} राउंड)`);
+    const total = Number(week.total) || 0;
+    if (total > 0) {
+      const pct = Math.round((100 * (Number(week.correct) || 0)) / total);
+      lines.push(`• ${formatXp(total)} में से ${formatXp(week.correct)} सही (${pct}%)`);
+    }
+  }
+  const streak = Number(p?.streak?.current) || 0;
+  if (streak > 0) lines.push(`• लगातार ${streak} दिन से अभ्यास`);
+  lines.push(rounds >= 5 ? 'बहुत बढ़िया मेहनत, ऐसे ही जारी रखें!' : 'रोज़ थोड़ा अभ्यास बड़ा फर्क लाता है।');
+  return lines.join('\n');
+}
+
+/** English summary followed by the Hindi one, for WhatsApp. */
+export function buildParentShareText(p) {
+  return `${buildParentSummaryText(p)}\n\n${buildParentSummaryHindi(p)}`;
+}
+
 export function whatsappShareUrl(text) {
   return `https://wa.me/?text=${encodeURIComponent(String(text ?? ''))}`;
 }

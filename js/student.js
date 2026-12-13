@@ -33,6 +33,8 @@ import { renderLiveDuelHome } from './liveDuelHome.js';
 import { renderMyClassCard } from './myClassCard.js';
 import { renderFeeDueBanner } from './feeBanner.js';
 import { renderPracticeNudge } from './inactivity.js';
+import { applyNightOwl } from './nightOwl.js';
+import { renderSundayParents } from './sundayParents.js';
 import {
   renderPracticeTiles,
   renderHeroIdentity,
@@ -91,6 +93,10 @@ async function initStudentDashboard() {
     .catch((err) => console.warn('Could not load fee status:', err));
   renderPracticeNudge(document.getElementById('config-banner-placeholder'), loggedInProfile)
     .catch((err) => console.warn('Could not load practice reminder:', err));
+  applyNightOwl(document.getElementById('config-banner-placeholder'), loggedInProfile)
+    .catch((err) => console.warn('Could not set night-owl mode:', err));
+  renderSundayParents(document.getElementById('streak-card'), loggedInProfile)
+    .catch((err) => console.warn('Could not load the parents card:', err));
   renderLiveDuelHome(document.getElementById('live-duel-home'), loggedInProfile)
     .catch((err) => console.warn('Could not load live duels:', err));
   renderMyClassCard(document.getElementById('my-class-card'), loggedInProfile)

@@ -46,6 +46,8 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'dash_class_card', label: 'Class card', group: 'Home blocks', default: 'everyone', paths: [] },
   { key: 'dash_daily_challenge', label: 'Daily challenge', group: 'Home blocks', default: 'everyone', paths: [] },
   { key: 'dash_stars', label: 'Stars of the month', group: 'Home blocks', default: 'everyone', paths: [] },
+  { key: 'night_owl', label: 'Night-owl mode (10 pm to 5 am)', group: 'Comfort', default: 'owner_only', paths: [] },
+  { key: 'parents_sunday', label: 'Sunday parents card (English + Hindi)', group: 'Social', default: 'owner_only', paths: [] },
   { key: 'auto_pause_idle', label: 'Pause idle students', group: 'Students', default: 'off', paths: [] },
   // Being built now: only the owner sees them until switched to everyone.
   { key: 'fees', label: 'Fees (UPI)', group: 'Fees', default: 'owner_only', paths: ['/pages/fees.html'] },
