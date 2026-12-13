@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-13 (Public privacy policy page)
+
+#### Summary
+- New public page `/privacy.html` (vite input + `NAV_STAGE_AND_PUBLIC_ALLOWLIST`), needed for the Android app's Google Play listing. The owner confirmed the company name, parents' permission and the deletion promise (30 days, backups within a further 90).
+- The system only soft-deletes students, so that deletion promise is kept by hand for now.
+- Keep the page in step with what the site stores or sends to other companies. No migration.
+
 ### Session: 2026-12-13 (Fewer API calls for Supabase Logs Ingest)
 
 #### Summary
