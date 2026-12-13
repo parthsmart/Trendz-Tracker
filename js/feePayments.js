@@ -10,7 +10,7 @@ import { requireAuth } from './guard.js';
 import { showToast } from './toast.js';
 import { buildXlsx } from './xlsx.js';
 import { rowsToCsv } from './backupExport.js';
-import { decideFeePayment, listFeePayments, loadFeeAudit, loadFeeOverview, proofUrl, seedDemoFees } from './feesData.js';
+import { decideFeePayment, listFeePayments, loadFeeAudit, loadFeeOverview, loadPublicSettings, proofUrl, recordCashFee, seedDemoFees } from './feesData.js';
 import { esc, FEE_STYLE } from './feesUi.js';
 import { feeStatus, feeStatusLabel, formatFeeDate, formatRupees, istToday } from '../shared/fees.js';
 import { isSupabaseConfigured } from './config.js';
@@ -22,7 +22,26 @@ export const FEE_VIEWS = Object.freeze([
   { key: 'all', label: 'All claims' },
 ]);
 
-const state = { view: 'pending', claims: [], overview: [], busy: new Set(), search: '' };
+const state = { view: 'pending', claims: [], overview: [], busy: new Set(), search: '', canDecide: true, canCash: false, fee: 0, cashOpen: null };
+
+const NETWORK_ROLES = new Set(['admin', 'owner', 'director']);
+const CASH_ROLES = new Set([...NETWORK_ROLES, 'centre_head', 'vice_centre_head']);
+
+/** Owners, directors and centre (vice) heads may record a cash payment (migration 66). Exported for tests. */
+export function canRecordCash(profile) {
+  return Boolean(profile && (CASH_ROLES.has(profile.role) || CASH_ROLES.has(profile.network_role)));
+}
+
+/** Only owners and directors approve or reject UPI claims. */
+function canDecideClaims(profile) {
+  return Boolean(profile && (NETWORK_ROLES.has(profile.role) || NETWORK_ROLES.has(profile.network_role)));
+}
+
+/** "Cash · receipt R-1" or "UTR 4123…". Exported for tests. */
+export function claimPaidBy(c) {
+  if (c?.method === 'cash') return c.receipt_no ? `Cash · receipt ${c.receipt_no}` : 'Cash';
+  return `UTR ${c?.utr || ''}`;
+}
 
 const STYLE = `
 .fp-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -40,6 +59,8 @@ const STYLE = `
 .fp-reject { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .fp-reject .form-input { flex: 1 1 220px; }
 .fp-count { font-size: var(--text-sm); color: var(--text-muted); }
+.fp-cash { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding-top: 4px; }
+.fp-cash label { display: grid; gap: 4px; font-size: var(--text-sm); color: var(--text-muted); flex: 1 1 150px; }
 .fp-log { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
 .fp-log li { padding: 6px 0; border-top: 1px solid var(--border-hairline); }
 .fp-log li:first-child { border-top: 0; }
@@ -62,7 +83,8 @@ export function overviewForView(rows, view, today = istToday()) {
 export function exportRows(view, { claims, overview }, today = istToday()) {
   if (view === 'pending' || view === 'all') {
     return claims.map((c) => ({
-      student: c.student_name, code: c.student_code, centre: c.centre_name || '', amount: c.amount, utr: c.utr,
+      student: c.student_name, code: c.student_code, centre: c.centre_name || '', amount: c.amount,
+      method: c.method || 'upi', utr: c.utr || '', receipt: c.receipt_no || '',
       paid_on: c.paid_on, status: c.status, paid_until: c.paid_until || '', reason: c.reject_reason || '',
       decided_by: c.decided_by_name || '', submitted_at: c.created_at,
     }));
@@ -86,7 +108,9 @@ function claimHtml(c) {
     : c.status === 'rejected'
       ? `<span class="fee-chip fee-chip-rejected">Rejected: ${esc(c.reject_reason || '')}</span>`
       : '<span class="fee-chip fee-chip-pending">Pending check</span>';
-  const actions = c.status === 'pending'
+  const actions = c.status === 'pending' && !state.canDecide
+    ? '<div class="fp-actions"><span class="fee-note">Waiting for the owner or a director to check</span></div>'
+    : c.status === 'pending'
     ? `<div class="fp-actions">
         ${c.screenshot_path ? `<button type="button" class="btn btn-outline btn-sm" data-proof="${esc(c.screenshot_path)}">View screenshot</button>` : ''}
         <button type="button" class="btn btn-primary btn-sm" data-approve="${esc(c.id)}" ${busy ? 'disabled' : ''}>Approve</button>
@@ -102,17 +126,31 @@ function claimHtml(c) {
     <div class="fp-main">
       <b>${esc(c.student_name)} <span class="num" style="color:var(--text-muted);font-weight:500">${esc(c.student_code)}</span></b>
       <div class="fp-meta"><span>${esc(c.centre_name || 'No centre')}</span><span>${esc(formatRupees(c.amount))}</span>
-        <span>UTR <span class="fp-utr">${esc(c.utr)}</span></span><span>Paid ${esc(formatFeeDate(c.paid_on))}</span>
+        <span>${c.method === 'cash' ? esc(claimPaidBy(c)) : `UTR <span class="fp-utr">${esc(c.utr)}</span>`}</span><span>Paid ${esc(formatFeeDate(c.paid_on))}</span>
         <span>Sent ${esc(formatFeeDate(String(c.created_at || '').slice(0, 10)))}</span></div>
       <div>${statusLine}</div>
     </div>${actions}</li>`;
 }
 
+function cashFormHtml(r) {
+  const id = esc(r.student_id);
+  return `<form class="fp-cash" data-cash-form="${id}">
+      <label><span>Amount (₹)</span><input class="form-input" name="amount" type="number" min="1" max="1000000" step="1" required value="${esc(state.fee || '')}" /></label>
+      <label><span>Paid on</span><input class="form-input" name="paid_on" type="date" required max="${esc(istToday())}" value="${esc(istToday())}" /></label>
+      <label><span>Receipt no. (optional)</span><input class="form-input" name="receipt" maxlength="40" placeholder="e.g. 0142" /></label>
+      <div class="fp-actions"><button type="submit" class="btn btn-primary btn-sm" ${state.busy.has(r.student_id) ? 'disabled' : ''}>Save cash payment</button>
+        <button type="button" class="btn btn-outline btn-sm" data-cash-cancel="${id}">Cancel</button></div>
+    </form>`;
+}
+
 function studentHtml(r) {
+  const cashBtn = state.canCash && !r.pending_id
+    ? `<button type="button" class="btn btn-outline btn-sm" data-cash-open="${esc(r.student_id)}">Record cash</button>` : '';
   return `<li class="fp-item"><div class="fp-main">
       <b>${esc(r.student_name)} <span class="num" style="color:var(--text-muted);font-weight:500">${esc(r.student_code)}</span></b>
-      <div class="fp-meta"><span>${esc(r.centre_name || 'No centre')}</span>${r.level ? `<span>${esc(r.level)}</span>` : ''}</div>
-    </div><div><span class="fee-chip fee-chip-${esc(r.st.key)}">${esc(feeStatusLabel(r.st))}</span></div></li>`;
+      <div class="fp-meta"><span>${esc(r.centre_name || 'No centre')}</span>${r.level ? `<span>${esc(r.level)}</span>` : ''}${r.paid_until ? `<span>Paid until ${esc(formatFeeDate(r.paid_until))}</span>` : ''}</div>
+    </div><div class="fp-actions"><span class="fee-chip fee-chip-${esc(r.st.key)}">${esc(feeStatusLabel(r.st))}</span>${cashBtn}</div>
+    ${state.cashOpen === r.student_id ? cashFormHtml(r) : ''}</li>`;
 }
 
 function render() {
@@ -190,12 +228,31 @@ async function decide(id, approve) {
 function renderLog(rows) {
   const box = document.getElementById('fp-log');
   if (!box || !rows.length) return;
-  const label = { fee_approve: 'approved', fee_reject: 'rejected', fee_settings_update: 'changed fee settings' };
+  const label = { fee_approve: 'approved', fee_reject: 'rejected', fee_cash: 'recorded cash from', fee_settings_update: 'changed fee settings' };
   box.innerHTML = `<ul class="fp-log">${rows.map((r) => {
     const who = r.student_name ? ` ${esc(r.student_name)}${r.student_code ? ` (${esc(r.student_code)})` : ''}` : '';
-    const extra = r.action === 'fee_approve' && r.after?.paid_until ? ` · until ${esc(formatFeeDate(r.after.paid_until))}` : r.action === 'fee_reject' && r.after?.reason ? ` · ${esc(r.after.reason)}` : '';
+    const extra = (r.action === 'fee_approve' || r.action === 'fee_cash') && r.after?.paid_until ? ` · until ${esc(formatFeeDate(r.after.paid_until))}` : r.action === 'fee_reject' && r.after?.reason ? ` · ${esc(r.after.reason)}` : '';
     return `<li><b>${esc(r.actor_name || 'Someone')}</b> ${esc(label[r.action] || r.action)}${who}${extra} <span class="fee-note" style="display:inline">· ${esc(new Date(r.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }))}</span></li>`;
   }).join('')}</ul>`;
+}
+
+async function saveCash(studentId, form) {
+  if (state.busy.has(studentId)) return;
+  const amount = Number(form.elements.amount.value);
+  const paidOn = form.elements.paid_on.value;
+  const receiptNo = form.elements.receipt.value.trim();
+  state.busy.add(studentId);
+  try {
+    const row = await recordCashFee({ studentId, amount, paidOn, receiptNo });
+    showToast('success', `Cash payment saved. Paid until ${formatFeeDate(row?.paid_until)}.`);
+    state.cashOpen = null;
+    await reload();
+  } catch (err) {
+    showToast('error', err?.message || 'Could not save the cash payment.');
+  } finally {
+    state.busy.delete(studentId);
+    render();
+  }
 }
 
 async function reload() {
@@ -227,11 +284,24 @@ function wire() {
       const url = await proofUrl(t.dataset.proof);
       if (url) window.open(url, '_blank', 'noopener');
       else showToast('error', 'Could not open the screenshot.');
+    } else if (t.dataset.cashOpen) {
+      state.cashOpen = t.dataset.cashOpen;
+      render();
+      document.querySelector(`[data-cash-form="${CSS.escape(state.cashOpen)}"] input[name="amount"]`)?.focus();
+    } else if (t.dataset.cashCancel) {
+      state.cashOpen = null;
+      render();
     } else if (t.id === 'fp-csv') {
       exportView('csv');
     } else if (t.id === 'fp-xlsx') {
       exportView('xlsx').catch(() => showToast('error', 'Could not make the Excel file.'));
     }
+  });
+  root.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-cash-form]');
+    if (!form) return;
+    e.preventDefault();
+    saveCash(form.dataset.cashForm, form);
   });
   root.addEventListener('input', (e) => {
     if (e.target.id !== 'fp-search') return;
@@ -245,8 +315,12 @@ function wire() {
 }
 
 export async function initFeePaymentsPage() {
-  const profile = await requireAuth(['admin']);
+  const profile = await requireAuth(['admin', 'centre_head', 'vice_centre_head']);
   if (!profile) return;
+  state.canDecide = canDecideClaims(profile);
+  state.canCash = canRecordCash(profile);
+  if (!state.canDecide) state.view = 'due';
+  loadPublicSettings().then((s) => { state.fee = s?.annual_amount || 0; }).catch(() => {});
   const style = document.createElement('style');
   style.textContent = FEE_STYLE + STYLE;
   document.head.appendChild(style);

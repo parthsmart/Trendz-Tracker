@@ -11,6 +11,7 @@ import { getSupabase } from './supabaseClient.js';
 import { DemoDB } from './demoDb.js';
 import {
   DEFAULT_ANNUAL_FEE,
+  addDays,
   addOneYear,
   isValidUpiId,
   istToday,
@@ -53,6 +54,7 @@ function demoRole() {
 }
 const demoIsOwner = () => ['owner', 'admin'].includes(demoRole());
 const demoIsNetwork = () => ['owner', 'admin', 'director'].includes(demoRole());
+const demoIsFeeStaff = () => demoIsNetwork() || ['centre_head', 'vice_centre_head'].includes(demoRole());
 
 function denied(msg) {
   return new Error(msg);
@@ -240,7 +242,7 @@ function demoStudentsById() {
 
 export async function listFeePayments(status = 'pending') {
   if (!isSupabaseConfigured()) {
-    if (!demoIsNetwork()) throw denied('Only the owner or a director can see fee payments.');
+    if (!demoIsFeeStaff()) throw denied('Only the owner or a director can see fee payments.');
     const students = demoStudentsById();
     return demoRead().payments
       .filter((p) => status === 'all' || p.status === status)
@@ -253,7 +255,7 @@ export async function listFeePayments(status = 'pending') {
 
 export async function loadFeeOverview() {
   if (!isSupabaseConfigured()) {
-    if (!demoIsNetwork()) throw denied('Only the owner or a director can see fee payments.');
+    if (!demoIsFeeStaff()) throw denied('Only the owner or a director can see fee payments.');
     const pays = demoRead().payments;
     return (DemoDB.getStudents?.() || []).filter((s) => s.active !== false).map((s) => {
       const mine = pays.filter((p) => p.student_id === s.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -294,6 +296,38 @@ export async function decideFeePayment(id, approve, reason = '') {
   const row = await rpc('fee_decide', { p_id: id, p_approve: Boolean(approve), p_reason: why || null });
   if (approve) sendFeeEmail({ kind: 'receipt', id }).catch(() => {});
   return row;
+}
+
+/**
+ * Records a fee paid in cash (migration 66: fee_record_cash). Saved as approved straight away.
+ * Returns { id, status, method, period_start, paid_until }.
+ */
+export async function recordCashFee({ studentId, amount, paidOn, receiptNo = '' }) {
+  const amt = Number(amount);
+  if (!Number.isInteger(amt) || amt < 1 || amt > 1000000) throw new Error('Enter an amount between 1 and 10,00,000 rupees.');
+  const day = String(paidOn || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > istToday() || day < addDays(istToday(), -400)) {
+    throw new Error('Enter the day the cash was paid (not in the future, at most about a year ago).');
+  }
+  const receipt = String(receiptNo || '').trim();
+  if (receipt.length > 40) throw new Error('The receipt number is too long (40 characters at most).');
+  if (!isSupabaseConfigured()) {
+    if (!demoIsFeeStaff()) throw denied('Only the owner, a director or a centre head can record fees.');
+    const s = demoRead();
+    if (s.payments.some((p) => p.student_id === studentId && p.status === 'pending')) {
+      throw new Error('This student has a UPI payment waiting for a check. It must be approved or rejected first.');
+    }
+    const prev = s.payments.filter((x) => x.student_id === studentId && x.status === 'approved').map((x) => x.paid_until).sort().pop() || null;
+    const next = nextPaidUntil(paidOn, prev);
+    const row = { id: `fee-${randomName()}`, student_id: studentId, amount: amt, utr: null, method: 'cash', receipt_no: receipt || null,
+      paid_on: paidOn, screenshot_path: null, status: 'approved', reject_reason: null, period_start: next.periodStart,
+      paid_until: next.paidUntil, created_at: new Date().toISOString(), decided_at: new Date().toISOString() };
+    s.payments.push(row);
+    s.audit.unshift({ at: row.created_at, actor_name: 'You', action: 'fee_cash', student_name: demoStudentsById().get(studentId)?.full_name, after: { paid_until: row.paid_until } });
+    demoWrite(s);
+    return row;
+  }
+  return rpc('fee_record_cash', { p_student: studentId, p_amount: amt, p_paid_on: paidOn, p_receipt_no: receipt || null });
 }
 
 export async function loadFeeAudit(limit = 30) {

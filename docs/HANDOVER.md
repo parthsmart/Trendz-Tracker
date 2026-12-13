@@ -8,6 +8,16 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Cash fees: heads record fees paid in cash)
+
+#### Summary
+- Migration `66_cash_fees.sql`: `fee_payments` gets `method` ('upi' default | 'cash'), `receipt_no` (up to 40 chars) and `recorded_by`. `utr` may be empty, but only for cash (`fee_payments_method_utr_check`: UPI keeps the 12-digit rule).
+- `fee_record_cash(student, amount, paid_on, receipt_no)`: owner, director, centre head or vice head (own centre only) records an approved cash payment. Amount 1 to 10 lakh, date not in the future and within 400 days, refused while the student has a UPI claim waiting for a check. Paid-until moves one year like `fee_decide`. Audited in `role_audit` as `fee_cash`.
+- `fee_payments_list` (now also returns method and receipt_no) and `fee_overview` are open to heads and vice heads for their own centre (`fee_staff_centre()`). Approving or rejecting UPI claims stays owner/director only.
+- Fee payments page (`js/feePayments.js`): "Record cash" on Due and Paid rows (amount, paid on, receipt). Heads see "Waiting for the owner or a director to check" instead of Approve/Reject. Exports carry method, UTR and receipt. Centre rail gets "Fee payments" (head and vice head).
+- `fullBackup.js` schema version `66_cash_fees`. Rollback in `supabase/rollbacks/66_cash_fees_rollback.sql` (keeps the columns and cash rows).
+- Tests: `tests/cashFees.test.js` (PGlite + page helpers), `tests/appRail.test.js`.
+
 ### Session: 2026-12-12 (Quick wins: forgiving login IDs, weak-spot tile, this week vs last week)
 
 #### Summary
