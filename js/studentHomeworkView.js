@@ -14,6 +14,8 @@ import {
   fetchStudentHomework,
   submitHomeworkCompletion,
   formatHomeworkTypeLabel,
+  autoCreditHint,
+  isAutoCreditOn,
 } from './homeworkData.js';
 import { showToast } from './toast.js';
 
@@ -84,6 +86,7 @@ export function renderHomeworkItemHtml(item) {
     duration_seconds: item.duration_seconds || item.settings?.duration_seconds,
   };
   const practiceLink = getPracticeLinkForActivity(item.activity_type, mergedSettings, item.id);
+  const autoHint = !isDone && isAutoCreditOn() ? autoCreditHint(item.activity_type) : '';
 
   let actionHtml = '';
   if (isDone) {
@@ -149,6 +152,7 @@ export function renderHomeworkItemHtml(item) {
                 </div>`
               : ''
           }
+          ${autoHint ? `<div class="hw-auto-hint" style="font-size: var(--text-xs); color: #047857; margin-bottom: 6px;">${escapeHtml(autoHint)}</div>` : ''}
 
           <div style="display: flex; align-items: center; gap: var(--space-3); font-size: 11px; color: var(--text-dim);">
             <span>Progress: <strong class="num">${current} of ${required}</strong> completed</span>

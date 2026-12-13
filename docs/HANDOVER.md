@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Homework ticks itself off)
+
+#### Summary
+- Migration `69_homework_auto_credit.sql`: switch `homework_auto` (Only me first) and `homework_auto_credit()` (student's own call). It credits Basics and Flash practice the student already finished (not only sessions started from the homework card): same category and at least the assigned length for Basics, same digits/count/mode/speed for Flash, saved result present, started between assigned and due date, never credited to any homework and not bound to another. History entries carry `"auto": true`. Elements, Memoriad, Main Round and paper homework are unchanged.
+- `js/homeworkData.js`: `autoCreditHomework()` runs once per page before homework loads; the homework card shows "Practice with these settings counts automatically" while it is on.
+- Rollback drops the function and switch (credited rows stay). Tests: `tests/homeworkAutoCredit.test.js`.
+
 ### Session: 2026-12-12 (Weekly tests: repeat last test next week)
 
 #### Summary
