@@ -17,6 +17,7 @@
  */
 
 import { renderStaffHome } from './staffHome.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { isSupabaseConfigured } from './config.js';
 import { isDemoMode } from './demoDb.js';
 import { requireAuth } from './guard.js';
@@ -560,7 +561,7 @@ async function loadOverviewData() {
         const [istRes, overviewRes, actRes, resRes, roundsRes, weeklyRes] = await Promise.all([
           (async () => {
             try {
-              return await supabase.rpc('today_ist');
+              return await cachedTodayIst(supabase);
             } catch {
               return { data: null };
             }

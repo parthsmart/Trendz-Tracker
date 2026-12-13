@@ -19,6 +19,7 @@
  */
 
 import { isSupabaseConfigured } from './config.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { isDemoMode } from './demoDb.js';
 import { requireAuth } from './guard.js';
 import { isFlatRound } from './roundType.js';
@@ -139,7 +140,7 @@ async function loadCurrentSeriesAndToday() {
   if (isSupabaseConfigured()) {
     const supabase = await getSupabase();
     const [todayRes, seriesRes] = await Promise.all([
-      supabase.rpc('today_ist'),
+      cachedTodayIst(supabase),
       supabase
         .from('round_series')
         .select('*')
