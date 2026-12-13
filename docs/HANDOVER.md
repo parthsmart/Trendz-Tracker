@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Class perks for coins)
+
+#### Summary
+- Migration `68_class_perks.sql`: reward items and requests get `currency` ('xp' | 'coins'; new items are coins). Coin perks are paid through `student_coin_ledger` (reason `reward`, ref `reward:<id>`; the ledger guard refuses an overdraft) and refunded on cancel or reject (`refund`, once per request). `reward_balance` (XP) counts XP requests only.
+- Seven ready-made perks for every centre (40 to 200 coins; median practising student earns about 40 coins a week), behind the new `class_perks` switch (Only me first).
+- Centre heads and vice heads run the shop for their centre (`reward_staff_centre`): add perks (stamped with their centre), edit only their own, see and decide their students' requests. Assigned teachers may mark given/rejected (`reward_can_decide`). Owners and directors see everything.
+- Arena Rewards tab (`js/arena.js`, `js/arenaView.js`): coins wallet, "N coins to go", coin labels; staff view for heads, shared perks not editable by heads. Centre rail gets "Class perks" (`/pages/arena.html#rewards`). Demo mode has no reward data.
+- Rollback hides coin items, drops the switch and helpers, restores the old functions; keeps rows. Tests: `tests/classPerks.test.js`.
+
 ### Session: 2026-12-12 (Night-owl mode and Sunday parents card)
 
 #### Summary

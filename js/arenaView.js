@@ -188,37 +188,59 @@ export const REWARD_STATUS_LABELS = Object.freeze({
   cancelled: '↩ Cancelled (XP returned)',
 });
 
+/** 'coins' for class perks (migration 68), 'XP' for older items. */
+export function currencyLabel(currency) {
+  return currency === 'coins' ? 'coins' : 'XP';
+}
+
+function statusLabel(r) {
+  const label = REWARD_STATUS_LABELS[r.status] || r.status;
+  return r.currency === 'coins' ? label.replace('XP returned', 'coins returned') : label;
+}
+
 export function buildRewardShopHtml(shop) {
   if (!shop) return '<p class="ar-dim">Could not load the reward shop right now.</p>';
   const items = Array.isArray(shop.items) ? shop.items : [];
   const balance = Number(shop.balance) || 0;
-  let html = `<div class="ar-wallet"><div><span class="ar-dim">XP to spend</span><b>${formatXp(balance)}</b></div>`
-    + `<div><span class="ar-dim">Earned since Nov 2026</span><b>${formatXp(shop.earned)}</b></div>`
-    + `<div><span class="ar-dim">Spent</span><b>${formatXp(shop.spent)}</b></div></div>`
-    + '<p class="ar-dim">Spending XP never lowers your level, tier or place on the leaderboard.</p>';
+  const coins = Number(shop.coins) || 0;
+  const hasPerks = items.some((i) => i.currency === 'coins');
+  const hasXp = items.some((i) => i.currency !== 'coins') || !hasPerks;
+  let html = '<div class="ar-wallet">';
+  if (hasPerks) html += `<div><span class="ar-dim">Coins to spend</span><b>${formatXp(coins)}</b></div>`;
+  if (hasXp) {
+    html += `<div><span class="ar-dim">XP to spend</span><b>${formatXp(balance)}</b></div>`
+      + `<div><span class="ar-dim">Earned since Nov 2026</span><b>${formatXp(shop.earned)}</b></div>`
+      + `<div><span class="ar-dim">Spent</span><b>${formatXp(shop.spent)}</b></div>`;
+  }
+  html += '</div>';
+  html += hasPerks
+    ? '<p class="ar-dim">Class perks are paid in coins and handed out by your teacher in class. Practice earns coins.</p>'
+    : '<p class="ar-dim">Spending XP never lowers your level, tier or place on the leaderboard.</p>';
   if (!items.length) {
     html += '<p class="ar-dim">No rewards in the shop yet — your trainer will add some soon.</p>';
   } else {
     html += `<ul class="ar-shop">${items.map((i) => {
+      const unit = currencyLabel(i.currency);
+      const have = i.currency === 'coins' ? coins : balance;
       const out = i.stock !== null && i.stock !== undefined && Number(i.stock) <= 0;
-      const short = Math.max(0, Number(i.cost) - balance);
+      const short = Math.max(0, Number(i.cost) - have);
       const button = !shop.can_request
         ? ''
         : out
           ? '<button type="button" class="btn btn-outline btn-sm" disabled>Out of stock</button>'
           : short > 0
-            ? `<button type="button" class="btn btn-outline btn-sm" disabled>${formatXp(short)} XP to go</button>`
-            : `<button type="button" class="btn btn-primary btn-sm" data-reward="${esc(i.id)}" data-reward-name="${esc(i.name)}" data-reward-cost="${esc(i.cost)}">Get it</button>`;
+            ? `<button type="button" class="btn btn-outline btn-sm" disabled>${formatXp(short)} ${unit} to go</button>`
+            : `<button type="button" class="btn btn-primary btn-sm" data-reward="${esc(i.id)}" data-reward-name="${esc(i.name)}" data-reward-cost="${esc(i.cost)}" data-reward-unit="${esc(unit)}">Get it</button>`;
       return `<li><span class="ar-shop-ic" aria-hidden="true">${esc(i.icon)}</span><b>${esc(i.name)}</b>`
         + (i.description ? `<span class="ar-dim">${esc(i.description)}</span>` : '')
-        + `<span class="ar-cost">${formatXp(i.cost)} XP${i.stock !== null && i.stock !== undefined ? ` · ${formatXp(i.stock)} left` : ''}</span>${button}</li>`;
+        + `<span class="ar-cost">${formatXp(i.cost)} ${unit}${i.stock !== null && i.stock !== undefined ? ` · ${formatXp(i.stock)} left` : ''}</span>${button}</li>`;
     }).join('')}</ul>`;
   }
   const reds = Array.isArray(shop.redemptions) ? shop.redemptions : [];
   if (reds.length) {
     html += `<h3 class="ar-h3">My rewards</h3><ul class="ar-reds">${reds.map((r) =>
-      `<li><span aria-hidden="true">${esc(r.icon)}</span><b>${esc(r.name)}</b><span class="ar-dim">${formatXp(r.cost)} XP · ${esc(shortDay(r.requested_at))}</span>`
-      + `<span class="ar-red-status">${esc(REWARD_STATUS_LABELS[r.status] || r.status)}${r.note ? ` — ${esc(r.note)}` : ''}</span>`
+      `<li><span aria-hidden="true">${esc(r.icon)}</span><b>${esc(r.name)}</b><span class="ar-dim">${formatXp(r.cost)} ${currencyLabel(r.currency)} · ${esc(shortDay(r.requested_at))}</span>`
+      + `<span class="ar-red-status">${esc(statusLabel(r))}${r.note ? ` — ${esc(r.note)}` : ''}</span>`
       + (r.status === 'requested' && shop.can_request ? `<button type="button" class="btn btn-outline btn-sm" data-reward-cancel="${esc(r.id)}">Cancel</button>` : '')
       + '</li>').join('')}</ul>`;
   }
@@ -230,21 +252,29 @@ export function buildRewardAdminHtml(admin) {
   const items = Array.isArray(admin.items) ? admin.items : [];
   const requests = Array.isArray(admin.requests) ? admin.requests : [];
   const waiting = requests.filter((r) => r.status === 'requested');
-  let html = `<h3 class="ar-h3">Requests waiting (${formatXp(waiting.length)})</h3>`;
+  let html = '';
+  if (admin.perks === false) {
+    html += '<p class="ar-dim">Class perks are switched off for students right now (Feature switches, "Class perks for coins").</p>';
+  }
+  html += `<h3 class="ar-h3">Requests waiting (${formatXp(waiting.length)})</h3>`;
   html += waiting.length
     ? `<ul class="ar-reds">${waiting.map((r) =>
       `<li><span aria-hidden="true">${esc(r.icon)}</span><b>${esc(r.name)}</b>`
       + `<span>${esc(r.student_name || '')}${r.student_code ? ` · ${esc(r.student_code)}` : ''}${r.level ? ` · ${esc(r.level)}` : ''}</span>`
-      + `<span class="ar-dim">${formatXp(r.cost)} XP · ${esc(shortDay(r.requested_at))}</span>`
+      + `<span class="ar-dim">${formatXp(r.cost)} ${currencyLabel(r.currency)} · ${esc(shortDay(r.requested_at))}</span>`
       + `<span class="ar-red-actions"><button type="button" class="btn btn-primary btn-sm" data-decide="given" data-id="${esc(r.id)}">Mark given</button>`
       + `<button type="button" class="btn btn-outline btn-sm" data-decide="rejected" data-id="${esc(r.id)}">Reject</button></span></li>`).join('')}</ul>`
     : '<p class="ar-dim">No requests waiting.</p>';
   html += '<h3 class="ar-h3">Shop items</h3>';
   html += items.length
-    ? `<ul class="ar-shop ar-shop-admin">${items.map((i) =>
-      `<li class="${i.active ? '' : 'is-off'}"><span class="ar-shop-ic" aria-hidden="true">${esc(i.icon)}</span><b>${esc(i.name)}</b>`
-      + `<span class="ar-cost">${formatXp(i.cost)} XP · ${i.stock === null || i.stock === undefined ? 'unlimited' : `${formatXp(i.stock)} left`} · ${formatXp(i.given)} given${i.active ? '' : ' · hidden'}</span>`
-      + `<button type="button" class="btn btn-outline btn-sm" data-edit-item="${esc(i.id)}">Edit</button></li>`).join('')}</ul>`
+    ? `<ul class="ar-shop ar-shop-admin">${items.map((i) => {
+      const editable = i.can_edit !== false;
+      const where = admin.network === false && !i.centre_id ? ' · All centres' : '';
+      return `<li class="${i.active ? '' : 'is-off'}"><span class="ar-shop-ic" aria-hidden="true">${esc(i.icon)}</span><b>${esc(i.name)}</b>`
+        + `<span class="ar-cost">${formatXp(i.cost)} ${currencyLabel(i.currency)} · ${i.stock === null || i.stock === undefined ? 'unlimited' : `${formatXp(i.stock)} left`} · ${formatXp(i.given)} given${i.active ? '' : ' · hidden'}${where}</span>`
+        + (editable ? `<button type="button" class="btn btn-outline btn-sm" data-edit-item="${esc(i.id)}">Edit</button>` : '')
+        + '</li>';
+    }).join('')}</ul>`
     : '<p class="ar-dim">No items yet. Add the first reward below.</p>';
   const done = requests.filter((r) => r.status !== 'requested').slice(0, 30);
   if (done.length) {
@@ -266,7 +296,7 @@ export function parseRewardItemForm(raw) {
   if (!name || name.length > 60) return { ok: false, error: 'Give the reward a name (up to 60 letters).' };
   if (description.length > 140) return { ok: false, error: 'Keep the description under 140 letters.' };
   if ([...icon].length > 4) return { ok: false, error: 'Use one emoji for the icon.' };
-  if (!Number.isInteger(cost) || cost < 1 || cost > 1000000) return { ok: false, error: 'XP cost must be a whole number from 1.' };
+  if (!Number.isInteger(cost) || cost < 1 || cost > 1000000) return { ok: false, error: 'Cost must be a whole number from 1.' };
   if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return { ok: false, error: 'Stock must be empty (unlimited) or a whole number.' };
   return { ok: true, value: { name, icon, description, cost, stock, active: raw?.active !== false } };
 }
