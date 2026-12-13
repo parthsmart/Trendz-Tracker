@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-12 (Weekly tests: repeat last test next week)
+
+#### Summary
+- Weekly Tests page: "Repeat last test next week" (top) and "Use again next week" (on a selected test) open the create form filled from that test: same type, sections in order, level, notes, reminder; date and online window moved whole weeks so it lands on or after today; generic titles renamed "Weekly Test 20 Dec". Students get new numbers because questions are generated per attempt. Nothing is saved until Save. No migration.
+- `js/weeklyTestReuse.js` (pure helpers), `openTestModal(null, { copyFrom })` in `js/weeklyTests.js`. Tests: `tests/weeklyTestReuse.test.js`.
+- Not done from idea 5: automatic per-level drafts every Friday (there is no draft status on weekly_tests; repeat-and-check covers the barrier first).
+
 ### Session: 2026-12-12 (Class perks for coins)
 
 #### Summary
