@@ -19,6 +19,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { logoutUser } from './auth.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
@@ -325,7 +326,7 @@ async function loadReferenceData(preserveStudentSelection = true) {
             .select('category_id, series_id, sort_order')
             .order('sort_order', { ascending: true }),
           supabase.from('category_aliases').select('alias, category_id'),
-          supabase.rpc('today_ist'),
+          cachedTodayIst(supabase),
         ]);
 
       if (studentsRes.error) throw new Error(studentsRes.error.message);

@@ -8,6 +8,7 @@
  */
 
 import { validateSimpleEntry } from './simplePractice.js';
+import { cachedTodayIst } from './rpcCache.js';
 
 export const DEMO_SIMPLE_STORAGE_KEY = 'trendz_demo_simple_practice_v1';
 export const SIMPLE_HISTORY_LIMIT = 200;
@@ -35,7 +36,7 @@ function writeDemoRows(rows) {
 export async function fetchSimpleToday({ supabase = null, isDemo = false } = {}) {
   if (isDemo || !supabase) return istToday();
   try {
-    const { data, error } = await supabase.rpc('today_ist');
+    const { data, error } = await cachedTodayIst(supabase);
     if (!error && typeof data === 'string' && /^\d{4}-\d{2}-\d{2}/.test(data)) return data.slice(0, 10);
   } catch {
     // fall back to the browser clock

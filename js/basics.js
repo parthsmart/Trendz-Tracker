@@ -5,6 +5,7 @@
  */
 
 import { isSupabaseConfigured } from './config.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { isDemoMode } from './demoDb.js';
 import { requireAuth } from './guard.js';
 import { getScoreFeedback } from './scoreColors.js';
@@ -88,7 +89,7 @@ export function applyBasicsStudentViewMode(isOtherStudent) {
 
 /**
  * Obtains today's date in IST from the authoritative server/database RPC source (`today_ist`).
- * In live mode: queries `supabase.rpc('today_ist')`.
+ * In live mode: queries `cachedTodayIst(supabase)`.
  * In demo mode: queries `DemoDB.mockTodayIST()` (deterministic, supports localStorage override).
  *
  * Rejects with an error if the database call fails or returns an invalid date,
@@ -103,7 +104,7 @@ export async function fetchServerTodayIST() {
     if (!supabase) {
       throw new Error('Supabase client unavailable');
     }
-    const { data, error } = await supabase.rpc('today_ist');
+    const { data, error } = await cachedTodayIst(supabase);
     if (error) {
       throw new Error(error.message || 'Failed to fetch server today_ist');
     }

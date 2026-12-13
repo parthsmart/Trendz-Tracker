@@ -10,6 +10,7 @@
  */
 
 import { DRILL_CATALOG, DRILL_GROUPS } from './drillCatalog.js';
+import { cachedRpc, clearCachedRpc } from './rpcCache.js';
 import { MEMORIAD_MODULE_CATALOG } from './memoriadStats.js';
 import { JMCWC_CATEGORY_TITLES } from './jmcwcClient.js';
 import { FLASH_LIMITS, allowedFlashModes, flashModeLabel } from './flashStats.js';
@@ -242,8 +243,17 @@ export function isMainRoundFullPaperAllowed(paperCategories, mainRoundRule, isEl
   return true;
 }
 
+/** How long a student's effective access is reused between pages (ms). */
+export const STUDENT_ACCESS_TTL_MS = 2 * 60 * 1000;
+
+/** Forgets cached effective access, after any access change. */
+export function clearStudentAccessCache() {
+  clearCachedRpc('get_student_effective_access');
+}
+
 /**
  * Fetches the effective practice access for a student.
+ * Pass `{ fresh: true }` in the options object to skip the short cache.
  */
 export async function fetchStudentEffectiveAccess(studentId, options = {}) {
   if (!studentId) {
@@ -288,9 +298,11 @@ export async function fetchStudentEffectiveAccess(studentId, options = {}) {
     };
   }
 
-  const { data, error } = await supabase.rpc('get_student_effective_access', {
+  // Cached for a short time: the header and the page both ask on every page load.
+  // Saving access here clears it, so the editor always reads fresh settings.
+  const { data, error } = await cachedRpc(supabase, 'get_student_effective_access', {
     p_student_id: studentId,
-  });
+  }, { ttlMs: STUDENT_ACCESS_TTL_MS, force: Boolean(options && options.fresh) });
 
   if (error) {
     console.warn('[studentAccess] Error loading effective access:', error.message);
@@ -353,6 +365,7 @@ export async function saveLevelAccessDefaults(level, settings, { supabase, isDem
     return { ok: true, level, settings };
   }
 
+  clearStudentAccessCache();
   const { data, error } = await supabase.rpc('admin_save_level_access', {
     p_level: level,
     p_settings: settings,
@@ -375,6 +388,7 @@ export async function saveStudentAccessOverride(studentId, settings, { supabase,
     return { ok: true, student_id: studentId, settings };
   }
 
+  clearStudentAccessCache();
   const { data, error } = await supabase.rpc('save_student_access_override', {
     p_student_id: studentId,
     p_settings: settings,
@@ -397,6 +411,7 @@ export async function resetStudentAccessOverride(studentId, { supabase, isDemo =
     return { ok: true, student_id: studentId };
   }
 
+  clearStudentAccessCache();
   const { data, error } = await supabase.rpc('reset_student_access_override', {
     p_student_id: studentId,
   });
@@ -439,6 +454,7 @@ export async function teacherBulkApplyLevelAccess(level, settings, { supabase, i
     return { ok: true, count: 1 };
   }
 
+  clearStudentAccessCache();
   const { data, error } = await supabase.rpc('teacher_bulk_apply_level_access', {
     p_level: level,
     p_settings: settings,

@@ -10,6 +10,7 @@
  */
 
 import { isSupabaseConfigured } from './config.js';
+import { cachedTodayIst } from './rpcCache.js';
 import { isDemoMode } from './demoDb.js';
 import { requireAuth } from './guard.js';
 import { closeModal, openModal, setupAdminNav, setupModalListeners } from './modal.js';
@@ -119,7 +120,7 @@ async function loadInitialMetadata() {
   if (isSupabaseConfigured()) {
     const supabase = await getSupabase();
     const [todayRes, studentsRes, seriesRes] = await Promise.all([
-      supabase.rpc('today_ist'),
+      cachedTodayIst(supabase),
       supabase
         .from('profiles')
         .select('id, student_code, full_name, level, active')
