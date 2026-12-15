@@ -100,3 +100,22 @@ if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
   }, { threshold: 0.6 });
   counters.forEach((el) => cio.observe(el));
 }
+
+/* ---------- Moments marquee: duplicate each row once so it loops seamlessly ---------- */
+document.querySelectorAll('[data-marquee]').forEach((track) => {
+  if (reduceMotion) return;
+  [...track.children].forEach((li) => {
+    const copy = li.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    const btn = copy.querySelector('button');
+    if (btn) {
+      btn.tabIndex = -1;
+      // Clones open the same photo as their original in the lightbox.
+      btn.addEventListener('click', (e) => { e.preventDefault(); li.querySelector('button')?.click(); });
+      btn.classList.remove('g-open');
+    }
+    track.appendChild(copy);
+  });
+  track.style.setProperty('--dur', `${track.children.length * 4}s`);
+  track.classList.add('is-moving');
+});

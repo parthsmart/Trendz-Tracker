@@ -258,3 +258,31 @@
 @media (min-width: 861px) and (prefers-reduced-motion: reduce) {
   .js .jr-item::after { opacity: 1; transform: none; }
 }
+
+/* Photo collages inside timeline cards: fixed height, every photo fills its cell. */
+.jr-photos.jr-n2, .jr-photos.jr-n3 { height: clamp(200px, 22vw, 300px); align-items: stretch; }
+.jr-photos.jr-n2 { grid-template-columns: 1.5fr 1fr; }
+.jr-photos.jr-n3 { grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr 1fr; }
+.jr-n3 .jr-ph:first-child { grid-row: span 2; }
+.jr-n2 .jr-ph, .jr-n3 .jr-ph, .jr-n2 .jr-ph button, .jr-n3 .jr-ph button { height: 100%; min-height: 0; }
+.jr-n2 .jr-ph img, .jr-n3 .jr-ph img { height: 100%; aspect-ratio: auto; object-position: 50% 30%; }
+@media (max-width: 860px) { .jr-photos.jr-n2, .jr-photos.jr-n3 { height: clamp(200px, 56vw, 300px); } }
+
+/* "And a thousand more moments": two rows of photos drifting in opposite directions. */
+.moments { margin-top: clamp(64px, 9vw, 112px); }
+.moments-title { font: 800 clamp(28px, 3.4vw, 44px)/1.1 var(--font-display); letter-spacing: -0.03em; color: #fff; margin-bottom: 24px; }
+.moments-row { overflow: hidden; margin-inline: calc(50% - 50vw); padding: 6px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.moments-row + .moments-row { margin-top: 12px; }
+.moments-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; width: max-content; }
+.moments-track li { flex: none; }
+.moments-track button { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-sm); overflow: hidden; }
+.moments-track img { display: block; height: clamp(140px, 16vw, 200px); width: auto; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.moments-track button:hover img { transform: scale(1.06); }
+.moments-track.is-moving { animation: moments-scroll var(--dur, 60s) linear infinite; }
+.moments-row-rev .moments-track.is-moving { animation-direction: reverse; }
+.moments-row:hover .moments-track, .moments-row:focus-within .moments-track { animation-play-state: paused; }
+@keyframes moments-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .moments-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .moments-track.is-moving { animation: none; }
+}
