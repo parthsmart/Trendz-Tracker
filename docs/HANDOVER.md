@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-15 (Supabase logs, round 2)
+
+#### Summary
+- Prod was ~61 MB/day of API logs (24.5k requests). Top lines: browser profile re-check every page (1,191), server `auth.getUser` (715), server profile reads (680), `today_ist` (645, 508 from the server).
+- `api/_authCache.js`: `getUserCached()` reuses a verified token for 60 s (never past its expiry; only real supabase-js clients, so test doubles are not cached). Profile/role checks still run every call. `istTodayLocal()` replaces server `today_ist()` RPCs in drill.js, _duels.js, _dailyChallenge.js.
+- `js/auth.js`: a cached profile younger than 60 s (`PROFILE_RECHECK_AFTER_MS`) is used without the background re-check.
+- Tests: `tests/authCache.test.js`. avatarStore "buying the same item twice" fails on main too (not ours).
+
 ### Session: 2026-12-13 (Public privacy policy page)
 
 #### Summary

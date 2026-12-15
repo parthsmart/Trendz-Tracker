@@ -23,6 +23,7 @@
  *   proves possession of the matching `lease_id`.
  */
 
+import { getUserCached } from './_authCache.js';
 import { generateQuestionsFromBlueprint, toPublicQuestions } from './_jmcwcGenerate.js';
 import { normalizeProfileRole } from '../js/roles.js';
 import {
@@ -715,7 +716,7 @@ export function createJmcwcServer({
       throw createHttpError(401, 'Unauthorized: Missing or invalid Bearer token.', 'UNAUTHORIZED');
     }
 
-    const { data: authData, error: userError } = await supabase.auth.getUser(token);
+    const { data: authData, error: userError } = await getUserCached(supabase, token);
     const user = authData?.user;
     if (userError || !user || !user.id) {
       throw createHttpError(

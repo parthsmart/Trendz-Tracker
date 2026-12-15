@@ -125,7 +125,8 @@ export function validateSubmittedAnswersArray(answers, expectedCount) {
 }
 
 /**
- * Fallback IST YYYY-MM-DD formatter if today_ist() RPC is unavailable.
+ * Today's date in India (YYYY-MM-DD), same as the database's today_ist().
+ * Worked out here so each drill doesn't add a logged today_ist() request.
  */
 function fallbackTodayIst() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -1107,14 +1108,6 @@ async function handleSubmitBasicsSession({
     }
 
     let entryDate = fallbackTodayIst();
-    try {
-      const { data: istDate, error: rpcErr } = await adminSupabase.rpc('today_ist');
-      if (!rpcErr && istDate) {
-        entryDate = String(istDate).trim();
-      }
-    } catch {
-      // Keep fallbackTodayIst()
-    }
 
     const { data: insertedResult, error: insertErr } = await adminSupabase
       .from('results')
@@ -1270,16 +1263,8 @@ async function handleSubmitBasicsSession({
     });
   }
 
-  // Obtain today in India time via database RPC today_ist()
+  // Today in India time (same value as today_ist())
   let entryDate = fallbackTodayIst();
-  try {
-    const { data: istDate, error: rpcErr } = await adminSupabase.rpc('today_ist');
-    if (!rpcErr && istDate) {
-      entryDate = String(istDate).trim();
-    }
-  } catch {
-    // Keep fallbackTodayIst()
-  }
 
   // Insert into results with the service role:
   // student_id, category_id, correct, total = attempted, time_seconds = round(used_seconds),
@@ -1509,14 +1494,6 @@ async function handleTaskLeaderboard({ body, student, adminSupabase, res }) {
   }
 
   let todayIst = fallbackTodayIst();
-  try {
-    const { data: istDate, error: rpcErr } = await adminSupabase.rpc('today_ist');
-    if (!rpcErr && istDate) {
-      todayIst = String(istDate).trim();
-    }
-  } catch {
-    // Keep fallbackTodayIst()
-  }
 
   let bounds;
   try {

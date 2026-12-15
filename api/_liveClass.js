@@ -12,6 +12,7 @@
  * Adheres to Vercel Hobby serverless limits (delegated from api/live-class.js).
  */
 
+import { getUserCached } from './_authCache.js';
 import { randomBytes } from 'node:crypto';
 import { normalizeProfileRole } from '../js/roles.js';
 import { getAdminClient, getCallerClient } from './_supabaseAdmin.js';
@@ -48,7 +49,7 @@ async function authenticateCaller(supabase, req) {
     throw err;
   }
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  const { data: { user }, error: authError } = await getUserCached(supabase, token);
   if (authError || !user) {
     const err = new Error('Invalid or expired authentication token.');
     err.statusCode = 401;

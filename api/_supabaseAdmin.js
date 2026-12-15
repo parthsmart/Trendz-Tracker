@@ -4,6 +4,7 @@
  * Strictly verifies the incoming JWT belongs to a user with role === 'admin'.
  */
 
+import { getUserCached } from './_authCache.js';
 import crypto from 'node:crypto';
 import { normalizeProfileRole, roleRank } from '../js/roles.js';
 import { createClient } from '@supabase/supabase-js';
@@ -291,7 +292,7 @@ export async function verifyAdminCaller(req) {
   const supabase = hasSupabaseAdminConfig() ? getAdminClient() : getCallerClient(token);
 
   // 1. Verify token with Supabase Auth (strictly requires a valid user session)
-  const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+  const { data: { user }, error: userError } = await getUserCached(supabase, token);
   if (userError || !user) {
     const err = new Error('Unauthorized: Invalid authentication session.');
     err.statusCode = 401;
@@ -380,7 +381,7 @@ export async function verifyStaffCaller(req, { minRole = 'teacher' } = {}) {
   }
 
   const supabase = hasSupabaseAdminConfig() ? getAdminClient() : getCallerClient(token);
-  const { data: { user } = {}, error: userError } = await supabase.auth.getUser(token);
+  const { data: { user } = {}, error: userError } = await getUserCached(supabase, token);
   if (userError || !user) {
     const err = new Error('Unauthorized: Invalid authentication session.');
     err.statusCode = 401;
@@ -441,7 +442,7 @@ export async function verifyStudentCaller(req) {
   const supabase = hasSupabaseAdminConfig() ? getAdminClient() : getCallerClient(token);
 
   // 1. Verify token with Supabase Auth
-  const { data: authData, error: userError } = await supabase.auth.getUser(token);
+  const { data: authData, error: userError } = await getUserCached(supabase, token);
   const user = authData?.user;
   if (userError || !user) {
     const err = new Error('Unauthorized: Your session has expired. Please sign in again.');

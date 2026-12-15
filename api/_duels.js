@@ -7,6 +7,7 @@
  * decided by the database (duel_record_result), never by the browser.
  */
 
+import { istTodayLocal } from './_authCache.js';
 import { parseBasicsCategoryName } from './_drills.js';
 import { isBlockedPair } from './_socialBlocks.js';
 
@@ -97,8 +98,7 @@ export async function handleDuelCreate({ body, student, adminSupabase, res }) {
 
   let today = null;
   try {
-    const { data } = await adminSupabase.rpc('today_ist');
-    today = data ? String(data).trim() : null;
+    today = istTodayLocal();
   } catch {
     today = null;
   }
