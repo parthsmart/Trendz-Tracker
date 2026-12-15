@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-15 (Achievements journey timeline)
+
+#### Summary
+- `achievements.html`: new "Our journey" section (`#journey`) after the stats band: 2006 → 2012 → 2016–2019 → 2020 → 2026 → "We are not stopping here" finale. Uses only photos already in `public/landing/img` and `public/site/img`; every photo opens in the existing lightbox.
+- Animation (`js/site-pages.js`): orange line fills with scroll, dots and giant side years light up as the line passes, cards slide in, photos wipe open, the finale's "Next up" line rotates. Stats band counts up. All off under `prefers-reduced-motion`.
+- Styles at the end of `css/site-pages.css` (`.journey-sec`, `.jr-*`). To add a milestone, copy one `<li class="jr-item">` and set its `data-year`.
+- Parth's Google Drive photo folder could not be reached from the cloud session yet; add those photos as new milestones/figures when available. No migration.
+
 ### Session: 2026-12-15 (Supabase logs, round 2)
 
 #### Summary
