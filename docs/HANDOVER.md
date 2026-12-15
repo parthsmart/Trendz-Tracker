@@ -8,6 +8,22 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-15 (Notebook top bar + achievements, about, franchise redesigned)
+
+#### Summary
+- All four public pages now share `css/notebook.css` (fonts, colours, top bar, buttons, taped prints, sticky note, back-cover footer) and `js/notebookShell.js` (top bar, phone menu, dateline, click-to-load YouTube). Home adds `css/home.css` + `js/home.js`; inner pages add `css/pages.css` + `js/pages.js` (photo viewer) + the existing `js/site-pages.js` (journey, Limca books, WhatsApp forms).
+- Top bar = notebook index tabs (Home, Achievements, About, Franchise); the open page's tab is white and joins the paper. Below 941px a menu button.
+- Inner pages: page head with dateline, handwritten title and a numbered Contents card; eyebrows removed; ruled index cards, taped prints, red ticks; the journey is a handwritten timeline whose years turn red as the blue line reaches them; forms are written on the page; parents' enquiry is the orange sticky note.
+- Removed (no longer used): `css/landing.css`, `css/site-pages.css`, `js/landing.js`. `css/fonts.css` stays for the app.
+
+### Session: 2026-12-15 (Home page rebuilt as a maths notebook, with the 3D abacus)
+
+#### Summary
+- `landing.html` rebuilt from scratch, top bar to footer, with its own `css/home.css` and `js/home.js`. `css/landing.css`, `css/site-pages.css` and `js/landing.js` are untouched and still serve about, achievements and franchise.
+- Look (owner picked "Maths notebook" on a card): grid-paper page, red double margin line, blue-ink handwriting headings (Kalam), body in Figtree, red teacher's ticks and remarks, orange sticky-note buttons, photos taped in, back-cover footer. Fonts self-hosted in `public/fonts` (kalam-400/700, figtree; OFL).
+- Hero: headline, a column sum the visitor answers ("Q. Add in your head"; gets harder after right answers; red tick or the right total), and a live 3D abacus (`js/abacus3d.js`, three.js 0.187.0, owner approved the dependency) that shows each answer. three.js is a dynamic import after first paint (~140 KB gzip chunk); `public/landing/img/abacus-3d-poster.webp` shows until the first frame and stays without WebGL.
+- Sections: how children learn (3 steps), World stage rail 2016-2026 (arrows, drag, keys, progress), Limca records, course index cards, click-to-load YouTube, Trendz Tracker phone sketch, WhatsApp enquiry note.
+- Followed Impeccable + frontend-design: no eyebrows, no gradient text, no scroll fade-ins; one motion moment (the tick/remark). Regenerate the poster after changing the model. No migration.
 ### Session: 2026-12-15 (Achievements journey timeline)
 
 #### Summary
