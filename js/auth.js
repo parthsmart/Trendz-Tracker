@@ -6,7 +6,7 @@
 import { AUTH_EMAIL_DOMAIN, isSupabaseConfigured, isDemoAllowedHost, ensurePreviewConfigLoaded } from './config.js';
 import { getSupabase, DemoDB, clearStaleSupabaseSession } from './supabaseClient.js';
 import { isDemoMode } from './demoDb.js';
-import { readProfileCache, writeProfileCache, clearProfileCache } from './profileCache.js';
+import { readProfileCache, writeProfileCache, clearProfileCache, profileCacheAgeMs, PROFILE_RECHECK_AFTER_MS } from './profileCache.js';
 import { normalizeProfileRole } from './roles.js';
 import { cachedRpc } from './rpcCache.js';
 import { clearNotificationsCache } from './notificationBadge.js';
@@ -369,6 +369,11 @@ export async function getCurrentProfile({ allowCached = true, onRevalidated = nu
       // Fast path: return valid 2-minute cached profile immediately and revalidate in background
       if (allowCached) {
         const cached = readProfileCache(userId);
+        // Checked in the last minute: skip the re-check (each one is a logged API request).
+        // The database still checks every read and write, and the cache expires in 2 minutes.
+        if (cached && cached.active !== false && profileCacheAgeMs() < PROFILE_RECHECK_AFTER_MS) {
+          return cached;
+        }
         if (cached && cached.active !== false) {
           fetchProfileFromSupabase(supabase, userId)
             .then(async ({ profile: freshProfile, error: profileErr }) => {

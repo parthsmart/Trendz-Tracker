@@ -13,6 +13,8 @@ import { clearCachedRpc } from './rpcCache.js';
 
 export const PROFILE_CACHE_KEY = 'tt_profile_cache_v1';
 export const PROFILE_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+/** A cached profile younger than this is used without the background re-check. */
+export const PROFILE_RECHECK_AFTER_MS = 60 * 1000;
 
 /**
  * Sanitizes a profile object down to the safe cached fields.
@@ -78,6 +80,26 @@ export function readProfileCache(
     return sanitized;
   } catch {
     return null;
+  }
+}
+
+/**
+ * How old the cached profile is in ms, or Infinity when there is none.
+ *
+ * @param {number} [now=Date.now()]
+ * @param {Storage | null} [storage]
+ */
+export function profileCacheAgeMs(
+  now = Date.now(),
+  storage = typeof window !== 'undefined' ? window.sessionStorage : null
+) {
+  if (!storage) return Infinity;
+  try {
+    const parsed = JSON.parse(storage.getItem(PROFILE_CACHE_KEY) || 'null');
+    const age = now - Number(parsed?.ts || 0);
+    return parsed && Number.isFinite(age) && age >= 0 ? age : Infinity;
+  } catch {
+    return Infinity;
   }
 }
 
