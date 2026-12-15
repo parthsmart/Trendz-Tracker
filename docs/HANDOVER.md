@@ -8,14 +8,14 @@
 
 ## Current Status Overview
 
-### Session: 2026-12-15 (Home page rebuilt around a 3D abacus)
+### Session: 2026-12-15 (Home page rebuilt as a maths notebook, with the 3D abacus)
 
 #### Summary
-- `landing.html` rebuilt from scratch with its own `css/home.css` and `js/home.js`. `css/landing.css` and `js/landing.js` are untouched and still serve about, achievements and franchise.
-- Hero: a live 3D abacus (`js/abacus3d.js`, three.js 0.187.0, owner approved the new dependency in the project thread). It is a dynamic import after first paint (its own ~140 KB gzip chunk); `public/landing/img/abacus-3d-poster.webp` shows until the first frame and stays if WebGL is missing. Tap beads, drag to turn, arrow keys on the focused canvas; "Give me a number to make" game. Render loop only runs while something moves and the canvas is on screen; reduced motion: no float or intro.
-- Sections: three-step "beads in the hand / in the mind / numbers in seconds", World stage slider (scroll-snap rail 2016-2026, arrows, mouse drag, keys, progress bar), courses, Limca records, videos, Trendz Tracker phone sketch, WhatsApp enquiry, footer.
-- Look: sky-white ground #f3f7ff, navy ink #14214b, orange #ff6b1a for actions, the seven Trendz bead colours as small markers. Followed the frontend-design skill: no caps eyebrows, no single-word headline accents, no scroll fade-ins.
-- Regenerate the poster after changing the model (Playwright screenshot of `[data-abacus-host]` with reduced motion and a transparent background). No migration.
+- `landing.html` rebuilt from scratch, top bar to footer, with its own `css/home.css` and `js/home.js`. `css/landing.css`, `css/site-pages.css` and `js/landing.js` are untouched and still serve about, achievements and franchise.
+- Look (owner picked "Maths notebook" on a card): grid-paper page, red double margin line, blue-ink handwriting headings (Kalam), body in Figtree, red teacher's ticks and remarks, orange sticky-note buttons, photos taped in, back-cover footer. Fonts self-hosted in `public/fonts` (kalam-400/700, figtree; OFL).
+- Hero: headline, a column sum the visitor answers ("Q. Add in your head"; gets harder after right answers; red tick or the right total), and a live 3D abacus (`js/abacus3d.js`, three.js 0.187.0, owner approved the dependency) that shows each answer. three.js is a dynamic import after first paint (~140 KB gzip chunk); `public/landing/img/abacus-3d-poster.webp` shows until the first frame and stays without WebGL.
+- Sections: how children learn (3 steps), World stage rail 2016-2026 (arrows, drag, keys, progress), Limca records, course index cards, click-to-load YouTube, Trendz Tracker phone sketch, WhatsApp enquiry note.
+- Followed Impeccable + frontend-design: no eyebrows, no gradient text, no scroll fade-ins; one motion moment (the tick/remark). Regenerate the poster after changing the model. No migration.
 
 ### Session: 2026-12-15 (Supabase logs, round 2)
 
