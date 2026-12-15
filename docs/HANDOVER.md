@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-15 (Home page hero slider)
+
+#### Summary
+- `landing.html` hero is now a four-chapter slider (World stage, Records, Homecoming, Classes). Each chapter has its own headline, two buttons and a full-height photo; the new photo wipes across the old one, which shrinks and dims underneath, and the copy rises line by line.
+- Plays by itself, 7 s a chapter (`--hs-dur`); the tab track fills while it plays and its `animationend` moves to the next. Holds on hover, keyboard focus, off-screen or hidden tab; pause button stops it. Never plays by itself under reduced motion. Tabs, arrows, swipe/drag and arrow/Home/End keys move it; inactive slides are `inert`.
+- Theme: deeper navy (#0c1633), orange #ff6b1a, `--orange-soft` replaces hard-coded #ffb070, cool blue-white page ground (`--paper` #f8f9fc, `--surface` #eef1f7). Shared with about/achievements/franchise through `css/landing.css`.
+- Taste + frontend-design passes: removed the fade-in-on-scroll `.reveal`, the coloured single-word headline accents and caps eyebrow in the hero, numbered tab markers and the collage badge. No new dependencies (vanilla JS/CSS). No migration.
+
 ### Session: 2026-12-15 (Supabase logs, round 2)
 
 #### Summary

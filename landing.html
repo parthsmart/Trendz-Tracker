@@ -11,14 +11,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://trendz-tracker.vercel.app/landing.html" />
     <meta property="og:image" content="https://trendz-tracker.vercel.app/landing/img/jmcwc-2026-stage-blazers-900.webp" />
-    <meta name="theme-color" content="#1A2952" />
+    <meta name="theme-color" content="#0C1633" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="preload" as="image" href="/landing/img/jmcwc-stage-medals-900.webp" imagesrcset="/landing/img/jmcwc-stage-medals-480.webp 480w, /landing/img/jmcwc-stage-medals-900.webp 900w" imagesizes="(min-width: 960px) 46vw, 100vw" fetchpriority="high" />
+    <link rel="preload" as="image" href="/landing/img/jmcwc-2026-stage-trophy-1400.webp" imagesrcset="/landing/img/jmcwc-2026-stage-trophy-480.webp 480w, /landing/img/jmcwc-2026-stage-trophy-900.webp 900w, /landing/img/jmcwc-2026-stage-trophy-1400.webp 1400w" imagesizes="(min-width: 961px) 58vw, 100vw" fetchpriority="high" />
     <link rel="stylesheet" href="/css/landing.css" />
     <link rel="stylesheet" href="/css/site-pages.css" />
   </head>
@@ -67,45 +67,99 @@
     </header>
 
     <main id="main">
-      <!-- ===================== Hero ===================== -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="wrap hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">Trendz Abacus · Kota, Rajasthan</p>
-            <h1 id="hero-title">From the abacus to the <em>world&nbsp;stage.</em></h1>
-            <p class="lede">Mental maths training, daily practice and competition preparation, with Vedic Maths and Rubik’s Cube alongside.</p>
-            <div class="hero-ctas">
-              <a class="btn btn-primary btn-lg" href="#enquire">Enquire about classes</a>
-              <a class="btn btn-outline-light btn-lg" href="/index.html">I’m a student — sign in</a>
+      <!-- ===================== Hero: chapter slider ===================== -->
+      <section class="hero hs" aria-labelledby="hero-title" aria-roledescription="carousel" data-slider>
+        <div class="wrap hs-grid">
+          <div class="hs-copy">
+            <p class="hs-where">Abacus classes in Kota, Rajasthan, and online</p>
+            <div class="hs-texts" aria-live="off" data-hs-texts>
+              <div class="hs-text is-active" id="hs-slide-1" role="tabpanel" aria-roledescription="slide" aria-label="1 of 4: World stage">
+                <h1 id="hero-title">From the abacus to the world&nbsp;stage.</h1>
+                <p class="lede">Mental maths training, daily practice and competition preparation, with Vedic Maths and Rubik’s Cube alongside.</p>
+                <div class="hero-ctas">
+                  <a class="btn btn-primary btn-lg" href="#enquire">Enquire about classes</a>
+                  <a class="btn btn-outline-light btn-lg" href="/index.html">I’m a student, sign in</a>
+                </div>
+              </div>
+              <div class="hs-text" id="hs-slide-2" role="tabpanel" aria-roledescription="slide" aria-label="2 of 4: Records">
+                <h2 class="hs-h">590+ national records, and still counting.</h2>
+                <p class="lede">Trendz students are in the Limca Book of Records and other national record books, in every edition from 2012 to 2020.</p>
+                <div class="hero-ctas">
+                  <a class="btn btn-primary btn-lg" href="/achievements.html#records">See the record books</a>
+                  <a class="btn btn-outline-light btn-lg" href="#videos">Watch a performance</a>
+                </div>
+              </div>
+              <div class="hs-text" id="hs-slide-3" role="tabpanel" aria-roledescription="slide" aria-label="3 of 4: Homecoming">
+                <h2 class="hs-h">Off to Germany. Home with&nbsp;trophies.</h2>
+                <p class="lede">Since 2016, Trendz teams have competed at the Junior Mental Calculation World Championship. Kota is waiting when they land.</p>
+                <div class="hero-ctas">
+                  <a class="btn btn-primary btn-lg" href="/achievements.html#world-stage">Medals from every year</a>
+                  <a class="btn btn-outline-light btn-lg" href="#stories">See the team photos</a>
+                </div>
+              </div>
+              <div class="hs-text" id="hs-slide-4" role="tabpanel" aria-roledescription="slide" aria-label="4 of 4: Classes">
+                <h2 class="hs-h">The first team started here. Yours could be&nbsp;next.</h2>
+                <p class="lede">Abacus, Vedic Maths and Rubik’s Cube classes for children, in the classroom or online. Ask us about batches, levels and fees.</p>
+                <div class="hero-ctas">
+                  <a class="btn btn-primary btn-lg" href="#enquire">Enquire about classes</a>
+                  <a class="btn btn-outline-light btn-lg" href="#learn">What students learn</a>
+                </div>
+              </div>
             </div>
-            <ul class="hero-points" aria-label="Highlights">
-              <li><strong>Abacus</strong><span>to mental arithmetic</span></li>
-              <li><strong>World stage</strong><span>Jr MCWC teams, 2016–2019</span></li>
-              <li><strong>Tracker</strong><span>daily practice at home</span></li>
-            </ul>
           </div>
 
-          <div class="hero-collage">
-            <figure class="hc-main">
-              <img
-                src="/landing/img/jmcwc-stage-medals-900.webp"
-                srcset="/landing/img/jmcwc-stage-medals-480.webp 480w, /landing/img/jmcwc-stage-medals-900.webp 900w"
-                sizes="(min-width: 960px) 46vw, 100vw"
-                width="900" height="675"
-                fetchpriority="high"
-                alt="Trendz students in blue team jackets wearing medals on stage with the Indian flag, in front of the Junior Mental Calculation World Championship banner." />
-              <figcaption>Jr Mental Calculation World Championship, Germany</figcaption>
+          <div class="hs-media" data-hs-media>
+            <figure class="hs-fig is-active" data-hs-fig>
+              <img src="/landing/img/jmcwc-2026-stage-trophy-1400.webp"
+                   srcset="/landing/img/jmcwc-2026-stage-trophy-480.webp 480w, /landing/img/jmcwc-2026-stage-trophy-900.webp 900w, /landing/img/jmcwc-2026-stage-trophy-1400.webp 1400w"
+                   sizes="(min-width: 961px) 58vw, 100vw" width="1400" height="788" fetchpriority="high" style="object-position: 46% 50%"
+                   alt="The Trendz team in navy blazers holding the Indian flag and a trophy, with organisers and teams from other countries on the championship stage." />
+              <span class="hs-chip">Jr MCWC, Germany, 2026</span>
             </figure>
-            <figure class="hc-side hc-side-1" aria-hidden="true">
-              <img src="/landing/img/jmcwc-2026-stage-blazers-480.webp" width="480" height="270" alt="" />
+            <figure class="hs-fig" data-hs-fig>
+              <img src="/landing/img/jmcwc-stage-red-lights-1400.webp"
+                   srcset="/landing/img/jmcwc-stage-red-lights-480.webp 480w, /landing/img/jmcwc-stage-red-lights-900.webp 900w, /landing/img/jmcwc-stage-red-lights-1400.webp 1400w"
+                   sizes="(min-width: 961px) 58vw, 100vw" width="1400" height="822" loading="lazy" decoding="async" style="object-position: 50% 55%"
+                   alt="Trendz students in blue jackets with trophies, medals and the Indian flag on a stage lit in red." />
+              <span class="hs-chip">On the championship stage</span>
             </figure>
-            <figure class="hc-side hc-side-2" aria-hidden="true">
-              <img src="/landing/img/jmcwc-2016-trophy-480.webp" width="480" height="320" alt="" />
+            <figure class="hs-fig" data-hs-fig>
+              <img src="/landing/img/jr-mcwc-2019-airport-1400.webp"
+                   srcset="/landing/img/jr-mcwc-2019-airport-480.webp 480w, /landing/img/jr-mcwc-2019-airport-900.webp 900w, /landing/img/jr-mcwc-2019-airport-1400.webp 1400w"
+                   sizes="(min-width: 961px) 58vw, 100vw" width="1400" height="895" loading="lazy" decoding="async" style="object-position: 50% 40%"
+                   alt="Trendz students and mentors at the airport with trophies, the Indian flag and signs reading Team, Trendz and Bharat." />
+              <span class="hs-chip">Home from Bielefeld, 2019</span>
             </figure>
-            <div class="hc-badge" aria-hidden="true">
-              <span class="hc-badge-k">Jr MCWC</span>
-              <span class="hc-badge-v">Germany<br />2016 – 2026</span>
+            <figure class="hs-fig" data-hs-fig>
+              <img src="/landing/img/jmcwc-2016-team-1067.webp"
+                   srcset="/landing/img/jmcwc-2016-team-480.webp 480w, /landing/img/jmcwc-2016-team-1067.webp 1067w"
+                   sizes="(min-width: 961px) 58vw, 100vw" width="1067" height="600" loading="lazy" decoding="async" style="object-position: 45% 35%"
+                   alt="Smiling Trendz students in matching blue hoodies gathered outdoors under trees." />
+              <span class="hs-chip">The first team, 2016</span>
+            </figure>
+
+            <div class="hs-arrows">
+              <button type="button" class="hs-arrow" data-hs-prev aria-label="Previous slide">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="hs-arrow" data-hs-next aria-label="Next slide">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
+              </button>
             </div>
+          </div>
+
+          <div class="hs-nav">
+            <div class="hs-tabs" role="tablist" aria-label="Choose a slide">
+              <button type="button" class="hs-tab is-active" role="tab" aria-selected="true" aria-controls="hs-slide-1" data-hs-tab><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-label">World stage</span></button>
+              <button type="button" class="hs-tab" role="tab" aria-selected="false" aria-controls="hs-slide-2" tabindex="-1" data-hs-tab><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-label">Records</span></button>
+              <button type="button" class="hs-tab" role="tab" aria-selected="false" aria-controls="hs-slide-3" tabindex="-1" data-hs-tab><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-label">Homecoming</span></button>
+              <button type="button" class="hs-tab" role="tab" aria-selected="false" aria-controls="hs-slide-4" tabindex="-1" data-hs-tab><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-label">Classes</span></button>
+            </div>
+            <button type="button" class="hs-pause" data-hs-pause aria-pressed="false">
+              <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+              <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+              <span class="sr-only" data-hs-pause-label>Pause slides</span>
+            </button>
           </div>
         </div>
       </section>
@@ -135,7 +189,7 @@
           </header>
 
           <div class="courses">
-            <article class="course course-a reveal">
+            <article class="course course-a">
               <img src="/landing/img/practice-abacus-300.webp" width="300" height="200" loading="lazy" decoding="async"
                    alt="A young student in a red uniform working on a large yellow-and-black abacus in class." />
               <div class="course-body">
@@ -143,7 +197,7 @@
                 <p>Addition, subtraction, multiplication and division on the abacus, then by visualising the beads. Builds speed, accuracy, concentration and confidence with numbers.</p>
               </div>
             </article>
-            <article class="course course-b reveal">
+            <article class="course course-b">
               <img src="/landing/img/practice-paper-300.webp" width="300" height="200" loading="lazy" decoding="async"
                    alt="Two students in red uniforms writing answers on a worksheet." />
               <div class="course-body">
@@ -151,7 +205,7 @@
                 <p>Short, elegant methods for multiplication, squares and more, worked on paper and in the head. A useful companion to school maths.</p>
               </div>
             </article>
-            <article class="course course-c reveal">
+            <article class="course course-c">
               <img src="/landing/img/teacher-cube-300.webp" width="300" height="200" loading="lazy" decoding="async"
                    alt="A Trendz trainer in a blue team jacket sitting behind a stack of solved Rubik’s Cubes." />
               <div class="course-body">
@@ -210,7 +264,7 @@
           </header>
 
           <div class="video-grid">
-            <article class="video-card reveal">
+            <article class="video-card">
               <div class="video-frame" data-video="EvzeeWWAhJo" data-title="Abacus introduction (Hindi)">
                 <button type="button" class="video-play">
                   <img src="https://i.ytimg.com/vi/EvzeeWWAhJo/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="" />
@@ -225,7 +279,7 @@
               </div>
             </article>
 
-            <article class="video-card reveal">
+            <article class="video-card">
               <div class="video-frame" data-video="5q7GMolDF04" data-title="Radhika Maheshwari: three-digit squares">
                 <button type="button" class="video-play">
                   <img src="https://i.ytimg.com/vi/5q7GMolDF04/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="" />
@@ -240,7 +294,7 @@
               </div>
             </article>
 
-            <article class="video-card reveal">
+            <article class="video-card">
               <div class="video-frame" data-video="KDob6ngPPCs" data-title="Team Trendz in Germany, 2019">
                 <button type="button" class="video-play">
                   <img src="https://i.ytimg.com/vi/KDob6ngPPCs/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="" />
@@ -275,56 +329,56 @@
           </header>
 
           <div class="gallery" data-gallery>
-            <figure class="g-item g-a reveal">
+            <figure class="g-item g-a">
               <button type="button" class="g-open" data-full="/landing/img/jmcwc-2026-stage-trophy-1400.webp">
                 <img src="/landing/img/jmcwc-2026-stage-trophy-900.webp" srcset="/landing/img/jmcwc-2026-stage-trophy-480.webp 480w, /landing/img/jmcwc-2026-stage-trophy-900.webp 900w" sizes="(min-width: 960px) 62vw, 100vw" width="900" height="506" loading="lazy" decoding="async" style="object-position: 50% 45%"
                      alt="The Trendz team in navy blazers holding the Indian flag and a trophy, with organisers and teams from other countries on the championship stage." />
               </button>
               <figcaption><span class="cap-year">2026</span> On stage at the Junior Mental Calculation World Championship.</figcaption>
             </figure>
-            <figure class="g-item g-b reveal">
+            <figure class="g-item g-b">
               <button type="button" class="g-open" data-full="/landing/img/airport-homecoming-trophies-1400.webp">
                 <img src="/landing/img/airport-homecoming-trophies-480.webp" width="480" height="268" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Trendz students in grey team polos at the airport, holding the Indian flag and four trophies." />
               </button>
               <figcaption><span class="cap-year">Team</span> Back home with four trophies.</figcaption>
             </figure>
-            <figure class="g-item g-c reveal">
+            <figure class="g-item g-c">
               <button type="button" class="g-open" data-full="/landing/img/jmcwc-stage-medals-900.webp">
                 <img src="/landing/img/jmcwc-stage-medals-480.webp" width="480" height="360" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Trendz students in blue jackets wearing medals on stage, holding the Indian flag." />
               </button>
               <figcaption><span class="cap-year">Jr MCWC</span> Medals for the whole team.</figcaption>
             </figure>
-            <figure class="g-item g-d reveal">
+            <figure class="g-item g-d">
               <button type="button" class="g-open" data-full="/landing/img/jmcwc-2018-stage-blue-900.webp">
                 <img src="/landing/img/jmcwc-2018-stage-blue-480.webp" width="480" height="372" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Trendz students in blue jackets holding trophies on stage with the championship organisers." />
               </button>
               <figcaption><span class="cap-year">2018</span> Trophies on the 2018 stage.</figcaption>
             </figure>
-            <figure class="g-item g-e reveal">
+            <figure class="g-item g-e">
               <button type="button" class="g-open" data-full="/landing/img/jmcwc-stage-red-lights-1400.webp">
                 <img src="/landing/img/jmcwc-stage-red-lights-480.webp" width="480" height="282" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Trendz students in blue jackets with trophies, medals and the Indian flag on a stage lit in red." />
               </button>
               <figcaption><span class="cap-year">Jr MCWC</span> Under the stage lights.</figcaption>
             </figure>
-            <figure class="g-item g-f reveal">
+            <figure class="g-item g-f">
               <button type="button" class="g-open" data-full="/landing/img/team-blue-trophy-480.webp">
                 <img src="/landing/img/team-blue-trophy-480.webp" width="480" height="209" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Smiling Trendz students in blue jackets raising a trophy together." />
               </button>
               <figcaption><span class="cap-year">Team</span> One trophy, many hands.</figcaption>
             </figure>
-            <figure class="g-item g-g reveal">
+            <figure class="g-item g-g">
               <button type="button" class="g-open" data-full="/landing/img/jr-mcwc-2019-airport-1400.webp">
                 <img src="/landing/img/jr-mcwc-2019-airport-900.webp" srcset="/landing/img/jr-mcwc-2019-airport-480.webp 480w, /landing/img/jr-mcwc-2019-airport-900.webp 900w" sizes="(min-width: 960px) 50vw, 100vw" width="900" height="576" loading="lazy" decoding="async" style="object-position: 50% 35%"
                      alt="Trendz students and mentors at the airport with trophies, the Indian flag, a Jr. MCWC 2019 Bielefeld poster and signs reading Team, Trendz and Bharat." />
               </button>
               <figcaption><span class="cap-year">2019</span> Welcomed home from Bielefeld.</figcaption>
             </figure>
-            <figure class="g-item g-h reveal">
+            <figure class="g-item g-h">
               <button type="button" class="g-open" data-full="/landing/img/team-park-flag-900.webp">
                 <img src="/landing/img/team-park-flag-900.webp" srcset="/landing/img/team-park-flag-480.webp 480w, /landing/img/team-park-flag-900.webp 900w" sizes="(min-width: 960px) 50vw, 100vw" width="900" height="403" loading="lazy" decoding="async" style="object-position: 50% 40%"
                      alt="Trendz students and mentors in grey team jackets on the grass, cheering with the Indian flag and trophies." />
@@ -435,7 +489,7 @@
           </div>
 
           <!-- Records -->
-          <aside class="records reveal" aria-labelledby="records-title">
+          <aside class="records" aria-labelledby="records-title">
             <div class="records-covers">
               <img src="/landing/img/limca-2018-cover-480.webp" width="480" height="591" loading="lazy" decoding="async" alt="Cover of the Limca Book of Records 2018 edition." />
               <img src="/landing/img/limca-2019-cover-480.webp" width="480" height="597" loading="lazy" decoding="async" alt="Cover of the Limca Book of Records 2019 edition." />
@@ -465,7 +519,7 @@
             <p class="fine">Students sign in with the ID and password from their Trendz teacher.</p>
           </div>
 
-          <figure class="tracker-mock reveal" aria-label="Illustration of the Trendz Tracker student dashboard, using sample data">
+          <figure class="tracker-mock" aria-label="Illustration of the Trendz Tracker student dashboard, using sample data">
             <div class="mock-window">
               <div class="mock-top">
                 <span class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></span>

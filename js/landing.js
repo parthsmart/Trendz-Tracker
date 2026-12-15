@@ -186,13 +186,129 @@ if (abacus && rodsEl) {
   });
 }
 
-/* ---------- Gentle reveal on scroll ---------- */
-const reveals = document.querySelectorAll('.reveal');
-if (!reduceMotion.matches && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  reveals.forEach((el) => io.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add('is-in'));
+/* ---------- Hero chapter slider ----------
+   Plays on its own (7 s a chapter, the tab track shows how long is left) unless the
+   visitor prefers reduced motion. Hovering or focusing the hero holds it; the pause
+   button stops it for good. Tabs, arrows, swipe and the arrow keys all move it. */
+const slider = document.querySelector('[data-slider]');
+if (slider) {
+  const texts = [...slider.querySelectorAll('.hs-text')];
+  const figs = [...slider.querySelectorAll('[data-hs-fig]')];
+  const tabs = [...slider.querySelectorAll('[data-hs-tab]')];
+  const pauseBtn = slider.querySelector('[data-hs-pause]');
+  const pauseLabel = slider.querySelector('[data-hs-pause-label]');
+  const media = slider.querySelector('[data-hs-media]');
+  const total = texts.length;
+  let current = 0;
+  let stopped = reduceMotion.matches; // reduced motion: never plays by itself
+  let leaveTimer = 0;
+
+  const setPlaying = () => slider.classList.toggle('is-playing', !stopped);
+  const syncPause = () => {
+    pauseBtn?.setAttribute('aria-pressed', String(stopped));
+    if (pauseLabel) pauseLabel.textContent = stopped ? 'Play slides' : 'Pause slides';
+    slider.setAttribute('aria-live', stopped ? 'polite' : 'off');
+  };
+
+  // Hidden slides' photos are lazy; fetch them once the page has loaded so no wipe waits.
+  const warm = () => figs.forEach((f) => { const img = f.querySelector('img'); if (img) img.loading = 'eager'; });
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
+
+  // Each inactive slide is inert so its links leave the tab order.
+  texts.forEach((t, i) => { if (i !== current) t.inert = true; });
+
+  function go(next, dir) {
+    next = (next + total) % total;
+    if (next === current) return;
+    const prev = current;
+    current = next;
+    slider.dataset.dir = dir || (next > prev ? 'fwd' : 'back');
+
+    // Photos: the old one stays underneath while the new one wipes across it.
+    figs.forEach((f) => f.classList.remove('is-leaving'));
+    figs[prev].classList.remove('is-active');
+    figs[prev].classList.add('is-leaving');
+    void figs[next].offsetWidth; // start the wipe from the edge the direction asks for
+    figs[next].classList.add('is-active');
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => figs[prev].classList.remove('is-leaving'), 1050);
+
+    // Copy: the new lines start low, then rise in turn.
+    texts[prev].classList.remove('is-active');
+    texts[prev].inert = true;
+    texts[next].inert = false;
+    texts[next].classList.add('is-entering');
+    void texts[next].offsetWidth;
+    texts[next].classList.remove('is-entering');
+    texts[next].classList.add('is-active');
+
+    tabs.forEach((t, i) => {
+      const on = i === next;
+      t.classList.toggle('is-active', on);
+      t.classList.toggle('is-done', i < next);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    slider.querySelector('[data-hs-prev]')?.setAttribute('aria-controls', texts[next].id);
+    slider.querySelector('[data-hs-next]')?.setAttribute('aria-controls', texts[next].id);
+
+    // Restart the active track's fill.
+    slider.classList.remove('is-playing');
+    void slider.offsetWidth;
+    setPlaying();
+  }
+
+  // The active tab's track runs a CSS animation; when it ends, move on.
+  tabs.forEach((tab, i) => {
+    tab.querySelector('.hs-bar i')?.addEventListener('animationend', () => { if (!stopped && i === current) go(current + 1, 'fwd'); });
+    tab.addEventListener('click', () => go(i));
+    tab.addEventListener('keydown', (e) => {
+      const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (k) { e.preventDefault(); go(current + k, k > 0 ? 'fwd' : 'back'); tabs[current].focus(); }
+      if (e.key === 'Home') { e.preventDefault(); go(0, 'back'); tabs[0].focus(); }
+      if (e.key === 'End') { e.preventDefault(); go(total - 1, 'fwd'); tabs[total - 1].focus(); }
+    });
+  });
+  slider.querySelector('[data-hs-prev]')?.addEventListener('click', () => go(current - 1, 'back'));
+  slider.querySelector('[data-hs-next]')?.addEventListener('click', () => go(current + 1, 'fwd'));
+
+  pauseBtn?.addEventListener('click', () => {
+    stopped = !stopped;
+    syncPause();
+    slider.classList.remove('is-playing');
+    void slider.offsetWidth;
+    setPlaying();
+  });
+
+  // Hold (not stop) while the pointer or keyboard focus is on the hero.
+  const hold = (on) => slider.classList.toggle('is-held', on);
+  slider.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(true); });
+  slider.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hold(false); });
+  slider.addEventListener('focusin', () => hold(true));
+  slider.addEventListener('focusout', (e) => { if (!slider.contains(e.relatedTarget)) hold(false); });
+
+  // Swipe or drag the photo.
+  let startX = null; let startY = 0;
+  media?.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    startX = e.clientX; startY = e.clientY;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX; const dy = e.clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1), dx < 0 ? 'fwd' : 'back');
+  });
+  window.addEventListener('pointercancel', () => { startX = null; });
+  media?.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // Not on screen or tab hidden: hold so nobody misses a chapter.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => slider.classList.toggle('is-away', !en.isIntersecting), { threshold: 0.25 }).observe(slider);
+  }
+  document.addEventListener('visibilitychange', () => slider.classList.toggle('is-away', document.hidden));
+  reduceMotion.addEventListener?.('change', (e) => { if (e.matches) { stopped = true; syncPause(); setPlaying(); } });
+
+  syncPause();
+  setPlaying();
 }

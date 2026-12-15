@@ -1,6 +1,6 @@
 /* Trendz Abacus public sub-pages (about, achievements, franchise). Loaded after landing.css. */
 
-.nav-desktop a[aria-current="page"], .nav-mobile a[aria-current="page"] { color: #ffb070; }
+.nav-desktop a[aria-current="page"], .nav-mobile a[aria-current="page"] { color: var(--orange-soft); }
 .nav-desktop a[aria-current="page"] { background: rgba(255, 122, 26, .12); }
 
 /* ---------- Page hero ---------- */
@@ -45,7 +45,7 @@
 
 .fact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .fact-list li { background: var(--ink); color: rgba(255, 255, 255, .85); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 16px; }
-.fact-list strong { color: #ffb070; }
+.fact-list strong { color: var(--orange-soft); }
 .tick-list { list-style: none; margin: 20px 0 24px; padding: 0; display: grid; gap: 10px; color: var(--ink-soft); }
 .tick-list li { position: relative; padding-left: 30px; }
 .tick-list li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--orange-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23e05e00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 12px no-repeat; }
@@ -85,7 +85,7 @@
 
 .course-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .course-list li { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: var(--radius-sm); background: var(--ink); color: #fff; font: 700 21px/1.15 var(--font-display); letter-spacing: -0.015em; }
-.course-list span { font: 700 14px var(--font-body); color: #ffb070; background: rgba(255, 122, 26, .14); border-radius: 8px; padding: 4px 8px; }
+.course-list span { font: 700 14px var(--font-body); color: var(--orange-soft); background: rgba(255, 122, 26, .14); border-radius: 8px; padding: 4px 8px; }
 
 /* ---------- Achievements ---------- */
 .jr-logo { width: min(260px, 60vw); border-radius: 10px; }
