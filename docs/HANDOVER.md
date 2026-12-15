@@ -16,6 +16,13 @@
 - Hero: headline, a column sum the visitor answers ("Q. Add in your head"; gets harder after right answers; red tick or the right total), and a live 3D abacus (`js/abacus3d.js`, three.js 0.187.0, owner approved the dependency) that shows each answer. three.js is a dynamic import after first paint (~140 KB gzip chunk); `public/landing/img/abacus-3d-poster.webp` shows until the first frame and stays without WebGL.
 - Sections: how children learn (3 steps), World stage rail 2016-2026 (arrows, drag, keys, progress), Limca records, course index cards, click-to-load YouTube, Trendz Tracker phone sketch, WhatsApp enquiry note.
 - Followed Impeccable + frontend-design: no eyebrows, no gradient text, no scroll fade-ins; one motion moment (the tick/remark). Regenerate the poster after changing the model. No migration.
+### Session: 2026-12-15 (Achievements journey timeline)
+
+#### Summary
+- `achievements.html`: new "Our journey" section (`#journey`) after the stats band: 2006 → 2012 → 2016–2019 → 2020 → 2026 → "We are not stopping here" finale. Uses only photos already in `public/landing/img` and `public/site/img`; every photo opens in the existing lightbox.
+- Animation (`js/site-pages.js`): orange line fills with scroll, dots and giant side years light up as the line passes, cards slide in, photos wipe open, the finale's "Next up" line rotates. Stats band counts up. All off under `prefers-reduced-motion`.
+- Styles at the end of `css/site-pages.css` (`.journey-sec`, `.jr-*`). To add a milestone, copy one `<li class="jr-item">` and set its `data-year`.
+- All 31 photos from Parth's Google Drive folder are in `public/site/img/journey/` (`-480`/`-1200` webp). They fill the new 2023 Bali (AIAMA, 4 Silver 2 Bronze) and 2024 Mind Sports Olympiad (Bronze) milestones, extra photos on other years, and an auto-scrolling "And a thousand more moments" strip under the timeline. No migration.
 
 ### Session: 2026-12-15 (Supabase logs, round 2)
 
