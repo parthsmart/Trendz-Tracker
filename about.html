@@ -11,57 +11,68 @@
     <meta property="og:url" content="https://trendz-tracker.vercel.app/about.html" />
     <meta property="og:image" content="https://trendz-tracker.vercel.app/landing/img/jmcwc-2026-stage-blazers-900.webp" />
     <link rel="canonical" href="https://trendz-tracker.vercel.app/about.html" />
-    <meta name="theme-color" content="#1A2952" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/landing.css" />
-    <link rel="stylesheet" href="/css/site-pages.css" />
+    <link rel="preload" href="/fonts/kalam-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/notebook.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
   </head>
-  <body class="lp lp-sub">
+  <body class="nb page page-about">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header" data-header>
-      <div class="wrap header-row">
-        <a class="brand" href="/landing.html" aria-label="Trendz Abacus home">
+    <!-- ===================== Top bar: notebook index tabs ===================== -->
+    <header class="top" data-header>
+      <div class="frame top-row">
+        <a class="logo" href="/landing.html" aria-label="Trendz Abacus home">
           <img src="/landing/img/trendz-edutech-logo.webp" width="400" height="195" alt="Trendz Edutech Services" />
         </a>
-        <nav class="nav-desktop" aria-label="Main">
+        <nav class="tabs" aria-label="Main">
           <a href="/landing.html">Home</a>
-          <a href="/about.html" aria-current="page">About</a>
           <a href="/achievements.html">Achievements</a>
-          <a href="/franchise.html">Franchise &amp; sponsors</a>
-          <a href="#contact">Contact</a>
+          <a href="/about.html" aria-current="page">About</a>
+          <a href="/franchise.html">Franchise</a>
         </nav>
-        <div class="header-actions">
-          <a class="btn btn-signin" href="/index.html" data-signin>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-            <span>Student sign in</span>
-          </a>
-          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
-            <span class="sr-only">Open menu</span>
-            <span class="menu-bars" aria-hidden="true"></span>
+        <div class="top-end">
+          <a class="top-signin" href="/index.html" data-signin>Student sign in</a>
+          <a class="sticky sticky-sm top-cta" href="#enquire">Enquire</a>
+          <button class="top-menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+            <span class="sr-only">Open menu</span><span class="top-menu-lines" aria-hidden="true"></span>
           </button>
         </div>
       </div>
-      <nav class="nav-mobile" id="mobile-nav" aria-label="Main" hidden data-mobile-nav>
-        <a href="/landing.html">Home</a>
-        <a href="/about.html" aria-current="page">About</a>
-        <a href="/achievements.html">Achievements</a>
-        <a href="/franchise.html">Franchise &amp; sponsors</a>
-        <a href="#contact">Contact</a>
-        <a class="btn btn-primary btn-block" href="/index.html">Student sign in</a>
+      <nav class="menu" id="menu" aria-label="Main" hidden data-menu>
+        <div class="frame">
+          <a href="/landing.html">Home</a>
+          <a href="/achievements.html">Achievements</a>
+          <a href="/about.html" aria-current="page">About</a>
+          <a href="/franchise.html">Teacher training and franchise</a>
+          <a class="menu-plain" href="/index.html">Student sign in</a>
+          <a class="sticky menu-cta" href="#enquire">Enquire about classes</a>
+        </div>
       </nav>
     </header>
     <main id="main">
-      <section class="sub-hero">
-        <div class="wrap">
-          <p class="eyebrow eyebrow-light">About Trendz Abacus</p>
-          <h1>A complete brain-power development programme, since&nbsp;2006</h1>
-          <p class="sub-hero-intro">Trendz Education is a life-skills development organisation. Trendz Abacus is a mental maths training programme combined with Vedic Maths (i-Math) and Rubik’s Cube, built to develop life skills in every scholar.</p>
-          <div class="hero-chips"><a href="#story">Our story</a><a href="#vision">Vision &amp; mission</a><a href="#abacus">What is abacus</a><a href="#offer">What we offer</a><a href="#courses">Courses</a></div>
+      <section class="sheet page-head" aria-labelledby="page-title">
+        <div class="frame">
+          <p class="dateline" aria-hidden="true"><span>Date</span> <i data-today></i> <span>Page</span> <i>3</i></p>
+          <div class="page-head-grid">
+            <div>
+              <h1 id="page-title" class="hand">A complete brain-power development programme, since&nbsp;2006</h1>
+              <p class="page-lede">Trendz Education is a life-skills development organisation. Trendz Abacus is a mental maths training programme combined with Vedic Maths (i-Math) and Rubik’s Cube, built to develop life skills in every scholar.</p>
+            </div>
+            <nav class="contents" aria-label="On this page">
+              <h2 class="contents-h hand">Contents</h2>
+              <ol>
+              <li><a href="#story">Our story</a></li>
+              <li><a href="#vision">Vision &amp; mission</a></li>
+              <li><a href="#abacus">What is abacus</a></li>
+              <li><a href="#offer">What we offer</a></li>
+              <li><a href="#courses">Courses</a></li>
+              </ol>
+            </nav>
+          </div>
         </div>
       </section>
 
@@ -77,7 +88,6 @@
       <section class="section" id="story" aria-labelledby="story-title">
         <div class="wrap split">
           <div>
-            <p class="eyebrow">Our beginning</p>
             <h2 id="story-title">Registered in June 2006. Made in India.</h2>
             <p class="lead">Trendz Abacus began in June 2006 as Trendz Edutech Services Pvt Ltd, and Trendz Abacus is a registered trademark recognised by the Government of India. It offers a strong academic core with activity-based learning from the very first class, and one of the most distinctive curricula in the country.</p>
             <p>We put life-skills development first, through the <strong>7 Magic Habits</strong> we build in our young learners.</p>
@@ -112,7 +122,6 @@
       <section class="section section-soft" id="vision" aria-labelledby="vision-title">
         <div class="wrap">
           <header class="section-head">
-            <p class="eyebrow">Vision &amp; mission</p>
             <h2 id="vision-title">From concentration to confidence</h2>
           </header>
           <div class="media-rows">
@@ -161,7 +170,6 @@
       <section class="section" id="abacus" aria-labelledby="abacus-title">
         <div class="wrap split split-media">
           <div>
-            <p class="eyebrow">What is abacus</p>
             <h2 id="abacus-title">The calculator that trains the brain</h2>
             <p class="lead">The word abacus comes from Greek and means “to calculate”. The abacus is the most accurate, error-free manual calculating device.</p>
             <ul class="tick-list">
@@ -191,7 +199,6 @@
       <section class="section section-soft" id="offer" aria-labelledby="offer-title">
         <div class="wrap">
           <header class="section-head">
-            <p class="eyebrow">What we have for you</p>
             <h2 id="offer-title">Programmes for children and for teachers</h2>
           </header>
           <div class="card-grid card-grid-4">
@@ -206,91 +213,95 @@
       <section class="section" id="courses" aria-labelledby="courses-title">
         <div class="wrap">
           <header class="section-head">
-            <p class="eyebrow">Courses offered</p>
             <h2 id="courses-title">Seven courses under one roof</h2>
             <p class="section-intro">Ask us on WhatsApp about batches, levels and timings for any course.</p>
           </header>
           <ol class="course-list">
-            <li><span>01</span>Kidz Abacus</li>
-            <li><span>02</span>Trendz Abacus</li>
-            <li><span>03</span>Rubik’s Cube</li>
-            <li><span>04</span>Vedic Maths</li>
-            <li><span>05</span>Midbrain Activation</li>
-            <li><span>06</span>Agnihotra Mission</li>
-            <li><span>07</span>Career Guidance</li>
+            <li>Kidz Abacus</li>
+            <li>Trendz Abacus</li>
+            <li>Rubik’s Cube</li>
+            <li>Vedic Maths</li>
+            <li>Midbrain Activation</li>
+            <li>Agnihotra Mission</li>
+            <li>Career Guidance</li>
           </ol>
         </div>
       </section>
 
-      <section class="enquire" aria-labelledby="enquire-title">
-        <div class="wrap enquire-grid">
-          <div>
-            <p class="eyebrow eyebrow-light">For parents</p>
-            <h2 id="enquire-title">Talk to Trendz about classes for your child</h2>
-            <p>Online and classroom programmes for children aged 5 to 18. Ask about batches, levels and fees on WhatsApp.</p>
-          </div>
-          <div class="enquire-actions">
-            <a class="btn btn-primary btn-lg" href="https://wa.me/919001453902?text=Hello%20Trendz%20Abacus%2C%20I%27d%20like%20to%20know%20more%20about%20your%20classes." target="_blank" rel="noopener">Enquire on WhatsApp</a>
-            <p class="enquire-alt">Or call <a href="tel:+919001453902">+91 90014 53902</a> · email <a href="mailto:suniltrendzeducation@gmail.com">suniltrendzeducation@gmail.com</a></p>
+      <section class="sheet close" id="enquire" aria-labelledby="enquire-title">
+        <div class="frame">
+          <div class="note">
+            <span class="tape" aria-hidden="true"></span>
+            <h2 id="enquire-title" class="hand">Talk to Trendz about classes for your child.</h2>
+            <p>Online and classroom programmes for children aged 5 to 18. Ask about batches, levels and fees. We reply on WhatsApp.</p>
+            <a class="ink-btn ink-btn-lg" href="https://wa.me/919001453902?text=Hello%20Trendz%20Abacus%2C%20I%27d%20like%20to%20know%20more%20about%20your%20classes." target="_blank" rel="noopener" data-enquire>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>
+              Message us on WhatsApp
+            </a>
+            <p class="note-alt">Or call <a href="tel:+919001453902">+91 90014 53902</a>, or email <a href="mailto:suniltrendzeducation@gmail.com">suniltrendzeducation@gmail.com</a></p>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer" id="contact">
-      <div class="wrap footer-grid">
-        <div class="footer-brand">
+    <!-- ===================== Footer: the back cover ===================== -->
+    <footer class="cover">
+      <div class="frame cover-grid">
+        <div class="cover-brand">
           <img src="/landing/img/trendz-edutech-logo.webp" width="400" height="195" loading="lazy" alt="Trendz Edutech Services" />
-          <p>Abacus mental maths, Vedic Maths and Rubik’s Cube. Running since 2006 in Kota, Rajasthan.</p>
+          <p>Abacus mental maths, Vedic Maths and Rubik’s Cube, in Kota since 2006.</p>
+          <p>795 Shastri Nagar, 1st Floor, above Central Bank of India, Dadabari Main Road, Kota, Rajasthan 324009</p>
         </div>
         <div>
-          <h2 class="footer-h">Explore</h2>
+          <h2 class="cover-h hand">Students</h2>
+          <ul>
+            <li><a href="/index.html">Student sign in</a></li>
+            <li><a href="/landing.html#tracker">Trendz Tracker</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="cover-h hand">Explore</h2>
           <ul>
             <li><a href="/about.html">About Trendz</a></li>
             <li><a href="/about.html#abacus">What is abacus</a></li>
-            <li><a href="/about.html#courses">Courses</a></li>
+            <li><a href="/about.html#courses">All courses</a></li>
+            <li><a href="/achievements.html#journey">Our journey since 2006</a></li>
             <li><a href="/achievements.html#world-stage">International performances</a></li>
             <li><a href="/achievements.html#records">National records</a></li>
             <li><a href="/achievements.html#performances">Record performances</a></li>
             <li><a href="/achievements.html#national-competition">17th National Competition</a></li>
-            <li><a href="/franchise.html">Franchise &amp; teacher training</a></li>
+            <li><a href="/franchise.html">Teacher training and franchise</a></li>
             <li><a href="/franchise.html#sponsors">Our sponsors</a></li>
           </ul>
         </div>
         <div>
-          <h2 class="footer-h">Students</h2>
+          <h2 class="cover-h hand">Contact</h2>
           <ul>
-            <li><a href="/index.html">Student sign in</a></li>
-            <li><a href="/landing.html#tracker">Trendz Tracker &amp; Regularity Meter</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 class="footer-h">Contact</h2>
-          <ul>
-            <li>795 Shastri Nagar, 1st Floor, above Central Bank of India, Dadabari Main Road, Kota, Rajasthan 324009</li>
             <li><a href="https://wa.me/919001453902" target="_blank" rel="noopener">WhatsApp</a></li>
             <li><a href="tel:+919001453902">+91 90014 53902</a></li>
             <li><a href="mailto:suniltrendzeducation@gmail.com">suniltrendzeducation@gmail.com</a></li>
-            <li><a href="https://www.youtube.com/@trendzabacus9591" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.instagram.com/trendzabacus/" target="_blank" rel="noopener">Instagram</a> · <a href="https://twitter.com/trendzabacus" target="_blank" rel="noopener">X</a></li>
+            <li><a href="https://www.youtube.com/@trendzabacus9591" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.instagram.com/trendzabacus/" target="_blank" rel="noopener">Instagram</a></li>
           </ul>
         </div>
       </div>
-      <div class="wrap footer-base">
-        <p>© Trendz Edutech Services Pvt Ltd · Trendz Abacus. Kota, Rajasthan, India.</p>
+      <div class="frame cover-base">
+        <p>© Trendz Edutech Services Pvt Ltd, Kota, Rajasthan, India</p>
+        <a href="/privacy.html">Privacy policy</a>
       </div>
     </footer>
 
     <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
-      <form method="dialog" class="lb-close-form"><button class="lb-close" aria-label="Close photo viewer">×</button></form>
-      <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous photo">‹</button>
+      <form method="dialog" class="lb-close-form"><button class="lb-close" aria-label="Close photo viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+      <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <figure>
         <img data-lb-img alt="" />
         <figcaption data-lb-cap></figcaption>
       </figure>
-      <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next photo">›</button>
+      <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </dialog>
 
-    <script type="module" src="/js/landing.js"></script>
+    <script type="module" src="/js/pages.js"></script>
     <script type="module" src="/js/site-pages.js"></script>
   </body>
 </html>
