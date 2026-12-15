@@ -6,6 +6,7 @@
  * the same questions (seeded by day + level + category) and one attempt.
  */
 
+import { istTodayLocal } from './_authCache.js';
 import { parseBasicsCategoryName } from './_drills.js';
 
 export const CHALLENGE_SECONDS = 60;
@@ -46,14 +47,13 @@ export function pickDailyChallenge(candidates, day, level) {
   return pool[index];
 }
 
-async function todayIst(adminSupabase, fallback) {
+// Worked out here rather than with the today_ist() RPC: same answer, one less logged request.
+async function todayIst(_adminSupabase, fallback) {
   try {
-    const { data, error } = await adminSupabase.rpc('today_ist');
-    if (!error && data) return String(data).trim();
+    return istTodayLocal();
   } catch {
-    // fall through
+    return fallback();
   }
-  return fallback();
 }
 
 /** Resolves today's challenge for the student: { day, level, category } or { day, level, category: null }. */
