@@ -18,21 +18,20 @@
     <link rel="preload" href="/fonts/kalam-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/landing/img/abacus-3d-poster.webp" />
+    <link rel="stylesheet" href="/css/notebook.css" />
     <link rel="stylesheet" href="/css/home.css" />
   </head>
-  <body class="home">
+  <body class="nb home">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- ===================== Top bar: the notebook's printed header ===================== -->
+    <!-- ===================== Top bar: notebook index tabs ===================== -->
     <header class="top" data-header>
       <div class="frame top-row">
-        <a class="logo" href="/" aria-label="Trendz Abacus home">
+        <a class="logo" href="/landing.html" aria-label="Trendz Abacus home">
           <img src="/landing/img/trendz-edutech-logo.webp" width="400" height="195" alt="Trendz Edutech Services" />
         </a>
-        <nav class="top-nav" aria-label="Main">
-          <a href="#learn">How it works</a>
-          <a href="#world">World stage</a>
-          <a href="#courses">Courses</a>
+        <nav class="tabs" aria-label="Main">
+          <a href="/landing.html" aria-current="page">Home</a>
           <a href="/achievements.html">Achievements</a>
           <a href="/about.html">About</a>
           <a href="/franchise.html">Franchise</a>
@@ -47,14 +46,11 @@
       </div>
       <nav class="menu" id="menu" aria-label="Main" hidden data-menu>
         <div class="frame">
-          <a href="#learn">How it works</a>
-          <a href="#world">World stage</a>
-          <a href="#courses">Courses</a>
-          <a href="#videos">Videos</a>
+          <a href="/landing.html" aria-current="page">Home</a>
           <a href="/achievements.html">Achievements</a>
           <a href="/about.html">About</a>
           <a href="/franchise.html">Teacher training and franchise</a>
-          <a href="/index.html">Student sign in</a>
+          <a class="menu-plain" href="/index.html">Student sign in</a>
           <a class="sticky menu-cta" href="#enquire">Enquire about classes</a>
         </div>
       </nav>
@@ -298,14 +294,14 @@
       <div class="frame cover-grid">
         <div class="cover-brand">
           <img src="/landing/img/trendz-edutech-logo.webp" width="400" height="195" loading="lazy" alt="Trendz Edutech Services" />
-          <p>Abacus mental maths, Vedic Maths and Rubik’s Cube.</p>
+          <p>Abacus mental maths, Vedic Maths and Rubik’s Cube, in Kota since 2006.</p>
           <p>795 Shastri Nagar, 1st Floor, above Central Bank of India, Dadabari Main Road, Kota, Rajasthan 324009</p>
         </div>
         <div>
           <h2 class="cover-h hand">Students</h2>
           <ul>
             <li><a href="/index.html">Student sign in</a></li>
-            <li><a href="#tracker">Trendz Tracker</a></li>
+            <li><a href="/landing.html#tracker">Trendz Tracker</a></li>
           </ul>
         </div>
         <div>
@@ -314,6 +310,7 @@
             <li><a href="/about.html">About Trendz</a></li>
             <li><a href="/about.html#abacus">What is abacus</a></li>
             <li><a href="/about.html#courses">All courses</a></li>
+            <li><a href="/achievements.html#journey">Our journey since 2006</a></li>
             <li><a href="/achievements.html#world-stage">International performances</a></li>
             <li><a href="/achievements.html#records">National records</a></li>
             <li><a href="/achievements.html#performances">Record performances</a></li>
@@ -334,7 +331,7 @@
         </div>
       </div>
       <div class="frame cover-base">
-        <p>© Trendz Abacus, Kota, Rajasthan, India</p>
+        <p>© Trendz Edutech Services Pvt Ltd, Kota, Rajasthan, India</p>
         <a href="/privacy.html">Privacy policy</a>
       </div>
     </footer>

@@ -1,38 +1,9 @@
 // Trendz Abacus home page (landing.html). Works signed out: no portal imports.
 // The 3D abacus (three.js) is loaded after first paint; until then, and without WebGL, a still picture shows.
 
-const root = document.documentElement;
-root.classList.add('js');
+import { wireVideos } from './notebookShell.js';
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-/* ---------- Header: scrolled state and phone menu ---------- */
-const header = document.querySelector('[data-header]');
-const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-const menuBtn = document.querySelector('[data-menu-toggle]');
-const menu = document.querySelector('[data-menu]');
-function setMenu(open) {
-  if (!menuBtn || !menu) return;
-  menuBtn.setAttribute('aria-expanded', String(open));
-  menuBtn.querySelector('.sr-only').textContent = open ? 'Close menu' : 'Open menu';
-  menu.hidden = !open;
-}
-menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
-menu?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
-});
-window.matchMedia('(min-width: 1121px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
-
-/* ---------- Dateline: today's date, written the way a school copy does ---------- */
-const today = document.querySelector('[data-today]');
-if (today) {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  today.textContent = `${pad(d.getDate())}·${pad(d.getMonth() + 1)}·${d.getFullYear()}`;
-}
 
 /* ---------- Hero: the column sum and the 3D abacus ---------- */
 const host = document.querySelector('[data-abacus-host]');
@@ -192,15 +163,4 @@ if (rail) {
 }
 
 /* ---------- Click-to-load YouTube players ---------- */
-document.querySelectorAll('[data-video]').forEach((frame) => {
-  frame.querySelector('.tape-play')?.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(frame.dataset.video)}?autoplay=1&rel=0&modestbranding=1`;
-    iframe.title = frame.dataset.title || 'YouTube video';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.querySelector('.tape-play').replaceWith(iframe);
-    iframe.focus();
-  });
-});
+wireVideos('.tape-play');

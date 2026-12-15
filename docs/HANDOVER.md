@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-15 (Notebook top bar + achievements, about, franchise redesigned)
+
+#### Summary
+- All four public pages now share `css/notebook.css` (fonts, colours, top bar, buttons, taped prints, sticky note, back-cover footer) and `js/notebookShell.js` (top bar, phone menu, dateline, click-to-load YouTube). Home adds `css/home.css` + `js/home.js`; inner pages add `css/pages.css` + `js/pages.js` (photo viewer) + the existing `js/site-pages.js` (journey, Limca books, WhatsApp forms).
+- Top bar = notebook index tabs (Home, Achievements, About, Franchise); the open page's tab is white and joins the paper. Below 941px a menu button.
+- Inner pages: page head with dateline, handwritten title and a numbered Contents card; eyebrows removed; ruled index cards, taped prints, red ticks; the journey is a handwritten timeline whose years turn red as the blue line reaches them; forms are written on the page; parents' enquiry is the orange sticky note.
+- Removed (no longer used): `css/landing.css`, `css/site-pages.css`, `js/landing.js`. `css/fonts.css` stays for the app.
+
 ### Session: 2026-12-15 (Home page rebuilt as a maths notebook, with the 3D abacus)
 
 #### Summary
