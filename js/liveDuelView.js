@@ -185,9 +185,11 @@ export function buildOnlinePlayersHtml(players = [], { loading = false } = {}) {
     .map((o) => {
       const where = o.classmate ? 'Your centre' : (o.centre_name || 'Another centre');
       return `<li>
-        <span class="ld-av-wrap">${avatarHtml(o.url || null, o.display_name, 38)}<span class="ld-dot is-on" title="Online now"></span></span>
+        <span class="ld-av-wrap">${avatarHtml(o.url || null, o.display_name, 38)}<span class="ld-dot ${o.busy ? 'is-busy' : 'is-on'}" title="${o.busy ? 'In a round' : 'Online now'}"></span></span>
         <span class="ld-who"><b>${esc(o.display_name)}</b><small><span class="ld-where${o.classmate ? ' is-mine' : ''}">${esc(where)}</span>${o.level ? ` · ${esc(o.level)}` : ''} · <span class="num">${Number(o.rating) || 1000}</span></small></span>
-        <button type="button" class="btn btn-primary btn-sm ld-challenge" data-challenge="${esc(o.id)}">⚔️ Challenge</button></li>`;
+        ${o.busy
+          ? '<span class="ld-busy">In a round</span>'
+          : `<button type="button" class="btn btn-primary btn-sm ld-challenge" data-challenge="${esc(o.id)}">⚔️ Challenge</button>`}</li>`;
     })
     .join('')}</ul>`;
 }

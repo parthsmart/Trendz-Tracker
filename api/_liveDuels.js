@@ -503,11 +503,15 @@ export async function handleLiveInvite({ body, student, adminSupabase: db, res, 
     .select('id, role, active, level, leaderboard_visible')
     .eq('id', opponentId)
     .maybeSingle();
-  if (!opponent || opponent.role !== 'student' || !opponent.active || opponent.leaderboard_visible === false
+  if (!opponent || opponent.role !== 'student' || !opponent.active
       || await isBlockedPair(db, student.id, opponent.id)) {
     return res.status(404).json({ error: 'That classmate is not available for duels.' });
   }
   const { ids: allowed, anyLevel } = await matchableIds(db, student.id, [opponent.id]);
+  // Hide from leaderboards keeps a student out of duels only while open matchmaking is off (migration 73).
+  if (!anyLevel && opponent.leaderboard_visible === false) {
+    return res.status(404).json({ error: 'That classmate is not available for duels.' });
+  }
   if (!anyLevel && !sameLiveLevel(opponent.level, student.level)) {
     return res.status(400).json({ error: 'You can only duel students at your level.' });
   }

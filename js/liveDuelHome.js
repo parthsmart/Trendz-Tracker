@@ -65,7 +65,9 @@ export function buildLiveDuelHomeHtml({ online = [], invites = [], rating = null
     : '';
   const pick = !connecting && online.length
     ? `<details class="ldh-pick"><summary>Challenge a player</summary><ul>${online
-      .map((m) => `<li><span>${esc(m.display_name)}<small>${esc(m.classmate ? 'Your centre' : (m.centre_name || 'Another centre'))}</small></span><button type="button" data-ldh-challenge="${esc(m.id)}">Challenge</button></li>`)
+      .map((m) => `<li><span>${esc(m.display_name)}<small>${esc(m.classmate ? 'Your centre' : (m.centre_name || 'Another centre'))}${m.level ? ` · ${esc(m.level)}` : ''}</small></span>${m.busy
+        ? '<span class="ldh-busy">In a round</span>'
+        : `<button type="button" data-ldh-challenge="${esc(m.id)}">Challenge</button>`}</li>`)
       .join('')}</ul></details>`
     : '';
   const r = rating && Number(rating.played) > 0
@@ -142,8 +144,9 @@ export async function renderLiveDuelHome(container, viewer) {
   });
 
   let seq = 0;
-  const onPresence = async (ids) => {
+  const onPresence = async (ids, busyIds = []) => {
     const mine = ++seq;
+    const busy = new Set(busyIds);
     const missing = ids.filter((id) => id !== viewer.id && !known.has(id));
     if (missing.length) {
       const { data } = await supabase.rpc('live_duel_online_players', { p_ids: missing.slice(0, 300) });
@@ -154,7 +157,7 @@ export async function renderLiveDuelHome(container, viewer) {
     const urls = await signAvatarUrls(list.slice(0, HOME_AVATAR_LIMIT).map((m) => m.avatar_path).filter(Boolean)).catch(() => new Map());
     if (mine !== seq) return;
     st.connecting = false;
-    st.online = list.map((m) => ({ ...m, url: urls.get(m.avatar_path) || null }));
+    st.online = list.map((m) => ({ ...m, busy: busy.has(m.id), url: urls.get(m.avatar_path) || null }));
     paint();
   };
   const refreshInvites = async () => {

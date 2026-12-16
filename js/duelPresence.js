@@ -15,6 +15,7 @@
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { showToast } from './toast.js';
+import { isInRound, onRoundChange, watchRoundRequests } from './roundStatus.js';
 
 const LOBBY_URL = '/pages/live-duel.html';
 const STYLE_ID = 'tt-duel-pop-styles';
@@ -33,6 +34,13 @@ function esc(value) {
 /** Ids in a presence state, minus mine. */
 export function onlineIdsFrom(state, meId) {
   return Object.keys(state || {}).filter((k) => k && k !== meId);
+}
+
+/** Ids in a presence state (minus mine) whose student is in the middle of a round. */
+export function busyIdsFrom(state, meId) {
+  return Object.entries(state || {})
+    .filter(([k, metas]) => k && k !== meId && Array.isArray(metas) && metas.some((m) => m && m.busy === true))
+    .map(([k]) => k);
 }
 
 /** Pop-up HTML for a personal challenge. */
@@ -107,6 +115,7 @@ async function createHub(viewer) {
   const listeners = new Map(); // event -> Set(fn)
   const presenceFns = new Set();
   let online = [];
+  let busy = [];
   let synced = false;
   let popupsBlocked = () => false;
   const popups = new Map(); // duel id -> { el, timer }
@@ -192,18 +201,28 @@ async function createHub(viewer) {
 
   const lobby = supabase.channel('duel-lobby', { config: { private: true, presence: { key: viewer.id } } });
   lobby.on('presence', { event: 'sync' }, () => {
-    online = onlineIdsFrom(lobby.presenceState(), viewer.id);
+    const state = lobby.presenceState();
+    online = onlineIdsFrom(state, viewer.id);
+    busy = busyIdsFrom(state, viewer.id);
     synced = true;
     for (const fn of presenceFns) {
-      try { fn(online); } catch { /* ignore */ }
+      try { fn(online, busy); } catch { /* ignore */ }
     }
   });
+  // Only "busy" is shared about a round, never its category or mode.
+  let joined = false;
+  const track = () => {
+    if (!joined) return;
+    const where = typeof location !== 'undefined' ? location.pathname : '';
+    lobby.track({ id: viewer.id, at: Date.now(), where, busy: isInRound() }).catch(() => {});
+  };
   lobby.subscribe((status) => {
     if (status === 'SUBSCRIBED') {
-      const where = typeof location !== 'undefined' ? location.pathname : '';
-      lobby.track({ id: viewer.id, at: Date.now(), where }).catch(() => {});
+      joined = true;
+      track();
     }
   });
+  onRoundChange(track);
 
   return {
     supabase,
@@ -213,10 +232,10 @@ async function createHub(viewer) {
       listeners.get(event).add(fn);
       return () => listeners.get(event)?.delete(fn);
     },
-    /** fn(onlineIds) on every presence sync (and now, if already synced). Returns unsubscribe. */
+    /** fn(onlineIds, busyIds) on every presence sync (and now, if already synced). Returns unsubscribe. */
     onPresence(fn) {
       presenceFns.add(fn);
-      if (synced) fn([...online]);
+      if (synced) fn([...online], [...busy]);
       return () => presenceFns.delete(fn);
     },
     onlineIds: () => [...online],
@@ -231,6 +250,7 @@ async function createHub(viewer) {
 export function startDuelPresence(viewer) {
   if (hubPromise) return hubPromise;
   if (!viewer?.id || viewer.role !== 'student' || !isSupabaseConfigured()) return Promise.resolve(null);
+  watchRoundRequests();
   hubPromise = createHub(viewer).catch(() => null);
   return hubPromise;
 }

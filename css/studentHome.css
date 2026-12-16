@@ -218,6 +218,7 @@
 .ldh-pick > summary::-webkit-details-marker { display: none; }
 .ldh-pick > summary::after { content: "▾"; margin-left: auto; color: rgba(255, 255, 255, .7); transition: transform .15s; }
 .ldh-pick[open] > summary::after { transform: rotate(180deg); }
+.ldh-busy { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(245, 158, 11, .18); color: #FCD34D; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .ldh-pick ul { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; max-height: 220px; overflow: auto; }
 .ldh-pick li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
 .ldh-pick li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
