@@ -76,7 +76,7 @@ export function buildLiveDuelHomeHtml({ online = [], invites = [], rating = null
       <div class="ldh-ic" aria-hidden="true">⚔️</div>
       <div class="ldh-text">
         <h2 id="ldh-title">Live Duels <span class="ldh-live">LIVE</span></h2>
-        <p>60-second maths race against a student at your level.</p>
+        <p>60-second maths race against a student near your rating.</p>
         <div class="ldh-online" aria-live="polite">${status}</div>
       </div>
       <div class="ldh-cta">

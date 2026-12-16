@@ -183,7 +183,7 @@ async function startSearch() {
   if (st.searching) return;
   st.searching = true;
   show('ld-search');
-  $('ld-search-text').textContent = 'Looking for a student at your level…';
+  $('ld-search-text').textContent = 'Looking for an opponent near your rating…';
   const loop = async () => {
     if (!st.searching) return;
     try {
@@ -193,7 +193,7 @@ async function startSearch() {
       const waited = Number(res.waited_seconds) || 0;
       const left = Math.max(0, (Number(res.ghost_after) || GHOST_WAIT_SECONDS) - waited);
       $('ld-search-text').textContent = left > 0
-        ? `Looking for a student at your level… (${Math.ceil(left)}s)`
+        ? `Looking for an opponent near your rating… (${Math.ceil(left)}s)`
         : 'Nobody free right now. Racing a ghost runner instead…';
       if (left <= 0) {
         const g = await drillApi({ action: 'live_ghost' });

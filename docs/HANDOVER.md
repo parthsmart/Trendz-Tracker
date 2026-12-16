@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-16 (Live duels: open matchmaking by rating)
+
+#### Summary
+- Migration `71_open_live_matchmaking.sql` + switch `open_matchmaking` (Everyone). "Find an opponent" pairs any active, leaderboard-visible student of any level and any active centre, closest duel rating first (window 100, +50 every 3 s, max 400; ghost after 10 s as before). New `live_duel_open_student`, `live_duel_matchable`, `live_duel_matchable_ids` (service role only); `live_duel_claim_pair` checks `live_duel_matchable`.
+- API (`api/_liveDuels.js`): `matchableIds()` replaces `pairableIds()` in quick match and rematch; falls back to migration 43 + same level when 71 is missing. `pickLiveOpponent` takes `{ anyLevel }`. "Your best" ghost counts duels at any level.
+- Unchanged: lobby list, direct challenges, ghost runs, weekly topper, tournaments. Copy now says "near your rating" instead of "at your level" on the quick-match screens.
+- Tests: `tests/openLiveMatchmaking.test.js` (PGlite), new cases in `tests/liveDuel.test.js`. ADR-044.
+
 ### Session: 2026-12-16 (Teachers and above practise; Streak board shows them)
 
 #### Summary
