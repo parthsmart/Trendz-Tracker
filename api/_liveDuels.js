@@ -487,8 +487,9 @@ export async function handleLiveGhost({ body = {}, student, adminSupabase: db, r
 }
 
 /**
- * { action: 'live_invite', opponent_id } — challenge a student at your level to race right now:
- * a classmate, or a student of a centre that is open to yours for duels (both ways).
+ * { action: 'live_invite', opponent_id } — challenge an online student to race right now.
+ * With open matchmaking (migrations 71/72): any level, any centre. Otherwise a student at
+ * your level: a classmate, or a student of a centre that is open to yours (both ways).
  */
 export async function handleLiveInvite({ body, student, adminSupabase: db, res, now = Date.now() }) {
   const opponentId = String(body.opponent_id || '').trim();
@@ -506,10 +507,10 @@ export async function handleLiveInvite({ body, student, adminSupabase: db, res, 
       || await isBlockedPair(db, student.id, opponent.id)) {
     return res.status(404).json({ error: 'That classmate is not available for duels.' });
   }
-  if (!sameLiveLevel(opponent.level, student.level)) {
+  const { ids: allowed, anyLevel } = await matchableIds(db, student.id, [opponent.id]);
+  if (!anyLevel && !sameLiveLevel(opponent.level, student.level)) {
     return res.status(400).json({ error: 'You can only duel students at your level.' });
   }
-  const allowed = await pairableIds(db, student.id, [opponent.id]);
   if (!allowed || !allowed.includes(opponent.id)) {
     return res.status(403).json({ error: 'That student is not open to duels with your centre.' });
   }

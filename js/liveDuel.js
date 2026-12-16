@@ -171,7 +171,7 @@ async function onPresence(ids) {
   const missing = ids.filter((id) => !st.players.has(id));
   if (missing.length) {
     const { data } = await rpc('live_duel_online_players', { p_ids: missing.slice(0, 300) });
-    for (const id of missing) if (!st.players.has(id)) st.players.set(id, null); // not at my level / not listed
+    for (const id of missing) if (!st.players.has(id)) st.players.set(id, null); // not someone I may duel / not listed
     const found = Array.isArray(data) ? data : [];
     const urls = await signAvatarUrls(found.map((p) => p.avatar_path).filter(Boolean)).catch(() => new Map());
     for (const p of found) st.players.set(p.id, { ...p, url: urls.get(p.avatar_path) || null });

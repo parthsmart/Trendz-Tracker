@@ -171,21 +171,22 @@ export function buildInvitesHtml(invites = [], sent = []) {
 }
 
 /**
- * Students online right now at my level, from every centre (offline students are
- * not listed). `players` come from live_duel_online_players: classmates first.
+ * Students online right now that I may duel (every level and centre with open
+ * matchmaking; offline students are not listed). `players` come from
+ * live_duel_online_players: classmates first.
  */
 export function buildOnlinePlayersHtml(players = [], { loading = false } = {}) {
   if (!players.length) {
     return loading
       ? '<p class="ar-dim">Checking who is online…</p>'
-      : '<p class="ar-dim">Nobody at your level is online right now. Try Find an opponent to race a ghost.</p>';
+      : '<p class="ar-dim">Nobody else is online right now. Try Find an opponent to race a ghost.</p>';
   }
   return `<ul class="ld-people ld-mates">${players
     .map((o) => {
       const where = o.classmate ? 'Your centre' : (o.centre_name || 'Another centre');
       return `<li>
         <span class="ld-av-wrap">${avatarHtml(o.url || null, o.display_name, 38)}<span class="ld-dot is-on" title="Online now"></span></span>
-        <span class="ld-who"><b>${esc(o.display_name)}</b><small><span class="ld-where${o.classmate ? ' is-mine' : ''}">${esc(where)}</span> · <span class="num">${Number(o.rating) || 1000}</span></small></span>
+        <span class="ld-who"><b>${esc(o.display_name)}</b><small><span class="ld-where${o.classmate ? ' is-mine' : ''}">${esc(where)}</span>${o.level ? ` · ${esc(o.level)}` : ''} · <span class="num">${Number(o.rating) || 1000}</span></small></span>
         <button type="button" class="btn btn-primary btn-sm ld-challenge" data-challenge="${esc(o.id)}">⚔️ Challenge</button></li>`;
     })
     .join('')}</ul>`;
