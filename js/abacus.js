@@ -10,6 +10,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { cue } from './feedback.js';
 import { loadStoreExtras } from './avatarStore.js';
 import { abacusSkinCss } from '../shared/storeArt.js';
@@ -417,7 +418,7 @@ function setupControls() {
 }
 
 async function initAbacusPage() {
-  const viewer = await requireAuth(['student', 'teacher', 'admin']);
+  const viewer = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!viewer) return;
   state.level = viewer.level || 'KA-1';
   readPrefs();

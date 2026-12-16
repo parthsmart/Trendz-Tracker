@@ -46,7 +46,7 @@ export default async function handler(req, res) {
 
   let student;
   try {
-    student = req._testStudent || (await verifyStudentCaller(req));
+    student = req._testStudent || (await verifyStudentCaller(req, { allowStaff: true }));
   } catch (authErr) {
     const code = authErr?.statusCode || 401;
     return res.status(code).json({

@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from './config.js';
 import { cachedTodayIst } from './rpcCache.js';
 import { isDemoMode } from './demoDb.js';
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { getScoreFeedback } from './scoreColors.js';
 import { DemoDB, getSupabase } from './supabaseClient.js';
 import { formatSecondsToMMSS, parseTimeToSeconds } from './timeUtils.js';
@@ -1066,7 +1067,7 @@ function escapeHtml(str) {
  * Initialize Basics Page
  */
 async function initBasics() {
-  currentProfile = await requireAuth(['student', 'admin', 'teacher']);
+  currentProfile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!currentProfile) return;
 
   // "Log" on a category card: select that category in the paper-drill form.

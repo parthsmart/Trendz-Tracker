@@ -74,9 +74,20 @@ async function loadPracticeAccess(profile) {
   }
 }
 
+/** Modes staff do not get: Jr.MCWC needs a student's competition rounds. */
+export const STUDENT_ONLY_MODE_IDS = Object.freeze(['student-round-scores']);
+
+/**
+ * Nav items for a teacher, head or owner practising for themselves: the student modes
+ * the feature switches show to students, without the student-only ones. Exported for tests.
+ */
+export function staffPracticeNavItems() {
+  return getRoleNavItems('student', null, null).filter((i) => !STUDENT_ONLY_MODE_IDS.includes(i.id));
+}
+
 async function initPracticePage() {
-  const { requireAuth } = await import('./guard.js');
-  const profile = await requireAuth(['student']);
+  const [{ requireAuth }, { PRACTICE_PAGE_ROLES }] = await Promise.all([import('./guard.js'), import('./roles.js')]);
+  const profile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!profile) return;
 
   // The sidebar's Sign out uses this header button.
@@ -85,9 +96,22 @@ async function initPracticePage() {
     await logoutUser();
   });
 
-  const navItems = getRoleNavItems('student', null, await loadPracticeAccess(profile));
   const modes = document.getElementById('practice-modes');
-  const { isFeatureVisible } = await import('./featureFlags.js');
+  const { isFeatureVisible, comingSoonHtml } = await import('./featureFlags.js');
+  if (profile.role !== 'student') {
+    // Staff practise for themselves (switch staff_practice): every mode, full access.
+    if (!isFeatureVisible('staff_practice', profile)) {
+      const main = document.querySelector('main .container');
+      if (main) main.innerHTML = comingSoonHtml('staff_practice', profile);
+      return;
+    }
+    const lede = document.getElementById('practice-lede');
+    if (lede) lede.textContent = 'Practise any mode for yourself. Every day you practise counts on the Streak leaderboard, next to your students.';
+    if (modes) modes.innerHTML = buildPracticeHubHtml(staffPracticeNavItems());
+    return;
+  }
+
+  const navItems = getRoleNavItems('student', null, await loadPracticeAccess(profile));
   const weakSpots = isFeatureVisible('weak_spot_drills', profile);
   if (modes) modes.innerHTML = buildPracticeHubHtml(navItems, { weakSpots });
 }

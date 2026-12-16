@@ -10,6 +10,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { isDemoMode, DemoDB } from './demoDb.js';
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
@@ -377,7 +378,7 @@ async function loadRule(profile) {
 }
 
 async function initOralRounds() {
-  const profile = await requireAuth(['student', 'admin', 'teacher']);
+  const profile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!profile) return;
   renderHeaderUser(profile);
 

@@ -22,12 +22,14 @@ import { uiIcon, hydrateIcons } from './icons.js';
 import { getRoleNavItems, isNavItemCurrent } from './navConfig.js';
 import { isNetworkRole } from './roles.js';
 import { isOwnerProfile } from '../shared/featureFlags.js';
+import { isFeatureVisible } from './featureFlags.js';
 
 /**
  * Per-role layout.
  * rail: ordered rail entries. `id` refers to a NAV_CONFIG item; entries with `href`
  *       are staff shortcuts that are not in NAV_CONFIG. `perm` hides a teacher shortcut
- *       unless that permission is granted. `in` puts an entry inside a flyout button
+ *       unless that permission is granted. `feature` hides a shortcut while that feature
+ *       switch hides it from this person. `in` puts an entry inside a flyout button
  *       (see `flyouts`), drawn where the first visible entry of that flyout sits.
  * flyouts: { key: { icon, short, label } } buttons that open a list of rail entries.
  * tabs: bottom tab bar between Home and More (ids or { sheet } entries).
@@ -85,6 +87,7 @@ const ROLE_LAYOUTS = {
       { id: 'admin-fees', href: '/pages/fee-payments.html', label: 'Fee payments', short: 'Fees', icon: '💳', group: 'Manage', network: true },
       { id: 'admin-features', href: '/pages/feature-switches.html', label: 'Feature switches', short: 'Switches', icon: '🎛️', group: 'Manage', owner: true },
       { id: 'admin-settings', short: 'Settings', icon: '⚙️', group: 'Manage' },
+      { id: 'admin-practice', href: '/pages/practice.html', label: 'My practice', short: 'Practice', icon: '✏️', group: 'Me', feature: 'staff_practice' },
     ],
     tabs: [
       { id: 'admin-students', icon: '👥', label: 'Students' },
@@ -93,7 +96,7 @@ const ROLE_LAYOUTS = {
     ],
     more: [
       'admin-attendance', 'admin-leaderboard', 'admin-monthly-report', 'admin-live-classes',
-      'admin-homework', 'admin-teachers', 'admin-network', 'admin-fees', 'admin-features', 'admin-settings', 'admin-account',
+      'admin-homework', 'admin-teachers', 'admin-network', 'admin-fees', 'admin-features', 'admin-settings', 'admin-practice', 'admin-account',
     ],
   },
   teacher: {
@@ -111,6 +114,7 @@ const ROLE_LAYOUTS = {
       { id: 'teacher-monthly-report', short: 'Reports', icon: '📊', group: 'More' },
       { id: 'teacher-announcements', short: 'News', icon: '📣', group: 'More' },
       { id: 'teacher-resources', short: 'Resources', icon: '📁', group: 'More' },
+      { id: 'teacher-practice', href: '/pages/practice.html', label: 'My practice', short: 'Practice', icon: '✏️', group: 'More', feature: 'staff_practice' },
     ],
     // First three that the teacher has permission for are used.
     tabs: [
@@ -122,7 +126,7 @@ const ROLE_LAYOUTS = {
     ],
     more: [
       'teacher-weekly-tests', 'teacher-homework', 'teacher-todos', 'teacher-live-classes', 'teacher-review', 'teacher-attendance',
-      'teacher-monthly-report', 'teacher-announcements', 'teacher-resources', 'teacher-account',
+      'teacher-monthly-report', 'teacher-announcements', 'teacher-resources', 'teacher-practice', 'teacher-account',
     ],
   },
 };
@@ -143,13 +147,14 @@ const CENTRE_LAYOUT = {
     { id: 'centre-fees', href: '/pages/fee-payments.html', label: 'Fee payments', short: 'Fees', icon: '💳', group: 'Manage' },
     { id: 'centre-settings', href: '/pages/centre.html#settings', label: 'Centre settings', short: 'Settings', icon: '⚙️', group: 'Manage', headOnly: true },
     { id: 'centre-backup', href: '/pages/centre.html#backup', label: 'Backup and log', short: 'Backup', icon: '💾', group: 'Manage', headOnly: true },
+    { id: 'centre-practice', href: '/pages/practice.html', label: 'My practice', short: 'Practice', icon: '✏️', group: 'Me', feature: 'staff_practice' },
   ],
   tabs: [
     { id: 'centre-students', icon: '👥', label: 'Students' },
     { id: 'centre-teachers', icon: '🧑‍🏫', label: 'Teachers' },
     { id: 'centre-fair-play', icon: '⚖️', label: 'Fair play' },
   ],
-  more: ['centre-staff', 'centre-community', 'centre-perks', 'centre-fees', 'centre-settings', 'centre-backup', 'centre-account'],
+  more: ['centre-staff', 'centre-community', 'centre-perks', 'centre-fees', 'centre-settings', 'centre-backup', 'centre-practice', 'centre-account'],
 };
 ROLE_LAYOUTS.centre_head = CENTRE_LAYOUT;
 ROLE_LAYOUTS.vice_centre_head = { ...CENTRE_LAYOUT, label: 'Vice head' };
@@ -215,6 +220,7 @@ export function resolveRailItems(profile, pathname) {
     if (r.network && !isNetworkRole(profile.network_role)) continue;
     if (r.owner && !isOwnerProfile(profile)) continue;
     if (r.headOnly && role !== 'centre_head') continue;
+    if (r.feature && !isFeatureVisible(r.feature, profile)) continue;
     byId.set(r.id, { id: r.id, label: r.label, href: r.href, group: r.group });
   }
 

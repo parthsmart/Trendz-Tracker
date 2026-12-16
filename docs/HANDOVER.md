@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-16 (Teachers and above practise; Streak board shows them)
+
+#### Summary
+- Migration `70_staff_practice.sql` + switch `staff_practice` (Everyone). Teachers, centre heads, vice heads, directors and owners practise every mode for themselves with full access (`get_student_effective_access` scope `staff`), not their level's student preset. Jr.MCWC and weak-spot drills stay student-only.
+- Their practice counts for the **Streak** leaderboard only: no XP (so no badges, leagues, coins, feed posts), never sent to fair play, streak = plain practice days (student to-do tasks never apply). `leaderboard()` gains `staff_role`; on the Streak board active, visible staff of the viewer's centre (owners and directors on every centre) appear on every level's board with a role chip, and owners get no profile link for them.
+- API: `verifyStudentCaller(req, { allowStaff: true })` in `/api/drill` and `/api/memoriad`; staff may only use `start` (no duel, challenge, homework or to-do), `submit`, `rush_start`, `rush_submit` (`staffPracticeRefusal`). `simple_practice_log` accepts staff.
+- Pages: practice pages use `PRACTICE_PAGE_ROLES` (`js/roles.js`); Practice page lists staff modes; rail and More sheet get "My practice" for teacher, centre and admin layouts (hidden when the switch hides it).
+- Rollback restores the exact production bodies. Tests: `tests/staffPractice.test.js`.
+
 ### Session: 2026-12-15 (Notebook top bar + achievements, about, franchise redesigned)
 
 #### Summary

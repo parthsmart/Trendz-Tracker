@@ -16,6 +16,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import {
   DRILL_GROUPS,
   DRILL_CATALOG_LIST,
@@ -85,7 +86,7 @@ let elementsHistoryPage = 1;
 const ELEMENTS_PAGE_SIZE = 20;
 
 async function initElementsCatalogPage() {
-  const user = await requireAuth(['student', 'admin', 'teacher']);
+  const user = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!user) return;
   currentUser = user;
 
