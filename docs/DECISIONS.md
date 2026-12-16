@@ -987,5 +987,6 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Date**: 2026-12-16
 - **Context**: Parth asked that live duels be open to every student of every level and every centre, like Matiks: "Find an opponent" pairs whoever is searching, closest duel rating (Elo) first.
 - **Choice**: Quick match only. `live_duel_matchable` = migration 43's `live_duel_pairable`, or (switch on and both are active, leaderboard-visible students of active centres). Level no longer filters the queue (`pickLiveOpponent(..., { anyLevel: true })`); questions already follow the pair's rating tier (`Mixed ★1..5`). The rating window starts at 100 and widens by 50 every 3 s of waiting (max 400); after 10 s with nobody, a ghost race as before. Rematches follow the same rule. "Your best" ghost now counts duels at any level.
-- **Unchanged**: the online lobby list and direct challenges (same level, own centre or opened centres), blocks, ghost runs and weekly topper (at the student's level), tournaments.
+- **Lobby too (migration 72, same day)**: Parth could still not see online students of other levels, so the "Online now" list and live challenges follow the same rule: every level and every centre that `live_duel_matchable` allows; each row shows the student's level. Accepting re-checks `live_duel_matchable`.
+- **Unchanged**: blocks, ghost runs and weekly topper (at the student's level), tournaments.
 - **Switch**: `open_matchmaking`, Everyone (Parth asked for it directly). Off brings back same-level, same-or-opened-centre quick match.

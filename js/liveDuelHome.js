@@ -1,8 +1,8 @@
 /**
  * Trendz Tracker - student home "Live Duels" card (js/liveDuelHome.js)
  *
- * Shows how many players are online right now (same level, own centre or a centre opened to it, as duel
- * matchmaking), a small overlapping row of their avatars, and a Play button.
+ * Shows how many players are online right now (every level and centre with open matchmaking,
+ * migration 72; otherwise same level, own or opened centre), a small row of their avatars, and a Play button.
  *
  * "Online" is Supabase Realtime presence on the private `duel-lobby` channel, kept
  * by js/duelPresence.js on every signed-in student page. Personal challenges pop
@@ -115,7 +115,7 @@ export async function renderLiveDuelHome(container, viewer) {
     return;
   }
   ensureAvatarStyles(container.ownerDocument);
-  const known = new Map(); // id -> player at my level, or null (not listed)
+  const known = new Map(); // id -> player I may duel, or null (not listed)
   const st = { online: [], invites: home.invites || [], connecting: true, pickOpen: false };
   const paint = () => {
     st.pickOpen = Boolean(container.querySelector('.ldh-pick')?.open);
