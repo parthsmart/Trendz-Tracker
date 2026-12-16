@@ -983,3 +983,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: "Teacher and above" = teacher, centre head, vice head, director, owner. They get full practice access (every mode the feature switches show). Their rows live in the same `results` / `activity_results` tables, but XP, fair play and to-do rules skip them, and only the Streak board lists them (other boards, Highest Records, reports and centre stats already filter `role = 'student'`). Staff show on every level's Streak board of their centre with a role chip.
 - **Switch**: `staff_practice`, Everyone (Parth asked for it directly). Off hides the link, refuses staff API practice and takes staff off the Streak board.
 
+### ADR-044: Open matchmaking for live duels (migration 71)
+- **Date**: 2026-12-16
+- **Context**: Parth asked that live duels be open to every student of every level and every centre, like Matiks: "Find an opponent" pairs whoever is searching, closest duel rating (Elo) first.
+- **Choice**: Quick match only. `live_duel_matchable` = migration 43's `live_duel_pairable`, or (switch on and both are active, leaderboard-visible students of active centres). Level no longer filters the queue (`pickLiveOpponent(..., { anyLevel: true })`); questions already follow the pair's rating tier (`Mixed ★1..5`). The rating window starts at 100 and widens by 50 every 3 s of waiting (max 400); after 10 s with nobody, a ghost race as before. Rematches follow the same rule. "Your best" ghost now counts duels at any level.
+- **Unchanged**: the online lobby list and direct challenges (same level, own centre or opened centres), blocks, ghost runs and weekly topper (at the student's level), tournaments.
+- **Switch**: `open_matchmaking`, Everyone (Parth asked for it directly). Off brings back same-level, same-or-opened-centre quick match.

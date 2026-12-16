@@ -238,11 +238,13 @@ export function ratingWindow(waitSeconds) {
 /**
  * Picks the best waiting opponent for `me` from queue rows
  * ({ student_id, level, centre_id, rating, joined_at, seen_at }).
- * Same level only (the API first drops students of centres not opened to yours); rating gap inside the wider of the two windows;
- * closest rating first, then whoever has waited longest. Stale rows (not seen
- * for QUEUE_STALE_SECONDS) are skipped. Returns the row or null.
+ * Same level only, unless `anyLevel` (open matchmaking, migration 71: every level
+ * and every centre; the API first drops students quick match may not pair with you).
+ * Rating gap inside the wider of the two windows; closest rating first, then whoever
+ * has waited longest. Stale rows (not seen for QUEUE_STALE_SECONDS) are skipped.
+ * Returns the row or null.
  */
-export function pickLiveOpponent(me, waiting, nowMs = Date.now()) {
+export function pickLiveOpponent(me, waiting, nowMs = Date.now(), { anyLevel = false } = {}) {
   if (!me || !Array.isArray(waiting)) return null;
   const myWait = (nowMs - new Date(me.joined_at ?? nowMs).getTime()) / 1000;
   let best = null;
@@ -250,7 +252,7 @@ export function pickLiveOpponent(me, waiting, nowMs = Date.now()) {
   let bestJoined = Infinity;
   for (const row of waiting) {
     if (!row || row.student_id === me.student_id) continue;
-    if (!sameLiveLevel(row.level, me.level)) continue;
+    if (!anyLevel && !sameLiveLevel(row.level, me.level)) continue;
     const seen = new Date(row.seen_at ?? row.joined_at).getTime();
     if (!Number.isFinite(seen) || nowMs - seen > QUEUE_STALE_SECONDS * 1000) continue;
     const joined = new Date(row.joined_at).getTime();

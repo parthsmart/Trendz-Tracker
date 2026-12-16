@@ -19,6 +19,7 @@ import {
 } from './_drills.js';
 import { isUuid, newDuelSeed } from './_duels.js';
 import { blockedIdsFor, isBlockedPair } from './_socialBlocks.js';
+import { featureAllowedFor } from './_featureFlags.js';
 import {
   GHOST_WAIT_SECONDS,
   INVITE_SECONDS,
@@ -117,6 +118,25 @@ export async function pairableIds(db, meId, ids) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Who quick match may pair with `meId` (migration 71): with the open_matchmaking
+ * switch on, any active student of any centre and level; otherwise the same as
+ * pairableIds. Returns { ids, anyLevel }. When live_duel_matchable_ids is missing
+ * or fails, falls back to pairableIds at the same level only.
+ */
+export async function matchableIds(db, meId, ids) {
+  if (!ids.length) return { ids: [], anyLevel: false };
+  try {
+    const { data, error } = await db.rpc('live_duel_matchable_ids', { p_me: meId, p_ids: ids });
+    if (!error && Array.isArray(data)) {
+      return { ids: data, anyLevel: await featureAllowedFor(db, 'open_matchmaking', meId) };
+    }
+  } catch {
+    // fall back below
+  }
+  return { ids: await pairableIds(db, meId, ids), anyLevel: false };
 }
 
 async function activeDuelFor(db, studentId, nowMs) {
@@ -245,11 +265,11 @@ export async function handleLiveQueue({ student, adminSupabase: db, res, now = D
     .limit(50);
   const blocked = await blockedIdsFor(db, student.id);
   const rows = (waiting || []).filter((w) => !blocked.has(w.student_id));
-  const allowed = await pairableIds(db, student.id, rows.map((r) => r.student_id));
+  const { ids: allowed, anyLevel } = await matchableIds(db, student.id, rows.map((r) => r.student_id));
   const open = allowed
     ? rows.filter((r) => allowed.includes(r.student_id))
     : rows.filter((r) => (r.centre_id ?? null) === (centreId ?? null));
-  const other = pickLiveOpponent(me, open, now);
+  const other = pickLiveOpponent(me, open, now, { anyLevel });
   if (other) {
     const { data: claimed } = await db.rpc('live_duel_claim_pair', { p_a: other.student_id, p_b: student.id });
     if (claimed === true) {
@@ -340,14 +360,16 @@ async function startGhostDuel(db, student, now, rematchOf = null) {
 const RUN_COLUMNS = 'id, kind, status, flagged, a_id, b_id, a_correct, b_correct, a_attempted, b_attempted, '
   + 'a_last_correct_ms, b_last_correct_ms, category_id, category_name, seed, level, finished_at';
 
-/** The student's finished duels at their level (both sides). */
+/**
+ * The student's finished duels (both sides), at any level: open matchmaking pairs
+ * levels, and a duel row keeps only one player's level.
+ */
 async function myRunRows(db, student) {
   const pick = (col) => db
     .from('live_duels')
     .select(RUN_COLUMNS)
     .eq(col, student.id)
     .eq('status', 'done')
-    .eq('level', student.level)
     .order('finished_at', { ascending: false })
     .limit(300);
   const [a, b] = await Promise.all([pick('a_id'), pick('b_id')]);
@@ -574,9 +596,9 @@ export async function handleLiveRematch({ body, student, adminSupabase: db, res,
     return res.status(200).json({ waiting: true });
   }
 
-  // A grant may have been removed since the last race.
+  // A grant may have been removed (or open matchmaking switched off) since the last race.
   const otherId = side === 'a' ? duel.b_id : duel.a_id;
-  const allowed = await pairableIds(db, student.id, [otherId]);
+  const { ids: allowed } = await matchableIds(db, student.id, [otherId]);
   if (!allowed || !allowed.includes(otherId)) {
     return res.status(403).json({ error: 'Duels between your centres are closed now.' });
   }
