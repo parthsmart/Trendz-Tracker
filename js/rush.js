@@ -9,6 +9,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { showToast } from './toast.js';
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
@@ -370,7 +371,7 @@ function showPb(score, previous) {
 /* ------------------------------------------------------------------ init */
 
 async function initRushPage() {
-  const viewer = await requireAuth(['student', 'teacher', 'admin']);
+  const viewer = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!viewer) return;
   state.viewer = viewer;
   state.online = isSupabaseConfigured();

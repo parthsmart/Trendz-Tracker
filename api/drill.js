@@ -42,6 +42,7 @@
  */
 
 import { getDrillServerClient, verifyStudentCaller } from './_supabaseAdmin.js';
+import { isPractisingStaff } from '../js/roles.js';
 import { refuseIfFeatureOff } from './_featureFlags.js';
 import { resolveAndValidateDailyTask } from './_dailyTasks.js';
 import { resolveAndValidateHomework } from './_homework.js';
@@ -137,6 +138,23 @@ function fallbackTodayIst() {
   }).format(new Date());
 }
 
+/** /api/drill actions a teacher, centre head or vice head may use for their own practice. */
+export const STAFF_PRACTICE_ACTIONS = Object.freeze(['start', 'submit', 'rush_start', 'rush_submit']);
+
+/**
+ * Null when the caller may run this action, else the message to refuse with.
+ * Students and owners/directors (role 'admin') are never refused here.
+ */
+export function staffPracticeRefusal(caller, action, body = {}) {
+  if (!isPractisingStaff(caller)) return null;
+  if (!STAFF_PRACTICE_ACTIONS.includes(action)) return 'Staff can use practice rounds only.';
+  const has = (v) => v !== undefined && v !== null && v !== '' && v !== false;
+  if (action === 'start' && (has(body.challenge) || has(body.duel_id) || has(body.homework_id) || has(body.todo_task_id))) {
+    return 'Staff can use practice rounds only.';
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' });
@@ -144,7 +162,7 @@ export default async function handler(req, res) {
 
   let student;
   try {
-    student = req._testStudent || (await verifyStudentCaller(req));
+    student = req._testStudent || (await verifyStudentCaller(req, { allowStaff: true }));
   } catch (authErr) {
     const code = authErr.statusCode || 401;
     return res.status(code).json({
@@ -163,6 +181,11 @@ export default async function handler(req, res) {
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const action = String(body.action || '').trim();
+
+  // Staff practising for themselves: their own practice rounds only (no duels, daily
+  // challenge, journey or homework). See staffPracticeRefusal.
+  const staffRefusal = staffPracticeRefusal(student, action, body);
+  if (staffRefusal) return res.status(403).json({ error: staffRefusal, code: 'staff_practice_only' });
 
   // Owner feature switches: refuse duel actions for features that are off.
   if (await refuseIfFeatureOff({ action, db: adminSupabase, userId: student.id, res })) return;

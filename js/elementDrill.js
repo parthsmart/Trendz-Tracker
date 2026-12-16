@@ -20,6 +20,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { isDemoMode } from './demoDb.js';
@@ -198,7 +199,7 @@ let highlightActiveEnabled = true;
 let activeQuestionIndex = 0;
 
 async function initElementDrillPage() {
-  const user = await requireAuth(['student', 'admin']);
+  const user = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!user) return;
   currentUser = user;
 

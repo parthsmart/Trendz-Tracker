@@ -2,7 +2,7 @@
  * Trendz Tracker — Online Basics Practice Controller (js/basicsPractice.js)
  *
  * Powers /pages/basics-practice.html?cat=<category_id> (Phase 10g):
- * - Protected by requireAuth(['student', 'admin']).
+ * - Protected by requireAuth(PRACTICE_PAGE_ROLES): students, owners, teachers and heads.
  * - Setup screen: category name, single choice of time ("30 seconds", "1 minute",
  *   "2 minutes", "5 minutes", "Unlimited (stopwatch)"), student's target benchmark
  *   from `basics_thresholds`, and Personal Best for this category and chosen mode
@@ -28,6 +28,7 @@ import { isSupabaseConfigured } from './config.js';
 import { isDemoMode } from './demoDb.js';
 import { computeRemainingSeconds, createDrillPlayer } from './drillPlayer.js';
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import {
   BASICS_TIME_MODES,
   bestForMode,
@@ -1239,7 +1240,7 @@ async function renderResultsScreen(resultData) {
 }
 
 async function initBasicsPracticePage() {
-  currentProfile = await requireAuth(['student', 'admin']);
+  currentProfile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!currentProfile) return;
 
   const pillContainer = document.getElementById('user-pill-container');
