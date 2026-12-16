@@ -224,6 +224,17 @@ describe('matchmaking', () => {
     assert.equal(pickLiveOpponent(me, rows, now).student_id, 'ok', 'the picker leaves centres to the API, which filters first');
   });
 
+  it('open matchmaking pairs any level by the closest rating', () => {
+    const rows = [
+      { student_id: 'l5-far', level: 'Level 5', rating: 1250, joined_at: ago(3), seen_at: ago(0) },
+      { student_id: 'l1-near', level: 'Level 1', rating: 1030, joined_at: ago(2), seen_at: ago(0) },
+      { student_id: 'same-level', level: 'Level 2', rating: 1090, joined_at: ago(4), seen_at: ago(0) },
+    ];
+    assert.equal(pickLiveOpponent(me, rows, now).student_id, 'same-level', 'default stays same level');
+    assert.equal(pickLiveOpponent(me, rows, now, { anyLevel: true }).student_id, 'l1-near');
+    assert.equal(pickLiveOpponent(me, [rows[0]], now, { anyLevel: true }), null, 'still inside the rating window');
+  });
+
   it('prefers the closest rating, then the longest wait, and widens the window over time', () => {
     const rows = [
       { student_id: 'far', level: 'Level 2', rating: 1300, joined_at: ago(2), seen_at: ago(0) },
@@ -396,6 +407,14 @@ function fakeDb(seed = {}) {
           || (tables.open || []).some((p) => p.includes(args.p_me) && p.includes(id)));
         return { data: ok, error: null };
       }
+      if (name === 'live_duel_matchable_ids') {
+        // Migration 71 stand-in: absent unless tables.openMatch is set; then every id.
+        if (!tables.openMatch) return { data: null, error: { message: 'function does not exist' } };
+        return { data: args.p_ids, error: null };
+      }
+      if (name === 'feature_allowed_for' && args.p_key === 'open_matchmaking') {
+        return { data: tables.openFlag !== false, error: null };
+      }
       if (name === 'daily_challenge_candidates') {
         return { data: [{ category_id: 'cat-1', name: '2d5r', students: 3 }], error: null };
       }
@@ -443,6 +462,31 @@ describe('live duel API', () => {
     const open = fakeRes();
     await handleLiveQueue({ student: STU_B, adminSupabase: db, res: open, now: now + 3000 });
     assert.ok(open.body.duel_id, JSON.stringify(open.body));
+  });
+
+  it('open matchmaking (migration 71) pairs other centres and other levels', async () => {
+    const now = Date.now();
+    const db = fakeDb({ centres: { 'stu-a': 'BRN', 'stu-c': 'KTA' }, openMatch: true });
+    const STU_C = { id: 'stu-c', level: 'Level 5' };
+    await handleLiveQueue({ student: STU, adminSupabase: db, res: fakeRes(), now });
+    const r = fakeRes();
+    await handleLiveQueue({ student: STU_C, adminSupabase: db, res: r, now: now + 1000 });
+    assert.ok(r.body.duel_id, JSON.stringify(r.body));
+    const duel = db.tables.live_duels[0];
+    assert.deepEqual([duel.a_id, duel.b_id], ['stu-a', 'stu-c']);
+    assert.match(duel.category_name, /^Mixed ★[1-5]$/, 'questions follow the rating tier, not the level');
+  });
+
+  it('open matchmaking switched off: same level and open centres only again', async () => {
+    const now = Date.now();
+    const db = fakeDb({ openMatch: true, openFlag: false });
+    await handleLiveQueue({ student: STU, adminSupabase: db, res: fakeRes(), now });
+    const r = fakeRes();
+    await handleLiveQueue({ student: { id: 'stu-c', level: 'Level 5' }, adminSupabase: db, res: r, now: now + 1000 });
+    assert.equal(r.body.waiting, true, 'another level keeps waiting');
+    const same = fakeRes();
+    await handleLiveQueue({ student: STU_B, adminSupabase: db, res: same, now: now + 1500 });
+    assert.ok(same.body.duel_id, 'same level still pairs');
   });
 
   it('queues, then pairs the next student at the level with the same questions', async () => {
