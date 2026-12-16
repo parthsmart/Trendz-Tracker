@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-16 (Live duels: Online now list shows every level and centre)
+
+#### Summary
+- Migration `72_open_live_lobby.sql`: with switch `open_matchmaking` on, `live_duel_online_players` lists online students of every level and centre that `live_duel_matchable` allows, with `level` per row; `live_duel_respond` re-checks `live_duel_matchable`. Off: back to same level, own or opened centres.
+- API `live_invite` drops the same-level rule while the switch is on. Lobby rows show the student's level. Home card count follows the same list.
+- Tests: `tests/openLiveMatchmaking.test.js` (lobby, accept, rollback), `tests/liveDuel.test.js` (invite). ADR-044 updated.
+
 ### Session: 2026-12-16 (Live duels: open matchmaking by rating)
 
 #### Summary

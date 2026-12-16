@@ -563,6 +563,18 @@ describe('live duel API', () => {
     assert.equal(duel.ghost.timeline.length, 6);
   });
 
+  it('open matchmaking (migration 72): challenges any level and any centre', async () => {
+    const other = { id: '00000000-0000-4000-8000-00000000000e', role: 'student', active: true, level: 'Level 5', leaderboard_visible: true };
+    const db = fakeDb({ profiles: [other], centres: { [other.id]: 'other-centre' }, openMatch: true });
+    const ok = fakeRes();
+    await handleLiveInvite({ body: { opponent_id: other.id }, student: STU, adminSupabase: db, res: ok });
+    assert.equal(ok.body.invited, true, JSON.stringify(ok.body));
+    db.tables.openFlag = false;
+    const off = fakeRes();
+    await handleLiveInvite({ body: { opponent_id: other.id }, student: { id: 'q', level: 'Level 2' }, adminSupabase: db, res: off });
+    assert.equal(off.statusCode, 400, 'switched off: same level only');
+  });
+
   it('invites a student at the same level: own centre, or another centre only when opened', async () => {
     const profiles = [
       { id: '00000000-0000-4000-8000-00000000000b', role: 'student', active: true, level: 'level 2', leaderboard_visible: true },

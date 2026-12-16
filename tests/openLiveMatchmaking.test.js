@@ -25,6 +25,8 @@ const M35 = read('supabase/migrations/35_live_duel_fair_open.sql');
 const M43 = read('supabase/migrations/43_cross_centre_live_duels.sql');
 const M71 = read('supabase/migrations/71_open_live_matchmaking.sql');
 const R71 = read('supabase/rollbacks/71_open_live_matchmaking_rollback.sql');
+const M72 = read('supabase/migrations/72_open_live_lobby.sql');
+const R72 = read('supabase/rollbacks/72_open_live_lobby_rollback.sql');
 
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const BRN = id(901);
@@ -212,5 +214,51 @@ describe('open matchmaking (migration 71)', () => {
     await db.exec(M71);
     await db.exec(M71);
     assert.equal((await one(db, 'SELECT public.live_duel_claim_pair($1, $2) AS ok', [S.ASHA, S.KIRAN])).ok, true);
+  });
+});
+
+describe('open lobby and challenges (migration 72)', () => {
+  let db;
+  const ALL = Object.values(S);
+  const lobby = async (uid) => {
+    const r = await as(db, uid, () => one(db, 'SELECT public.live_duel_online_players($1::uuid[]) AS j', [ALL]));
+    return (r.j || []).map((p) => `${p.display_name}:${p.level}`).sort();
+  };
+  beforeEach(async () => {
+    db = await freshDb();
+    await db.exec(M72);
+  });
+
+  it('lists online students of every level and centre, never hidden, inactive, staff or suspended', async () => {
+    assert.deepEqual(await lobby(S.ASHA), ['Kiran:Level 1', 'Ravi:Level 4']);
+  });
+
+  it('switched off: same level, own or opened centres again', async () => {
+    await setFlag(db, 'off');
+    assert.deepEqual(await lobby(S.ASHA), []);
+    await db.query("UPDATE public.profiles SET level = 'Level 2' WHERE id = $1", [S.RAVI]);
+    assert.deepEqual(await lobby(S.ASHA), ['Ravi:Level 2']);
+  });
+
+  it('accepting a cross-level, cross-centre challenge works, and is refused once switched off', async () => {
+    const invite = async () => (await one(db,
+      `INSERT INTO public.live_duels (kind, status, a_id, b_id, level, category_id, category_name, seed, questions, invite_expires_at)
+       VALUES ('challenge', 'invited', $1, $2, 'Level 2', $3, '1d3r', 1, '[]'::jsonb, now() + interval '1 minute') RETURNING id`,
+      [S.ASHA, S.KIRAN, id(800)])).id;
+    const first = await invite();
+    const ok = await as(db, S.KIRAN, () => one(db, 'SELECT public.live_duel_respond($1, true) AS r', [first]));
+    assert.equal(ok.r.ok, true, JSON.stringify(ok.r));
+    await setFlag(db, 'off');
+    const second = await invite();
+    const no = await as(db, S.KIRAN, () => one(db, 'SELECT public.live_duel_respond($1, true) AS r', [second]));
+    assert.equal(no.r.ok, false);
+  });
+
+  it('rollback brings back the migration 43 lobby and re-applies cleanly', async () => {
+    await db.exec(R72);
+    assert.deepEqual(await lobby(S.ASHA), []);
+    await db.exec(M72);
+    await db.exec(M72);
+    assert.deepEqual(await lobby(S.ASHA), ['Kiran:Level 1', 'Ravi:Level 4']);
   });
 });
