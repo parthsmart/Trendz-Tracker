@@ -64,3 +64,18 @@ export function roleLabel(profile) {
   const role = profile?.network_role || profile?.role;
   return ROLE_LABELS[role] || 'Staff';
 }
+
+/**
+ * Staff who may practise for themselves (feature switch `staff_practice`).
+ * Owners and directors already use the student practice pages as 'admin'.
+ * Their practice counts only for the Streak leaderboard: no XP, badges or other boards.
+ */
+export const PRACTISING_STAFF_ROLES = Object.freeze(['teacher', 'centre_head', 'vice_centre_head']);
+
+/** Roles that can open the practice pages for themselves (effective roles). */
+export const PRACTICE_PAGE_ROLES = Object.freeze(['student', 'admin', ...PRACTISING_STAFF_ROLES]);
+
+/** True for a teacher, centre head or vice head (after normalizeProfileRole). */
+export function isPractisingStaff(profile) {
+  return PRACTISING_STAFF_ROLES.includes(profile?.role);
+}

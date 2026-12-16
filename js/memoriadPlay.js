@@ -17,6 +17,7 @@
  */
 
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { getSupabase } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { isDemoMode, DemoDB } from './demoDb.js';
@@ -233,7 +234,7 @@ let isSubmitting = false;
 let stageInputsLocked = false;
 
 async function initMemoriadPlay() {
-  const profile = await requireAuth(['student', 'admin']);
+  const profile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!profile) return;
   currentProfile = profile;
 

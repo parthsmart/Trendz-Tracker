@@ -976,3 +976,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Navigation, tiles, tabs and headings used emoji as icons (UI UX Pro Max: top style anti-pattern; Taste: reads as AI-made). Emoji render differently per phone and can't take the theme colour.
 - **Decision**: Interface icons are inline SVG line icons from `js/icons.js` (Lucide shapes, ISC, vendored as path data; no dependency). Emoji stay for game and reward content (medals, streak flames in text, stickers, store art).
 - **Consequences**: Icons follow `currentColor` (blue when current). New nav entries keep an emoji in config; `uiIcon` maps it, and the test fails if a rail emoji has no icon.
+
+### ADR-043: Staff practise; only the Streak board shows them (migration 70)
+- **Date**: 2026-12-16
+- **Context**: Parth asked that teachers and above can practise everything that is allowed, and show only on the streak leaderboard.
+- **Choice**: "Teacher and above" = teacher, centre head, vice head, director, owner. They get full practice access (every mode the feature switches show). Their rows live in the same `results` / `activity_results` tables, but XP, fair play and to-do rules skip them, and only the Streak board lists them (other boards, Highest Records, reports and centre stats already filter `role = 'student'`). Staff show on every level's Streak board of their centre with a role chip.
+- **Switch**: `staff_practice`, Everyone (Parth asked for it directly). Off hides the link, refuses staff API practice and takes staff off the Streak board.
+

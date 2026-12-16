@@ -674,11 +674,17 @@ function buildStudentCellHtml(row) {
     ? `<span class="badge badge-neutral" style="margin-left: 8px;" title="From another centre">🏫 ${escapeHtml(row.centre_code)}</span>`
     : '';
 
+  // A teacher, head or owner who practises (Streak board only).
+  const staffChipHtml = row.staff_label
+    ? `<span class="badge badge-role" style="margin-left: 8px;" title="Staff practise too">${escapeHtml(row.staff_label)}</span>`
+    : '';
+
   return `
     <div style="display: inline-flex; align-items: center; flex-wrap: wrap;">
       ${avatar}${nameCellHtml}
       ${levelChipHtml}
       ${centreChipHtml}
+      ${staffChipHtml}
       ${youBadgeHtml}
     </div>
   `;

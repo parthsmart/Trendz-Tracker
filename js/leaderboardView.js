@@ -317,6 +317,21 @@ export function formatTaskBestRound(correct, attempted, seconds) {
   return `${c} of ${a} in ${s} s`;
 }
 
+const STAFF_ROLE_LABELS = Object.freeze({
+  teacher: 'Teacher',
+  centre_head: 'Centre head',
+  vice_centre_head: 'Vice head',
+  owner: 'Owner',
+  admin: 'Owner',
+  director: 'Director',
+});
+
+/** Chip text for a staff row on the Streak board; null for students. */
+export function staffRoleLabel(role) {
+  if (typeof role !== 'string' || !role) return null;
+  return STAFF_ROLE_LABELS[role] || 'Staff';
+}
+
 /**
  * Purely maps RPC rows returned by `leaderboard(p_board, p_period, p_level, p_limit, p_scope)`
  * into presentation row objects without computing ranks or values in JavaScript.
@@ -336,7 +351,8 @@ export function formatTaskBestRound(correct, attempted, seconds) {
  *   is_outside_top_10: boolean,
  *   level: string|null,
  *   show_level_chip: boolean,
- *   centre_code: string|null
+ *   centre_code: string|null,
+ *   staff_label: string|null
  * }>}
  */
 export function mapLeaderboardRows(
@@ -365,7 +381,9 @@ export function mapLeaderboardRows(
       show_level_chip: showLevelChip,
       avatar_path: typeof row?.avatar_path === 'string' && row.avatar_path ? row.avatar_path : null,
       // Set only for a student of another centre (a Master or Grandmaster); null for your own centre.
-      centre_code: typeof row?.centre_code === 'string' && row.centre_code.trim() ? row.centre_code.trim() : null
+      centre_code: typeof row?.centre_code === 'string' && row.centre_code.trim() ? row.centre_code.trim() : null,
+      // Staff who practise show on the Streak board only (migration 70), tagged by role.
+      staff_label: staffRoleLabel(row?.staff_role)
     };
   });
 }

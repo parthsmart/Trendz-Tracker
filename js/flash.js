@@ -41,6 +41,7 @@ import {
   parseFlashTaskQuery,
 } from './flashTaskMatch.js';
 import { requireAuth } from './guard.js';
+import { PRACTICE_PAGE_ROLES } from './roles.js';
 import { getScoreFeedback } from './scoreColors.js';
 import { formatSecondsToTime } from './stats.js';
 import { DemoDB, getSupabase } from './supabaseClient.js';
@@ -1760,7 +1761,7 @@ function renderHeaderUser(profile) {
 }
 
 async function initFlashTrainerPage() {
-  const profile = await requireAuth(['student', 'admin', 'teacher']);
+  const profile = await requireAuth([...PRACTICE_PAGE_ROLES]);
   if (!profile) return;
 
   currentProfile = profile;

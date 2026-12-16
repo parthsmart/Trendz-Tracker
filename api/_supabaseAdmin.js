@@ -6,7 +6,8 @@
 
 import { getUserCached } from './_authCache.js';
 import crypto from 'node:crypto';
-import { normalizeProfileRole, roleRank } from '../js/roles.js';
+import { normalizeProfileRole, roleRank, isPractisingStaff } from '../js/roles.js';
+import { featureAllowedFor } from './_featureFlags.js';
 import { createClient } from '@supabase/supabase-js';
 import {
   getSupabaseAdminConfig,
@@ -416,7 +417,12 @@ export async function verifyStaffCaller(req, { minRole = 'teacher' } = {}) {
  * @param {Request | Object} req
  * @returns {Promise<Object>} The authenticated profile (including accessToken)
  */
-export async function verifyStudentCaller(req) {
+/**
+ * @param {object} req
+ * @param {{ allowStaff?: boolean }} [opts] - allowStaff: teachers, centre heads and vice
+ *   heads may also call (their own practice), while the `staff_practice` switch lets them.
+ */
+export async function verifyStudentCaller(req, { allowStaff = false } = {}) {
   let authHeader = '';
   if (req && req.headers) {
     if (typeof req.headers.get === 'function') {
@@ -464,8 +470,14 @@ export async function verifyStudentCaller(req) {
     throw err;
   }
 
-  if ((profile.role !== 'student' && profile.role !== 'admin') || !profile.active) {
+  const staffCaller = allowStaff && isPractisingStaff(profile);
+  if ((profile.role !== 'student' && profile.role !== 'admin' && !staffCaller) || !profile.active) {
     const err = new Error('Forbidden: Only active student accounts can run drills.');
+    err.statusCode = 403;
+    throw err;
+  }
+  if (staffCaller && !(await featureAllowedFor(supabase, 'staff_practice', profile.id))) {
+    const err = new Error('Staff practice is switched off for now.');
     err.statusCode = 403;
     throw err;
   }
