@@ -27,6 +27,8 @@ const M71 = read('supabase/migrations/71_open_live_matchmaking.sql');
 const R71 = read('supabase/rollbacks/71_open_live_matchmaking_rollback.sql');
 const M72 = read('supabase/migrations/72_open_live_lobby.sql');
 const R72 = read('supabase/rollbacks/72_open_live_lobby_rollback.sql');
+const M73 = read('supabase/migrations/73_duels_ignore_leaderboard_hide.sql');
+const R73 = read('supabase/rollbacks/73_duels_ignore_leaderboard_hide_rollback.sql');
 
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const BRN = id(901);
@@ -260,5 +262,39 @@ describe('open lobby and challenges (migration 72)', () => {
     await db.exec(M72);
     await db.exec(M72);
     assert.deepEqual(await lobby(S.ASHA), ['Kiran:Level 1', 'Ravi:Level 4']);
+  });
+});
+
+describe('hidden-from-leaderboard students in duels (migration 73)', () => {
+  let db;
+  const lobby = async (uid) => {
+    const r = await as(db, uid, () => one(db, 'SELECT public.live_duel_online_players($1::uuid[]) AS j', [Object.values(S)]));
+    return (r.j || []).map((p) => p.display_name).sort();
+  };
+  beforeEach(async () => {
+    db = await freshDb();
+    await db.exec(M72);
+    await db.exec(M73);
+  });
+
+  it('lists and matches hidden students, never inactive, staff or suspended centres', async () => {
+    assert.deepEqual(await lobby(S.ASHA), ['Hidden', 'Kiran', 'Ravi']);
+    assert.equal(await matchable(db, S.ASHA, S.HIDDEN), true);
+    assert.equal(await matchable(db, S.HIDDEN, S.KIRAN), true, 'a hidden student can find others too');
+    assert.deepEqual(await lobby(S.HIDDEN), ['Asha', 'Kiran', 'Ravi']);
+  });
+
+  it('switched off: hidden students stay out again', async () => {
+    await setFlag(db, 'off');
+    await db.query("UPDATE public.profiles SET level = 'Level 2', centre_id = $2 WHERE id = $1", [S.HIDDEN, BRN]);
+    assert.deepEqual(await lobby(S.ASHA), []);
+  });
+
+  it('rollback restores the 72 lobby and re-applies cleanly', async () => {
+    await db.exec(R73);
+    assert.deepEqual(await lobby(S.ASHA), ['Kiran', 'Ravi']);
+    await db.exec(M73);
+    await db.exec(M73);
+    assert.deepEqual(await lobby(S.ASHA), ['Hidden', 'Kiran', 'Ravi']);
   });
 });
