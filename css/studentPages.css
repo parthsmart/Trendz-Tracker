@@ -773,6 +773,8 @@ body.has-app-rail .lb-rest-note td { text-align: center; color: var(--text-muted
 .ld-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .ld-dot { width: 9px; height: 9px; border-radius: 50%; background: #CBD5E1; flex: none; }
 .ld-dot.is-on { background: #22C55E; box-shadow: 0 0 0 3px #DCFCE7; }
+.ld-dot.is-busy { background: #F59E0B; box-shadow: 0 0 0 3px #FEF3C7; }
+.ld-busy { flex: none; padding: 4px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .ld-res { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
 .ld-res.is-won { background: #DCFCE7; color: #166534; }
 .ld-res.is-lost { background: #FEE2E2; color: #991B1B; }

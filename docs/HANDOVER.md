@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-16 (Live duels: "In a round" tag in Online now)
+
+#### Summary
+- New `js/roundStatus.js`: a student is "in a round" from a successful `start` / `rush_start` POST to `/api/drill`, `/api/memoriad` or `/api/weekly-test` until `submit` / `rush_submit` (or 15 minutes), noticed by wrapping the page's own `fetch` once (started from `startDuelPresence`). Live duel races call `setInRound()` in `startRace` / `showResults`.
+- `js/duelPresence.js` re-tracks presence with `busy` (true/false only; never the category or mode) and passes `busyIds` to `onPresence(fn(ids, busyIds))`. Online now (live duel page) and the home card's Challenge list show an amber "In a round" tag instead of the Challenge button; the home list also shows the level.
+- Note: students already count as online on every student page (guard.js starts presence).
+- Migration `73_duels_ignore_leaderboard_hide.sql` (Parth chose on a card): with `open_matchmaking` on, students hidden from leaderboards still show in Online now, quick match and challenges (`live_duel_open_student` drops the `leaderboard_visible` check; `live_duel_online_players` ignores it); they stay off every leaderboard. API `live_invite` follows.
+- Tests: `tests/roundStatus.test.js`, new cases in `tests/openLiveMatchmaking.test.js`.
+
 ### Session: 2026-12-16 (Live duels: Online now list shows every level and centre)
 
 #### Summary

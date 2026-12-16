@@ -21,6 +21,7 @@ import { cue, practiceStarted, practiceEnded } from './feedback.js';
 import { loadStoreExtras } from './avatarStore.js';
 import { STORE_FX_CSS, fxHtml } from '../shared/storeArt.js';
 import { getDuelHub } from './duelPresence.js';
+import { setInRound } from './roundStatus.js';
 import { ensureAvatarStyles, signAvatarUrls } from './avatars.js';
 import { enterRoyale, loadRoyaleHome, royaleBusy, setupRoyale } from './royale.js';
 import {
@@ -160,13 +161,16 @@ async function loadLobby() {
 function renderMates() {
   if (!$('ld-mates')) return;
   ensureAvatarStyles(document);
+  const busy = st.busy || new Set();
   const list = [...st.online].map((id) => st.players.get(id)).filter(Boolean)
+    .map((p) => ({ ...p, busy: busy.has(p.id) }))
     .sort((x, y) => Number(y.classmate) - Number(x.classmate) || String(x.display_name).localeCompare(String(y.display_name)));
   $('ld-mates').innerHTML = buildOnlinePlayersHtml(list, { loading: !st.presenceSeen });
 }
 
-async function onPresence(ids) {
+async function onPresence(ids, busyIds = []) {
   st.online = new Set(ids);
+  st.busy = new Set(busyIds);
   st.presenceSeen = true;
   const missing = ids.filter((id) => !st.players.has(id));
   if (missing.length) {
@@ -408,6 +412,7 @@ function route() {
 }
 
 function startRace() {
+  setInRound(true);
   const d = st.duel;
   const startMs = Date.parse(d.start_at);
   const endMs = Date.parse(d.end_at);
@@ -644,6 +649,7 @@ async function settle() {
 }
 
 function showResults() {
+  setInRound(false);
   clearInterval(st.tick);
   clearInterval(st.poll);
   const d = st.duel;
