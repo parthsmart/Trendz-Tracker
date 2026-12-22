@@ -3,7 +3,7 @@
  *
  * One flow: Play now, Challenge someone (classmates and friends with online dots),
  * Your turn, Waiting for them, Recent results. Pure HTML builders are in
- * js/duelsView.js. Online dots come from the duel-lobby presence hub
+ * js/duelsView.js. Online dots come from the online lobby
  * (js/duelPresence.js), so they change while the page is open.
  *
  * Sending:
@@ -280,11 +280,11 @@ function openSection(key) {
 async function watchPresence() {
   const hub = await getDuelHub(st.viewer);
   if (!hub) return;
-  hub.onPresence((ids) => {
-    st.online = new Set(ids);
+  hub.watchLobby(({ onlineIds }) => {
+    st.online = new Set(onlineIds);
     rebuildPeople();
     paintPicker();
-  });
+  }, { everyMs: 30_000, ids: () => st.people.map((p) => p.id) });
   // A live challenge answered elsewhere, or a new duel: refresh the lists.
   for (const ev of ['invite', 'cancelled', 'responded']) hub.on(ev, () => reloadDuels());
 }

@@ -173,9 +173,9 @@ export function buildInvitesHtml(invites = [], sent = []) {
 /**
  * Students online right now that I may duel (every level and centre with open
  * matchmaking; offline students are not listed). `players` come from
- * live_duel_online_players: classmates first.
+ * duel_lobby: classmates first, at most 50 of the `total` online.
  */
-export function buildOnlinePlayersHtml(players = [], { loading = false } = {}) {
+export function buildOnlinePlayersHtml(players = [], { loading = false, total = 0 } = {}) {
   if (!players.length) {
     return loading
       ? '<p class="ar-dim">Checking who is online…</p>'
@@ -191,7 +191,7 @@ export function buildOnlinePlayersHtml(players = [], { loading = false } = {}) {
           ? '<span class="ld-busy">In a round</span>'
           : `<button type="button" class="btn btn-primary btn-sm ld-challenge" data-challenge="${esc(o.id)}">⚔️ Challenge</button>`}</li>`;
     })
-    .join('')}</ul>`;
+    .join('')}</ul>${total > players.length ? `<p class="ar-dim">The ${players.length} players closest to you, out of <span class="num">${total}</span> online.</p>` : ''}`;
 }
 
 export function buildBoardHtml(board = [], viewer = bandViewer(), total = null) {
