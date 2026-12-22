@@ -8,17 +8,17 @@
 
 ## Current Status Overview
 
-### Session: 2026-12-22 (Ready for thousands of students at once)
+### Session: 2026-12-22 (Faster pages; live duels unchanged)
 
 #### Summary
-- Load measured on a private copy (Postgres 17, 2 CPUs, 3,000 made-up students, 450k results; no real student data): **1.4 student home visits a second before, about 36 after**, no errors at 60 visits at a time with 3,000 students online. Realtime, Auth and Vercel were not part of that test.
 - Migration `74_fast_reads.sql`: missing indexes, and `my_account_status`, `streak_calc`, `league_board`, `xp_totals`, `my_live_duels`, `live_duel_centre_of`, `display_name_for` no longer scan every student. Awards and leagues settle once a day (`settle_runs`, `settle_once_a_day`) instead of on every view. Answers are unchanged.
-- Migration `75_duel_lobby.sql`: "Online now" no longer uses the shared `duel-lobby` presence channel (each page change was sent to every online student). `duel_lobby()` marks a student online about every 90 seconds and returns the list; online = seen in the last 150 seconds, on a visible page. The count covers everyone, the list shows at most 50 (up to 25 classmates, then the closest ratings). `js/duelPresence.js` `createLobby`; pages use `hub.watchLobby()` instead of `onPresence()`.
-- Migration `76_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31. Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`.
-- Android: `LobbyPresence.kt` still joins the old channel, so app and website students do not see each other in Online now until the app calls `duel_lobby()`. Personal challenges (`duel-user:<id>`) are not affected.
-- Apply 74, 75, 76 in order **before** releasing the website.
-- Limits that code cannot fix (plan or setting): Realtime connections (every signed-in student page holds one), database size, and Supabase Auth's 150 sign-ins or token refreshes per 5 minutes per IP address (a school sharing one internet line).
-- Tests: `tests/fastReads.test.js`, `tests/duelLobby.test.js`, `tests/homeBundle.test.js`. ADR-045.
+- Migration `75_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31 (plus the Online now names when others are online). Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`.
+- Apply 74, then 75, **before** releasing the website.
+- **Live duels are not touched.** A 90-second "I am here" beat instead of the shared `duel-lobby` presence channel was built and taken out again: Parth does not want people to linger in Online now, a shortened challenge list, or app and website students not seeing each other. Any later change for scale must keep those three, including for app versions already installed.
+- Known limit: every page change is sent to every online student on `duel-lobby`, so its messages grow with the square of the students online. Measured on a local copy of Supabase Realtime 2.67: one page change costs about 2 messages per online student. If everyone changes page once a minute, the published limits (100 messages a second on Free, 2,500 at the top standard limit) are reached at about 55 and 270 students online; at once every 2 minutes, about 75 and 390.
+- Supabase Auth also allows 150 sign-ins or token refreshes per 5 minutes per IP address by default (a school sharing one internet line).
+- Load measured on a private copy with 3,000 made-up students; no real student data. Realtime, Auth and Vercel were not part of that test.
+- Tests: `tests/fastReads.test.js`, `tests/homeBundle.test.js`. ADR-046.
 
 ### Session: 2026-12-16 (Live duels: "In a round" tag in Online now)
 

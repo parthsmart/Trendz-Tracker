@@ -459,6 +459,5 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 - Visibility (`achievement_alert_visible`): assigned teacher, head / vice head of the student's centre, owner / director. Last 30 days.
 - Rollback: `supabase/rollbacks/62_achievement_sharing_rollback.sql`.
 
-### Scale tables (migrations 74 and 75)
+### Settling once a day (migration 74)
 - `settle_runs` (`kind`, `settled_on`): the last day awards and leagues were settled. RLS on, no direct access; written by `settle_once_a_day()`.
-- `online_students` (`student_id`, `seen_at`, `busy`): who is on the site now, for live duels. `UNLOGGED` and not in the full backup, because it is worthless after a few minutes. RLS on, no direct access; read and written only by `duel_lobby()`. `busy` never says what the round is.

@@ -2,16 +2,14 @@
  * Trendz Tracker - live duel presence and challenge pop-up (js/duelPresence.js)
  *
  * Started once per page for signed-in students (js/guard.js). It:
- *   - marks the student online with duel_lobby() about every 90 seconds (migration 75),
- *     so a student counts as online on any page of the site, not only the duel pages.
- *     There is no shared presence channel: with thousands of students each page change
- *     would be sent to every other student;
+ *   - marks the student online on the private `duel-lobby` presence channel, so a
+ *     student counts as online on any page of the site, not only the duel pages;
  *   - listens on the student's own `duel-user:<id>` channel and, when someone
  *     challenges them personally, shows a pop-up with Accept / Reject. Quick-match
  *     searches never send these, so they never pop up.
  *
- * The live duel page and the home card subscribe here (on / watchLobby) instead
- * of opening their own copies.
+ * The live duel page and the home card subscribe here (on / onPresence) instead
+ * of opening their own copies of these channels.
  */
 
 import { getSupabase } from './supabaseClient.js';
@@ -21,13 +19,6 @@ import { isInRound, onRoundChange, watchRoundRequests } from './roundStatus.js';
 
 const LOBBY_URL = '/pages/live-duel.html';
 const STYLE_ID = 'tt-duel-pop-styles';
-
-/** A student counts as online for 150 s after a beat (duel_lobby, migration 75). */
-export const BEAT_MS = 90_000;
-const LOBBY_TICK_MS = 5000;
-const FIRST_BEAT_DELAY_MS = 3000;
-const RETRY_MS = 60_000;
-const BEAT_KEY = 'tt.lobby.beat';
 
 let hubPromise = null;
 
@@ -40,95 +31,16 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-function safeSessionStorage() {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
+/** Ids in a presence state, minus mine. */
+export function onlineIdsFrom(state, meId) {
+  return Object.keys(state || {}).filter((k) => k && k !== meId);
 }
 
-/**
- * "I am here" beats and the online list, both through duel_lobby().
- * One request does both jobs, nothing is sent while the page is hidden, and moving
- * between pages does not send another beat until the last one is BEAT_MS old.
- * Only "busy" is shared about a round, never its category or mode.
- * @param {{ call: Function, me: string, isBusy?: Function, isHidden?: Function,
- *           storage?: { getItem: Function, setItem: Function } | null, now?: Function }} deps
- */
-export function createLobby({ call, me, isBusy = () => false, isHidden = () => false, storage = null, now = Date.now }) {
-  const watchers = new Set();
-  let running = false;
-  let again = false;
-  let retryAt = 0;
-
-  let last = { me: null, at: 0, busy: false };
-  try {
-    last = JSON.parse(storage?.getItem(BEAT_KEY)) || last;
-  } catch {
-    // Unreadable: beat again.
-  }
-  if (last.me !== me) last = { me, at: 0, busy: false };
-
-  async function tick() {
-    if (running) {
-      again = true;
-      return;
-    }
-    const t = now();
-    if (isHidden() || t < retryAt) return;
-    const busy = Boolean(isBusy());
-    const due = [...watchers].filter((w) => t - w.at >= w.everyMs && w.when());
-    if (!due.length && busy === last.busy && t - last.at < BEAT_MS) return;
-
-    running = true;
-    const ids = [...new Set(due.flatMap((w) => (w.ids ? w.ids() : [])))];
-    const args = { p_busy: busy, p_list: due.some((w) => !w.ids), p_ids: ids.length ? ids.slice(0, 300) : null };
-    for (const w of due) w.at = t;
-    let data = null;
-    try {
-      const res = await call(args);
-      data = res?.error ? null : res?.data;
-    } catch {
-      data = null;
-    }
-    running = false;
-    if (data) {
-      last = { me, at: t, busy };
-      try {
-        storage?.setItem(BEAT_KEY, JSON.stringify(last));
-      } catch {
-        // Storage full or blocked: the next page just beats again.
-      }
-      const seen = { count: Number(data.count) || 0, players: data.players || [], onlineIds: data.online_ids || [] };
-      for (const w of due) {
-        if (!watchers.has(w)) continue;
-        try { w.fn(seen); } catch { /* one watcher must not break another */ }
-      }
-    } else {
-      retryAt = now() + RETRY_MS;
-    }
-    if (again) {
-      again = false;
-      tick();
-    }
-  }
-
-  return {
-    tick,
-    /**
-     * fn({ count, players, onlineIds }) now and about every `everyMs`.
-     * With `ids` (a function returning student ids) only onlineIds is filled: which of them
-     * are online. Without it, count and players are: everyone I may duel, at most 50 listed.
-     * `when` can pause the watcher. Returns unsubscribe.
-     */
-    watch(fn, { everyMs = 60_000, ids = null, when = () => true } = {}) {
-      const w = { fn, everyMs, ids, when, at: -Infinity };
-      watchers.add(w);
-      tick();
-      return () => watchers.delete(w);
-    },
-  };
+/** Ids in a presence state (minus mine) whose student is in the middle of a round. */
+export function busyIdsFrom(state, meId) {
+  return Object.entries(state || {})
+    .filter(([k, metas]) => k && k !== meId && Array.isArray(metas) && metas.some((m) => m && m.busy === true))
+    .map(([k]) => k);
 }
 
 /** Pop-up HTML for a personal challenge. */
@@ -201,6 +113,10 @@ async function createHub(viewer) {
   }
 
   const listeners = new Map(); // event -> Set(fn)
+  const presenceFns = new Set();
+  let online = [];
+  let busy = [];
+  let synced = false;
   let popupsBlocked = () => false;
   const popups = new Map(); // duel id -> { el, timer }
 
@@ -283,20 +199,30 @@ async function createHub(viewer) {
   }
   user.subscribe();
 
-  const lobby = createLobby({
-    call: (args) => supabase.rpc('duel_lobby', args),
-    me: viewer.id,
-    isBusy: isInRound,
-    isHidden: () => typeof document !== 'undefined' && document.visibilityState === 'hidden',
-    storage: safeSessionStorage(),
+  const lobby = supabase.channel('duel-lobby', { config: { private: true, presence: { key: viewer.id } } });
+  lobby.on('presence', { event: 'sync' }, () => {
+    const state = lobby.presenceState();
+    online = onlineIdsFrom(state, viewer.id);
+    busy = busyIdsFrom(state, viewer.id);
+    synced = true;
+    for (const fn of presenceFns) {
+      try { fn(online, busy); } catch { /* ignore */ }
+    }
   });
-  // A page that shows the list asks for it straight away, and that already marks me online.
-  setTimeout(() => {
-    lobby.tick();
-    setInterval(lobby.tick, LOBBY_TICK_MS);
-  }, FIRST_BEAT_DELAY_MS);
-  onRoundChange(lobby.tick);
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', lobby.tick);
+  // Only "busy" is shared about a round, never its category or mode.
+  let joined = false;
+  const track = () => {
+    if (!joined) return;
+    const where = typeof location !== 'undefined' ? location.pathname : '';
+    lobby.track({ id: viewer.id, at: Date.now(), where, busy: isInRound() }).catch(() => {});
+  };
+  lobby.subscribe((status) => {
+    if (status === 'SUBSCRIBED') {
+      joined = true;
+      track();
+    }
+  });
+  onRoundChange(track);
 
   return {
     supabase,
@@ -306,8 +232,13 @@ async function createHub(viewer) {
       listeners.get(event).add(fn);
       return () => listeners.get(event)?.delete(fn);
     },
-    /** Who is online, now and every `everyMs`: see createLobby().watch. Returns unsubscribe. */
-    watchLobby: lobby.watch,
+    /** fn(onlineIds, busyIds) on every presence sync (and now, if already synced). Returns unsubscribe. */
+    onPresence(fn) {
+      presenceFns.add(fn);
+      if (synced) fn([...online], [...busy]);
+      return () => presenceFns.delete(fn);
+    },
+    onlineIds: () => [...online],
     /** The duel page hides pop-ups while a race is on screen. */
     blockPopups(fn) { popupsBlocked = typeof fn === 'function' ? fn : () => Boolean(fn); },
     closePopup,

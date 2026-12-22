@@ -4,18 +4,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildLiveDuelHomeHtml, HOME_AVATAR_LIMIT } from '../js/liveDuelHome.js';
+import { buildLiveDuelHomeHtml, HOME_AVATAR_LIMIT, onlinePlayers } from '../js/liveDuelHome.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('live duel home: with thousands online the card counts everyone but lists the nearest', () => {
-  const online = Array.from({ length: 50 }, (_, i) => ({ id: `s${i}`, display_name: `S${i}` }));
-  const html = buildLiveDuelHomeHtml({ online, total: 2140 });
-  assert.match(html, /<b class="num">2140<\/b> players online now/);
-  assert.match(html, />\+2135</);
-  assert.equal((html.match(/data-ldh-challenge="/g) || []).length, 50);
-  assert.match(html, /The 50 players closest to you, out of 2140/);
-  assert.doesNotMatch(buildLiveDuelHomeHtml({ online, total: 50 }), /closest to you/);
+test('live duel home: every online player at my level counts (any centre), classmates first, never me', () => {
+  const known = new Map([
+    ['a', { id: 'a', display_name: 'Zed', classmate: true }],
+    ['b', { id: 'b', display_name: 'Ben', classmate: false, centre_name: 'North' }],
+    ['c', { id: 'c', display_name: 'Cara', classmate: false }],
+    ['other-level', null],
+  ]);
+  const list = onlinePlayers(known, ['b', 'me', 'other-level', 'a', 'c', 'unknown'], 'me');
+  assert.deepEqual(list.map((m) => m.id), ['a', 'b', 'c'], 'classmates first, then by name; drops me, other levels and unknown ids');
+  assert.deepEqual(onlinePlayers(null, ['a']), []);
 });
 
 test('live duel home: count, tiny avatars and +N overflow', () => {

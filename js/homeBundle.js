@@ -3,7 +3,7 @@
  *
  * The home page's cards each ask the database for their own data: about 30 requests per
  * visit. With thousands of students that is the biggest cost of the whole site. On the
- * home page only, student_home_bundle() (migration 76) answers all of them at once.
+ * home page only, student_home_bundle() (migration 75) answers all of them at once.
  *
  * The cards did not have to change: startHomeBundle() lets the first
  * `supabase.rpc('<name>')` for each bundled name take its answer from the bundle. The
@@ -32,7 +32,6 @@ const BUNDLED = {
   my_notifications: () => ({}),
   my_duels: () => ({}),
   homework_auto_credit: () => ({}),
-  duel_lobby: () => ({ p_busy: false, p_list: true, p_ids: null }),
 };
 
 /** An answer older than this is not used: the card asks again. */

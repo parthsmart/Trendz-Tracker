@@ -995,9 +995,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 
 ---
 
-### ADR-045: Built for thousands of students at once (migrations 74 to 76)
+### ADR-046: Faster reads without changing live duels (migrations 74 and 75)
 - **Date**: 2026-12-22
-- **Context**: Several home page requests read every student's rows, the home page made 31 requests, and Online now sent each student's page changes to every other student.
-- **Choice**: Same pages and same answers, with less work: indexes and per-student queries, one bundled home request, awards settled once a day, and a 90-second "I am here" beat (`duel_lobby()`) instead of shared Realtime presence.
-- **Trade-off**: A student who leaves can still show as online for up to 150 seconds, a student whose tab is hidden goes offline, and the challenge list shows the nearest 50 players (the count still covers everyone).
-- **Rejected Options**: Realtime presence split by level or centre (students duel across all of them, and a busy group still grows with its square); a separate cache service (new dependency and cost).
+- **Context**: Several home page requests read every student's rows and the home page made 31 requests.
+- **Choice**: Same pages and same answers with less work: indexes and per-student queries, one bundled home request, and awards settled once a day.
+- **Trade-off**: "Online now" keeps the shared `duel-lobby` presence channel, whose messages grow with the square of the students online. That caps how many students can be online together.
+- **Rejected Options**: A 90-second heartbeat for Online now: people would linger up to 150 seconds after leaving, the list would be capped at 50, and installed Android apps would not see website students (Parth, 2026-12-22).

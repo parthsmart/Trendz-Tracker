@@ -64,11 +64,11 @@ const st = {
   viewer: null,
   supabase: null,
   hub: null,
-  players: [], // online now, at most 50 of playersTotal (duel_lobby)
-  playersTotal: 0,
-  lobbySeen: false,
+  players: new Map(), // id -> live_duel_online_players row
+  presenceSeen: false,
   duelChannel: null,
   duelChannelOk: false,
+  online: new Set(),
   opponents: [],
   home: null,
   searching: false,
@@ -161,14 +161,25 @@ async function loadLobby() {
 function renderMates() {
   if (!$('ld-mates')) return;
   ensureAvatarStyles(document);
-  $('ld-mates').innerHTML = buildOnlinePlayersHtml(st.players, { loading: !st.lobbySeen, total: st.playersTotal });
+  const busy = st.busy || new Set();
+  const list = [...st.online].map((id) => st.players.get(id)).filter(Boolean)
+    .map((p) => ({ ...p, busy: busy.has(p.id) }))
+    .sort((x, y) => Number(y.classmate) - Number(x.classmate) || String(x.display_name).localeCompare(String(y.display_name)));
+  $('ld-mates').innerHTML = buildOnlinePlayersHtml(list, { loading: !st.presenceSeen });
 }
 
-async function onLobby({ count, players }) {
-  const urls = await signAvatarUrls(players.map((p) => p.avatar_path).filter(Boolean)).catch(() => new Map());
-  st.players = players.map((p) => ({ ...p, url: urls.get(p.avatar_path) || null }));
-  st.playersTotal = count;
-  st.lobbySeen = true;
+async function onPresence(ids, busyIds = []) {
+  st.online = new Set(ids);
+  st.busy = new Set(busyIds);
+  st.presenceSeen = true;
+  const missing = ids.filter((id) => !st.players.has(id));
+  if (missing.length) {
+    const { data } = await rpc('live_duel_online_players', { p_ids: missing.slice(0, 300) });
+    for (const id of missing) if (!st.players.has(id)) st.players.set(id, null); // not someone I may duel / not listed
+    const found = Array.isArray(data) ? data : [];
+    const urls = await signAvatarUrls(found.map((p) => p.avatar_path).filter(Boolean)).catch(() => new Map());
+    for (const p of found) st.players.set(p.id, { ...p, url: urls.get(p.avatar_path) || null });
+  }
   renderMates();
 }
 
@@ -797,12 +808,12 @@ async function initLiveDuelPage() {
     st.hub.on('responded', (p) => {
       if (!p.accept && !st.duel) loadLobby();
     });
-    st.hub.watchLobby(onLobby, { everyMs: 15_000, when: () => !st.duel && !royaleBusy() });
+    st.hub.onPresence(onPresence);
   }
-  // If the list never arrives, stop saying "checking".
+  // If presence never syncs (socket blocked), stop saying "checking".
   setTimeout(() => {
-    if (!st.lobbySeen) {
-      st.lobbySeen = true;
+    if (!st.presenceSeen) {
+      st.presenceSeen = true;
       renderMates();
     }
   }, 8000);

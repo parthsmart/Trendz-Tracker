@@ -45,7 +45,7 @@ test('a null answer in the bundle is an answer, not a missing part', async () =>
   assert.deepEqual(c.calls, ['student_home_bundle']);
 });
 
-test('everything falls back when the bundle fails (migration 76 missing)', async () => {
+test('everything falls back when the bundle fails (migration 75 missing)', async () => {
   resetHomeBundle();
   const c = client({ data: null, error: { code: 'PGRST202' } });
   await startHomeBundle(c);
@@ -70,7 +70,7 @@ test('nothing happens without a session, or before the bundle starts', async () 
 });
 
 test('the SQL and the page agree on what is bundled', () => {
-  const sql = fs.readFileSync(new URL('../supabase/migrations/76_student_home_bundle.sql', import.meta.url), 'utf8');
+  const sql = fs.readFileSync(new URL('../supabase/migrations/75_student_home_bundle.sql', import.meta.url), 'utf8');
   const js = fs.readFileSync(new URL('../js/homeBundle.js', import.meta.url), 'utf8');
   const inSql = [...sql.matchAll(/^\s+\(\d+,\s+'([a-z_]+)'/gm)].map((m) => m[1]).sort();
   const inJs = [...js.split('const BUNDLED = {')[1].split('\n};')[0].matchAll(/^\s+([a-z_]+): \(/gm)].map((m) => m[1]).sort();

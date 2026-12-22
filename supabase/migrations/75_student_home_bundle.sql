@@ -1,5 +1,5 @@
 -- ==============================================================================
--- 76_student_home_bundle.sql
+-- 75_student_home_bundle.sql
 -- One request for the student home page instead of about 27.
 --
 -- student_home_bundle() runs the same functions and reads the page already used,
@@ -7,7 +7,7 @@
 -- level security rule applies exactly as before. It returns one object keyed by
 -- function name. A part that fails is left out, and the page then asks for that
 -- part on its own (js/homeBundle.js), so one broken feature can't blank the page.
--- Rollback: supabase/rollbacks/76_student_home_bundle_rollback.sql
+-- Rollback: supabase/rollbacks/75_student_home_bundle_rollback.sql
 -- ==============================================================================
 
 CREATE OR REPLACE FUNCTION public.student_home_bundle()
@@ -47,7 +47,6 @@ BEGIN
     (16, 'my_weekly_tests',      'SELECT public.my_weekly_tests()'),
     (17, 'my_notifications',     'SELECT COALESCE(jsonb_agg(to_jsonb(x)), ''[]'') FROM public.my_notifications() x'),
     (18, 'my_duels',             'SELECT to_jsonb(public.my_duels())'),
-    (27, 'duel_lobby',           'SELECT public.duel_lobby(false, true, NULL)'),
     (19, 'homework_auto_credit', 'SELECT to_jsonb(public.homework_auto_credit())'),
     (20, 'table:student_messages', $q$
       SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY x.created_at DESC), '[]')
