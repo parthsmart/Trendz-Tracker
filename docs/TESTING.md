@@ -1647,3 +1647,9 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 ## Achievement sharing (migration 62)
 - `node --test tests/achievementSharing.test.js`: migration 62 on PGlite (alerts per badge / level-up / award, who sees what, seen and cheer, share info, owner_only start, rollback) plus the share card and alert helpers.
 - Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 / student123 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 / teacher123 for the Achievements card on Home.
+
+### Scale: fast reads, online lobby and home bundle (migrations 74 to 76)
+- `tests/fastReads.test.js`: new `streak_calc` against the old one for 80 made-up students on 4 days; awards settle once a day; the rollback restores every replaced function.
+- `tests/duelLobby.test.js`: beats and list requests (`createLobby`), and `duel_lobby()` against `live_duel_online_players` with open matchmaking on and off, the 50-player cap and permissions.
+- `tests/homeBundle.test.js`: cards take their data from the bundle once, and ask for themselves if it fails.
+- By hand: open the student home page with the browser's network panel: one `student_home_bundle` request and no repeats of the functions it contains. Sign in as two students in two browsers: each shows in the other's Online now within a minute, with an "In a round" tag during a round.

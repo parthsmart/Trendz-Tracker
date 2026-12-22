@@ -20,7 +20,7 @@ import { buildXlsx, readXlsx, XLSX_MAX_ROWS, XLSX_MAX_SHEET_NAME } from './xlsx.
 export const FULL_BACKUP_FORMAT_VERSION = 1;
 
 /** Latest migration file in supabase/migrations (kept in sync by tests/fullBackup.test.js). */
-export const FULL_BACKUP_SCHEMA_VERSION = '70_staff_practice';
+export const FULL_BACKUP_SCHEMA_VERSION = '76_student_home_bundle';
 
 export const FULL_BACKUP_PAGE_SIZE = 1000;
 
@@ -37,6 +37,7 @@ export const FULL_BACKUP_CELL_CHUNK = 32000;
 export const FULL_BACKUP_EXCLUDED_RELATIONS = Object.freeze({
   results_with_target: 'View computed from results and targets; it holds no data of its own.',
   role_change_tickets: 'One-time tickets used inside a single role change; always empty between changes.',
+  online_students: 'Who was online in the last few minutes (duel lobby); worthless after a restore.',
   fee_notify_emails: 'Owner-only fee notification addresses; kept out so directors never see them. Re-enter them in Fee settings after a restore.',
 });
 
@@ -134,6 +135,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'royale_players',
   'safety_reports',
   'score_correction_requests',
+  'settle_runs',
   'simple_practice_results',
   'social_prefs',
   'social_rate_events',

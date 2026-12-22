@@ -11,6 +11,7 @@
 
 import { isSupabaseConfigured, isDemoAllowedHost } from './config.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
+import { takeHomeRows } from './homeBundle.js';
 
 export const HOMEWORK_ACTIVITY_TYPES = Object.freeze([
   { id: 'basics', label: 'Basics Online Practice' },
@@ -125,7 +126,8 @@ export async function fetchStudentHomework(studentId, studentLevel = null) {
       await autoCreditHomework(supabase);
       try {
         // Fetch all completions for this student to lock in recipient history
-        const { data: completions, error: cError } = await supabase
+        const bundledCompletions = await takeHomeRows('homework_completions');
+        const { data: completions, error: cError } = bundledCompletions ? { data: bundledCompletions, error: null } : await supabase
           .from('homework_completions')
           .select('*')
           .eq('student_id', studentId);
@@ -138,7 +140,8 @@ export async function fetchStudentHomework(studentId, studentLevel = null) {
         }
 
         // Query assignments applicable to this student
-        const { data: assignments, error: aError } = await supabase
+        const bundledAssignments = await takeHomeRows('homework_assignments');
+        const { data: assignments, error: aError } = bundledAssignments ? { data: bundledAssignments, error: null } : await supabase
           .from('homework_assignments')
           .select(`
             id,

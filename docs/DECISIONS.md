@@ -992,3 +992,12 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **In a round**: Online now tags a student in a practice/test/duel round as "In a round" (presence carries only a busy flag, never the category) and hides their Challenge button.
 - **Unchanged**: blocks, ghost runs and weekly topper (at the student's level), tournaments.
 - **Switch**: `open_matchmaking`, Everyone (Parth asked for it directly). Off brings back same-level, same-or-opened-centre quick match.
+
+---
+
+### ADR-045: Built for thousands of students at once (migrations 74 to 76)
+- **Date**: 2026-12-22
+- **Context**: Several home page requests read every student's rows, the home page made 31 requests, and Online now sent each student's page changes to every other student.
+- **Choice**: Same pages and same answers, with less work: indexes and per-student queries, one bundled home request, awards settled once a day, and a 90-second "I am here" beat (`duel_lobby()`) instead of shared Realtime presence.
+- **Trade-off**: A student who leaves can still show as online for up to 150 seconds, a student whose tab is hidden goes offline, and the challenge list shows the nearest 50 players (the count still covers everyone).
+- **Rejected Options**: Realtime presence split by level or centre (students duel across all of them, and a busy group still grows with its square); a separate cache service (new dependency and cost).
