@@ -46,7 +46,7 @@ const RESULTS_COLUMNS =
  *   allResults: Array<object> | null
  * }>}
  */
-export async function fetchStudentScoreSheetData(studentId) {
+export async function fetchStudentScoreSheetData(studentId, { resultsLimit = 500 } = {}) {
   const supabase = isSupabaseConfigured() ? await getSupabase() : null;
 
   const [roundSeries, categorySeries, studentRounds, resources, allResults] = await Promise.all([
@@ -154,7 +154,7 @@ export async function fetchStudentScoreSheetData(studentId) {
             .select(RESULTS_COLUMNS)
             .eq('student_id', studentId)
             .order('created_at', { ascending: false })
-            .limit(500);
+            .limit(resultsLimit);
           if (!error && data) return data;
         } catch {
           // fall through
@@ -180,9 +180,9 @@ export async function fetchStudentScoreSheetData(studentId) {
  * and bounds `results_with_target` to the last 90 days.
  *
  * @param {string} studentId - The UUID or ID of the student
- * @param {{ includeScoreSheet?: boolean }} [options]
+ * @param {{ includeScoreSheet?: boolean, activityLimit?: number }} [options]
  */
-export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true } = {}) {
+export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true, activityLimit = 100 } = {}) {
   if (!studentId) {
     throw new Error('studentId is required for fetchStudentDashboardData');
   }
@@ -429,7 +429,7 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
             .select('id, student_id, activity_type, activity_name, correct, total, time_seconds, settings, created_at')
             .eq('student_id', studentId)
             .order('created_at', { ascending: false })
-            .limit(100);
+            .limit(activityLimit);
           if (!error && data) return data;
         } catch {
           // fall through

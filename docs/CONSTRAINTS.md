@@ -58,6 +58,7 @@ These constraints are **hard, non-negotiable rules**. They govern all current an
   - Client-side code remains plain vanilla HTML5, CSS3, and modern ECMAScript modules.
   - The only external client library permitted is the official Supabase JavaScript SDK, pinned to a specific version (`@supabase/supabase-js@2.49.1`).
   - No CSS frameworks (such as heavy third-party UI bundles), no React/Vue/Svelte runtimes, and no telemetry/tracking scripts.
+  - Exception approved by Parth on 2026-12-23: anonymous visit counts (`js/usage.js` to `/api/usage`, passed to PostHog by our server). Only page name, phone or computer, student / staff / visitor, and a random per-tab number. No PostHog script, no names, student IDs or IP addresses. Adding any other field needs the owner's approval (ADR-049).
 
 ---
 
