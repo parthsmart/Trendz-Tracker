@@ -24,7 +24,14 @@
 - Photos are in a private folder, with links that expire.
 - Share pictures show the first name and centre only.
 - Recordings of classes are for owners and directors only.
-- Visit counts say "someone opened the Progress page", never who.
+- Visit counts say "someone opened the Progress page", never who. See below.
+
+## How visits are counted
+1. The page tells **our own server** four things: the page name, student or staff or visitor, phone or computer, and a random number for this tab that is gone when the tab closes.
+2. Our server passes that to a counting service called PostHog. The browser never talks to PostHog, so it never sees the child's internet address.
+3. Browsers that ask not to be tracked are not counted. A page missing from `shared/sitePages.js` is never counted.
+
+The counts work only while two PostHog settings exist in Vercel. Remove them and release again to stop. Code: `js/usage.js`, `api/_usage.js`.
 
 ## When you add something new
 1. Do we need it?

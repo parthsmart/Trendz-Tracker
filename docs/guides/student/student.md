@@ -41,7 +41,7 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 
 ## Good to know
 - With tasks set for today, the streak grows only when **all** of them are done. With no tasks, any practice counts. See [Streaks and to-dos](../basics/09-streaks-todos-shields.md).
-- Pausing after 7 days without practice happens only while the owner's switch `auto_pause_idle` is on (default in the code: off). Graduate, Master and Grandmaster students are never paused. Staff can also turn it off for one student.
+- Pausing after 7 days without practice happens only while the owner's switch `auto_pause_idle` is on (default in the code: off). Graduate, Master and Grandmaster students are never paused. Staff can also turn it off for one student. A warning to practise shows in the last 3 days, but not to students who are never paused.
 - A faster way of loading this page (one combined request) has been built separately. Until it is released, the page works as described here.
 
 ---

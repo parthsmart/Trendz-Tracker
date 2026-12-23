@@ -20,7 +20,7 @@ Everything about one student on one page: streak, tasks, score sheet, charts, sk
 |---|---|
 | `js/studentDetail.js` | The page |
 | `js/dashboardData.js`, `js/dashboardComponents.js` | Shared with the student home |
-| `js/skillPanel.js` | Strong and weak skills |
+| `js/skillPanel.js`, `js/skillsView.js` | Strong and weak skills |
 | `js/profileEditor.js`, `js/moveStudent.js`, `js/studentMessages.js` | Edit, move, note |
 
 ## Data
@@ -33,7 +33,8 @@ Everything about one student on one page: streak, tasks, score sheet, charts, sk
 
 ## Good to know
 - When a student moves, the ID, XP and history go with them. Heads change a student's teacher on the [Centre page](../centre/centre.md).
-- A score sheet shows the fastest time in each row in blue.
+- A score sheet shows the fastest time in each row in blue. Total time leaves out partly done rounds.
+- The skills section says how many skills are strong and which three to practise first, in the same words the child sees. It needs the `skill_heatmap` or `exam_readiness` switch. A skill with fewer than 5 answers is not judged.
 
 ---
 [All guides](../README.md)

@@ -51,6 +51,7 @@ Both can see the centre and manage students and teachers. Only the **head** (and
 ## Good to know
 - Sign-in IDs are not mailboxes. A head must type a real email in Settings to get the weekly report.
 - Heads also use [Fair play](../teacher/fair-play.md), [Community](../teacher/community.md) and [Fee payments](../owner/fee-payments.md) for their centre.
+- Active students with no practice for 3 to 6 days are listed on the Home tab, so you can call before they are paused. The button to turn auto-pause off for one student is only on [Students](../teacher/students.md), which heads cannot open. The database would let a head do it, but this page has no button for it yet, so ask the student's teacher or the owner.
 - If a centre is suspended, its people cannot work in the app, but nothing is deleted.
 
 ---

@@ -27,6 +27,7 @@ When you press Delete on a student, the row stays and gets a mark: deleted on th
 |---|---|
 | `result_audit` | Changes to scores |
 | `profile_audit` | Changes to a person's details |
+| `student_activation_log` | Students switched on or off, and auto-pause turned off or on |
 | `role_audit` | Roles, centres, fees |
 | `teacher_audit_log` | Teachers' permissions and students |
 | `feature_flag_audit` | Switches |

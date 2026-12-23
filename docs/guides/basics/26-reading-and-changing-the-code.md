@@ -40,7 +40,12 @@ They are in `docs/CONSTRAINTS.md`. In short: no new packages without the owner's
 You will see `escapeHtml(...)` everywhere. Names and messages come from people. Without it, someone could put code into a name and it would run on other people's screens. Never remove it.
 
 ## Keep the guides true
-When a page changes, change its guide in the same pull request.
+A change is finished only when its guides are finished. In the **same pull request**, update:
+1. the guide of every page that changed,
+2. any basic guide that explains the rule that changed,
+3. the index in `docs/guides/README.md`, if a guide was added or removed.
+
+`tests/guides.test.js` fails if a page has no guide, if a link between guides is broken, or if a guide names a file that no longer exists. It cannot tell whether the words are still true, so read the guide again after each change.
 
 ---
 [All guides](../README.md)
