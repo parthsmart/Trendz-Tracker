@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Auto-pause: top levels never paused, per-student switch)
+
+#### Summary
+- Migration 78 (`78_auto_pause_exemptions.sql`, rollback in `supabase/rollbacks/`): Master, Grandmaster and Graduate students are never auto-paused (`auto_pause_exempt_level()`). Those already paused for inactivity are switched back on by the migration (7 fresh days, logged).
+- Teachers of the student, heads of their centre and owners/directors can turn the auto-pause off or on for one student (`set_student_auto_pause`, stored in `student_activity_state.exempt`, logged as `auto_pause_off` / `auto_pause_on`).
+- `student_idle_status()` / `inactivity_overview()` return `exempt` and `exempt_reason` ('level' | 'staff'); exempt students are never due and get no "practise today" banner.
+- Students page: "Never paused (level)" / "Auto-pause off" tags and a "Turn auto-pause off / on" button per student (hidden while the switch is Off).
+- Tests: `tests/autoPauseIdle.test.js` (migration 78 block).
+
 ### Session: 2026-12-23 (Student Progress page shows growth; anonymous visit counts)
 
 #### Summary

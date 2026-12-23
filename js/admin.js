@@ -23,7 +23,7 @@ import { DemoDB, getSupabase, clearStaleSupabaseSession } from './supabaseClient
 import { showToast } from './toast.js';
 import { buildModalLiveSummary, setMoreOptionsOpen } from './formPattern.js';
 import { centreCellHtml, loadCentreLabels, showsCentreColumn } from './centreColumn.js';
-import { inactivityLabel, loadInactivityOverview, overviewSummary } from './inactivity.js';
+import { autoPauseButton, inactivityLabel, loadInactivityOverview, overviewSummary, setStudentAutoPause } from './inactivity.js';
 
 let submitAndAddAnotherStudent = false;
 let currentLoggedInProfile = null;
@@ -164,15 +164,22 @@ async function refreshInactivity() {
 function statusCellHtml(student) {
   const label = inactivityLabel(inactivity.byId.get(student.id), inactivity.state);
   const tag = label
-    ? ` <span class="badge ${label.tone === 'danger' ? 'badge-danger' : 'badge-warning'}" style="font-size: 11px;">${escapeHtml(label.text)}</span>`
+    ? ` <span class="badge ${({ danger: 'badge-danger', warning: 'badge-warning' })[label.tone] || 'badge-info'}" style="font-size: 11px;">${escapeHtml(label.text)}</span>`
     : '';
   return `<span class="status-indicator ${student.active ? 'active' : 'inactive'}">
           ${student.active ? 'Active' : 'Inactive'}
         </span>${tag}`;
 }
 
+function autoPauseButtonHtml(student) {
+  const b = autoPauseButton(inactivity.byId.get(student.id), inactivity.state);
+  if (!b) return '';
+  return `<button type="button" class="btn btn-outline btn-sm btn-auto-pause" data-id="${student.id}"
+              data-on="${b.on}" title="${escapeHtml(b.title)}">${escapeHtml(b.label)}</button>`;
+}
+
 function toggleActiveButtonHtml(student) {
-  return `<button
+  return `${autoPauseButtonHtml(student)}<button
               type="button"
               class="btn ${student.active ? 'btn-outline' : 'btn-secondary'} btn-sm btn-toggle-active"
               data-id="${student.id}"
@@ -391,6 +398,24 @@ function attachRowListeners() {
         await loadStudents();
       } catch (err) {
         showToast('error', `Failed to ${actionName} student: ` + err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  document.querySelectorAll('.btn-auto-pause').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const studentId = btn.getAttribute('data-id');
+      const currentlyOn = btn.getAttribute('data-on') === 'true';
+      const student = allStudents.find((s) => s.id === studentId);
+      if (currentlyOn && !window.confirm(`Turn the auto-pause off for ${student?.full_name || 'this student'}? They will not be paused for missing practice.`)) return;
+      btn.disabled = true;
+      try {
+        await setStudentAutoPause(studentId, !currentlyOn);
+        showToast('success', currentlyOn ? 'Auto-pause turned off for this student.' : 'Auto-pause turned on for this student.');
+        await loadStudents();
+      } catch (err) {
+        showToast('error', 'Could not change the auto-pause: ' + err.message);
         btn.disabled = false;
       }
     });
