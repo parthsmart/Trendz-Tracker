@@ -24,7 +24,7 @@ import { renderStaffHome } from './staffHome.js';
 import { markCentreRailSection } from './appRail.js';
 import { setupPanelMenus } from './panelMenu.js';
 import { loadPracticePulse, weekPulse, weekPulseHtml } from './practicePulse.js';
-import { loadInactivityOverview } from './inactivity.js';
+import { autoPauseButton, inactivityLabel, loadInactivityOverview, setStudentAutoPause } from './inactivity.js';
 import { demoOverview, slippingAway, slippingAwayHtml } from './slippingAway.js';
 import {
   PERMISSION_FIELDS,
@@ -352,6 +352,11 @@ function renderTabs() {
   });
 }
 
+/** inactivity_overview() row for one student (migrations 63 / 78), or null. */
+function idleRow(p) {
+  return (state.idle?.students || []).find((s) => s.id === p.id) || null;
+}
+
 function personActions(p) {
   const caps = state.caps;
   const item = (action, label, icon, danger = false) =>
@@ -366,13 +371,19 @@ function personActions(p) {
   items.push(item('password', 'Reset password', '🔑'));
   items.push('<hr />');
   items.push(p.active ? item('deactivate', 'Pause (can\'t sign in)', '⏸️') : item('activate', 'Activate again', '▶️'));
+  const auto = p.role === 'student' ? autoPauseButton(idleRow(p), state.idle?.state) : null;
+  if (auto) items.push(item(auto.on ? 'autopause-off' : 'autopause-on', auto.label, auto.on ? '🛡️' : '⏰'));
   if (caps.deleteRestore) items.push(item('delete', 'Delete', '🗑️', true));
   return `<details class="pn-menu"><summary aria-label="Manage ${esc(p.full_name)}">Manage</summary><div class="pn-menu-pop" role="menu">${items.join('')}</div></details>`;
 }
 
 function statusBadge(p) {
   if (p.deleted_at) return '<span class="badge badge-neutral">Deleted</span>';
-  return p.active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Paused</span>';
+  const base = p.active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Paused</span>';
+  const label = p.role === 'student' ? inactivityLabel(idleRow(p), state.idle?.state) : null;
+  if (!label) return base;
+  const cls = ({ danger: 'badge-danger', warning: 'badge-warning' })[label.tone] || 'badge-neutral';
+  return `${base} <span class="badge ${cls}">${esc(label.text)}</span>`;
 }
 
 function openMoveModal(p) {
@@ -674,7 +685,24 @@ async function submitTeacher(e) {
   }
 }
 
+async function runAutoPause(p, on) {
+  if (!on && !window.confirm(`Turn the auto-pause off for ${p.full_name}? They will not be paused for missing practice.`)) return;
+  try {
+    if (state.demo) {
+      const row = idleRow(p);
+      if (row) Object.assign(row, { exempt: !on, exempt_reason: on ? null : 'staff' });
+    } else {
+      await setStudentAutoPause(p.id, on);
+    }
+    showToast('success', on ? 'Auto-pause turned on for this student.' : 'Auto-pause turned off for this student.');
+    await reload();
+  } catch (err) {
+    showToast('error', err.message);
+  }
+}
+
 async function runPersonAction(action, p) {
+  if (action === 'autopause-off' || action === 'autopause-on') return runAutoPause(p, action === 'autopause-on');
   const labels = {
     activate: [`Activate ${p.full_name}?`, 'centre_set_active', { p_target: p.id, p_active: true }, 'Activated.'],
     deactivate: [`Deactivate ${p.full_name}? They will not be able to sign in.`, 'centre_set_active', { p_target: p.id, p_active: false }, 'Deactivated.'],
