@@ -1647,3 +1647,5 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 ## Achievement sharing (migration 62)
 - `node --test tests/achievementSharing.test.js`: migration 62 on PGlite (alerts per badge / level-up / award, who sees what, seen and cheer, share info, owner_only start, rollback) plus the share card and alert helpers.
 - Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 / student123 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 / teacher123 for the Achievements card on Home.
+
+- Page speed (2026-12-23): `tests/fastRowRules.test.js` (same rows for admin, teachers and students before and after migration 77; one role check per query), `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, `tests/rpcCache.test.js`.

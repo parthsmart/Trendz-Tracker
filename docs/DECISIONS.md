@@ -992,3 +992,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **In a round**: Online now tags a student in a practice/test/duel round as "In a round" (presence carries only a busy flag, never the category) and hides their Challenge button.
 - **Unchanged**: blocks, ghost runs and weekly topper (at the student's level), tournaments.
 - **Switch**: `open_matchmaking`, Everyone (Parth asked for it directly). Off brings back same-level, same-or-opened-centre quick match.
+
+### ADR-048: Pages open with what is known; role rules asked once per query (migration 77)
+- **Date**: 2026-12-23
+- **Context**: Parth said the website is slow to load and asked about caching, without harming live duels or anything else. Production timings showed the wait is mostly the database: the owner home's results read averaged 3.4 s because the row rules checked the role for every row.
+- **Choice**: Role checks in the read rules move inside `(SELECT ...)`. Feature switches refresh in the background. Leaderboards and Highest Records are reused for 60 s in the same tab and forgotten when the student may have scored. Fonts and pictures are kept by the browser.
+- **Not cached**: live duels, Online now, a student's own scores, XP and streaks, sign-in and roles.
+- **Not chosen**: read copies of the database. They help when very many people read at once, and would not make one page open sooner.
