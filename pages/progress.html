@@ -59,7 +59,7 @@
           </div>
 
           <div id="student-pane-progress" class="pg-page">
-            <!-- Streak, last 7 days, 4-week calendar and what got better (js/progressGrowth.js) -->
+            <!-- Weekly goal, best numbers, weekly charts, one skill at a time, what to practise next (js/progressGrowth.js) -->
             <div id="growth-container" aria-live="polite">
               <div class="loading-state">Loading your progress...</div>
             </div>
@@ -70,11 +70,9 @@
               </div>
               <div id="skill-panel"></div>
             </section>
-            <!-- Progress chart beside this week's section summaries -->
-            <div class="sp-row">
-              <div class="sp-chart">
-              <div id="charts-wrapper-container" style="margin-bottom: var(--space-5);"></div>
-              </div>
+            <!-- Section by section, closed until asked for -->
+            <details class="card gr-more">
+              <summary>Attendance and this week in detail</summary>
               <section class="sp-week" aria-label="This week by section">
                 <div class="sp-week-tabs segmented-control" role="tablist" aria-label="This week by section">
                   <button type="button" class="segmented-btn active" data-week-tab="basics-week-heading" role="tab" aria-selected="true">Basics</button>
@@ -147,7 +145,7 @@
                   </div>
                 </section>
               </section>
-            </div>
+            </details>
 
             <!-- Jr.MCWC score sheet, shown only when the student has rounds -->
             <section class="card sp-sheet" id="score-sheet-card" hidden style="margin-bottom: var(--space-5); padding: 0; overflow: hidden;" aria-labelledby="sheet-heading">

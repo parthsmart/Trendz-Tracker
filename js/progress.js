@@ -1,9 +1,9 @@
 /**
  * Trendz Tracker - Progress page controller (js/progress.js)
  *
- * How the student is growing (js/progressGrowth.js), then progress charts, this week by
- * section (Basics, Flash Anzan, Elements, Memoriad, Attendance), the Jr.MCWC score sheet
- * for students who have rounds, and learning resources. This used to be the
+ * How the student is growing (js/progressGrowth.js), then attendance and this week by
+ * section (Basics, Flash Anzan, Elements, Memoriad), the Jr.MCWC score sheet for
+ * students who have rounds, and learning resources. This used to be the
  * "Score Sheet & Progress" view on the student home; it is reached from the
  * "Progress" tile in Practice & More.
  *
@@ -22,7 +22,6 @@ import {
   renderResources,
   renderAttendanceCard,
   setupScoreSheetController,
-  setupProgressChartsController,
 } from './dashboardComponents.js';
 import { renderElementsCard } from './elementsCard.js';
 import { renderMemoriadCard } from './memoriadCard.js';
@@ -94,6 +93,7 @@ async function initProgressPage() {
       categories: data.categories,
       streak: data.streak,
       todayIST: data.todayIST,
+      limit: ROW_LIMIT,
     });
 
     const sheetCard = document.getElementById('score-sheet-card');
@@ -106,13 +106,6 @@ async function initProgressPage() {
       roundSeries: scoreSheetData.roundSeries,
       categorySeries: scoreSheetData.categorySeries,
       studentRounds: scoreSheetData.studentRounds,
-    });
-
-    // Progress charts (7-day vs 4-week toggle, week-over-week comparison)
-    setupProgressChartsController({
-      results: fullResults,
-      todayIST: data.todayIST,
-      containerId: 'charts-wrapper-container',
     });
 
     renderBasicsThisWeek(fullResults, data.categories, data.todayIST);
