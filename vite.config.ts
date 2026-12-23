@@ -65,14 +65,16 @@ export default defineConfig(({ command }) => {
   }
 
   return {
-    ...(resolvedServerConfig
-      ? {
-          define: {
+    define: {
+      // Anonymous visit counts (js/usage.js) are sent only when PostHog is set up.
+      'import.meta.env.VITE_USAGE_COUNTS': JSON.stringify(process.env.POSTHOG_PROJECT_TOKEN && process.env.POSTHOG_HOST ? '1' : ''),
+      ...(resolvedServerConfig
+        ? {
             'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(resolvedServerConfig.url),
             'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(resolvedServerConfig.anonKey),
-          },
-        }
-      : {}),
+          }
+        : {}),
+    },
     plugins: [
       {
         name: 'trendz-supabase-preconnect',

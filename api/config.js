@@ -4,8 +4,12 @@
  */
 
 import { getSupabaseServerConfig } from './_configHelper.js';
+import { handleUsage } from './_usage.js';
 
 export default async function handler(req, res) {
+  // /api/usage (rewritten here so no extra serverless function is needed)
+  if (req.query?.usage) return handleUsage(req, res);
+
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
