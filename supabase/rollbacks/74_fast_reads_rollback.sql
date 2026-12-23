@@ -1,32 +1,6 @@
 -- Rollback for 74_fast_reads.sql: puts back the exact earlier function bodies.
+-- Run 79_fast_account_status_rollback.sql first: migration 79 uses student_last_practice_of().
 -- The indexes are harmless and stay, except the XP one, which goes back to its old form.
-
-CREATE OR REPLACE FUNCTION public.my_account_status()
- RETURNS jsonb
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_state text := COALESCE((SELECT f.state FROM public.feature_flags f WHERE f.key = 'auto_pause_idle'), 'off');
-  r record;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Please sign in again.' USING ERRCODE = '42501';
-  END IF;
-  SELECT s.*, (SELECT idle_days FROM public.inactivity_settings WHERE id) AS idle_days
-    INTO r FROM public.student_idle_status() s WHERE s.student_id = auth.uid();
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('student', false);
-  END IF;
-  RETURN jsonb_build_object(
-    'student', true,
-    'active', r.active,
-    'reason', r.deactivated_reason,
-    'idle_days', r.idle_days,
-    'days_left', CASE WHEN v_state = 'everyone' AND r.active THEN r.days_left END);
-END;
-$function$;
 
 CREATE OR REPLACE FUNCTION public.streak_calc(p_student uuid)
  RETURNS TABLE(current_streak integer, best_streak integer, shields integer, active_today boolean)

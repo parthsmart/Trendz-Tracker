@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import { inactivityLabel, loginMessageFor, nudgeText } from '../js/inactivity.js';
+import { autoPauseButton, inactivityLabel, loginMessageFor, nudgeText } from '../js/inactivity.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -24,6 +24,8 @@ const MIGRATION_33 = read('supabase/migrations/33_centres_guard.sql');
 const MIGRATION_36 = read('supabase/migrations/36_centre_head_panel.sql');
 const MIGRATION_63 = read('supabase/migrations/63_auto_pause_idle_students.sql');
 const ROLLBACK_63 = read('supabase/rollbacks/63_auto_pause_idle_students_rollback.sql');
+const MIGRATION_78 = read('supabase/migrations/78_auto_pause_exemptions.sql');
+const ROLLBACK_78 = read('supabase/rollbacks/78_auto_pause_exemptions_rollback.sql');
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const P = {
@@ -447,5 +449,149 @@ describe('js/inactivity.js', () => {
     assert.equal(inactivityLabel({ active: true, days_left: 6 }, 'everyone'), null);
     assert.equal(inactivityLabel({ active: true, due: true, days_left: 0 }, 'owner_only').text, 'Would pause');
     assert.equal(inactivityLabel({ active: true, due: true }, 'off'), null);
+  });
+});
+
+async function db78() {
+  const ctx = await freshDb();
+  await ctx.db.exec('RESET ROLE');
+  await ctx.db.exec(MIGRATION_78);
+  return ctx;
+}
+
+describe('migration 79: the account check looks up one student', () => {
+  it('answers exactly as migration 78 did, and rolls back to it', async () => {
+    const { db } = await db78();
+    const helper = read('supabase/migrations/74_fast_reads.sql').match(/CREATE OR REPLACE FUNCTION public\.student_last_practice_of[\s\S]*?\$function\$;/)[0];
+    await db.exec('RESET ROLE');
+    // The one-student helper reads every practice table by name, so all must exist.
+    for (const [table, col] of [['activity_results', 'created_at'], ['skill_attempts', 'created_at'], ['simple_practice_results', 'created_at'],
+      ['daily_challenge_attempts', 'submitted_at'], ['weekly_test_attempts', 'finished_at'], ['weekly_test_practice_attempts', 'finished_at'],
+      ['journey_sessions', 'submitted_at'], ['live_duel_answers', 'created_at'], ['jmcwc_attempts', 'created_at']]) {
+      await db.exec(`CREATE TABLE public.${table} (student_id uuid, ${col} timestamptz)`);
+    }
+    await rows(db, "INSERT INTO public.skill_attempts VALUES ($1, now() - interval '3 days')", [P.STU_K]);
+    await rows(db, "UPDATE public.profiles SET level = 'Master' WHERE id = $1", [P.STU_B2]);
+    const answers = async () => {
+      const out = [];
+      for (const state of ['off', 'owner_only', 'everyone']) {
+        await db.exec('RESET ROLE');
+        await setSwitch(db, state);
+        await startedDaysAgo(db, 5);
+        for (const exempt of [false, true]) {
+          await db.exec('RESET ROLE');
+          await rows(db, 'INSERT INTO public.student_activity_state (student_id, exempt) VALUES ($1, $2) ON CONFLICT (student_id) DO UPDATE SET exempt = $2', [P.STU_K, exempt]);
+          for (const who of [P.STU_B1, P.STU_B2, P.STU_K, P.TCH_B]) {
+            await as(db, who);
+            out.push((await call(db, 'my_account_status')).rows[0].r);
+          }
+        }
+      }
+      await db.exec('RESET ROLE');
+      return out;
+    };
+    const before = await answers();
+    assert.ok(before.some((r) => r.days_left != null) && before.some((r) => r.exempt));
+    await db.exec(helper);
+    await db.exec(read('supabase/migrations/79_fast_account_status.sql'));
+    assert.deepEqual(await answers(), before);
+    await db.exec(read('supabase/rollbacks/79_fast_account_status_rollback.sql'));
+    assert.deepEqual(await answers(), before);
+  });
+});
+
+describe('migration 78: who is never auto-paused', () => {
+  it('Master level students are never paused', async () => {
+    const { db } = await db78();
+    await rows(db, "UPDATE public.profiles SET level = 'Master' WHERE id = $1", [P.STU_B1]);
+    await setSwitch(db, 'everyone');
+    await startedDaysAgo(db, 10);
+    await runJob(db);
+    assert.equal(await active(db, P.STU_B1), true);
+    assert.equal(await active(db, P.STU_K), false, 'other levels still pause');
+    const [st] = await rows(db, 'SELECT exempt, exempt_reason, due FROM public.student_idle_status() WHERE student_id = $1', [P.STU_B1]);
+    assert.deepEqual([st.exempt, st.exempt_reason, st.due], [true, 'level', false]);
+  });
+
+  it('the level check covers Master, Grandmaster and Graduate in any case', async () => {
+    const { db } = await db78();
+    const r = await rows(db, "SELECT public.auto_pause_exempt_level(x) AS e, x FROM unnest(ARRAY['Master', ' grandmaster', 'GRADUATE', 'Level 6', NULL]) x");
+    assert.deepEqual(r.map((x) => x.e), [true, true, true, false, false]);
+  });
+
+  it('switches back on top-level students already paused for inactivity, not staff-deactivated ones', async () => {
+    const { db } = await freshDb();
+    await setSwitch(db, 'everyone');
+    await startedDaysAgo(db, 10);
+    await runJob(db);
+    assert.equal(await active(db, P.STU_B1), false);
+    await rows(db, "UPDATE public.profiles SET level = 'Master' WHERE id = ANY ($1::uuid[])", [[P.STU_B1, P.STU_B2]]);
+    await as(db, P.HEAD_B);
+    assert.equal((await call(db, 'set_student_active', [P.STU_B2, false])).ok, true);
+    await db.exec('RESET ROLE');
+    await db.exec(MIGRATION_78);
+    assert.equal(await active(db, P.STU_B1), true, 'paused Master switched back on');
+    assert.equal(await active(db, P.STU_B2), false, 'staff deactivation is left alone');
+  });
+
+  it('a teacher turns the auto-pause off for their own student, and on again', async () => {
+    const { db } = await db78();
+    await setSwitch(db, 'everyone');
+    await startedDaysAgo(db, 10);
+    await as(db, P.TCH_B);
+    let r = await call(db, 'set_student_auto_pause', [P.STU_B1, false]);
+    assert.equal(r.ok, true, r.error);
+    await runJob(db);
+    assert.equal(await active(db, P.STU_B1), true);
+    await as(db, P.TCH_B);
+    const o = await call(db, 'inactivity_overview');
+    const b1 = o.rows[0].r.students.find((x) => x.id === P.STU_B1);
+    assert.deepEqual([b1.exempt, b1.exempt_reason], [true, 'staff']);
+    await as(db, P.STU_B1);
+    r = await call(db, 'my_account_status');
+    assert.equal(r.rows[0].r.days_left, null, 'no warning for an exempt student');
+    await as(db, P.TCH_B);
+    r = await call(db, 'set_student_auto_pause', [P.STU_B1, true]);
+    assert.equal(r.ok, true, r.error);
+    await runJob(db);
+    assert.equal(await active(db, P.STU_B1), false);
+    const log = await rows(db, "SELECT action FROM public.student_activation_log WHERE student_id = $1 ORDER BY id", [P.STU_B1]);
+    assert.deepEqual(log.map((l) => l.action), ['auto_pause_off', 'auto_pause_on', 'deactivate']);
+  });
+
+  it('others cannot change it; heads can for their centre', async () => {
+    const { db } = await db78();
+    for (const who of [P.TCH_K, P.STU_B1, P.HEAD_K]) {
+      await as(db, who);
+      const r = await call(db, 'set_student_auto_pause', [P.STU_B1, false]);
+      assert.equal(r.ok, false, `${who} must be refused`);
+    }
+    await as(db, P.HEAD_B);
+    assert.equal((await call(db, 'set_student_auto_pause', [P.STU_B2, false])).ok, true);
+    await as(db, P.OWNER);
+    assert.equal((await call(db, 'set_student_auto_pause', [P.STU_K, false])).ok, true);
+  });
+
+  it('is safe to run twice and rolls back to the 63 functions', async () => {
+    const { db } = await db78();
+    await db.exec(MIGRATION_78);
+    await db.exec(ROLLBACK_78);
+    const fn = await rows(db, "SELECT count(*)::int AS n FROM pg_proc WHERE proname IN ('set_student_auto_pause', 'auto_pause_exempt_level')");
+    assert.equal(fn[0].n, 0);
+    await setSwitch(db, 'everyone');
+    await startedDaysAgo(db, 10);
+    const r = await runJob(db);
+    assert.ok(r.paused >= 1, 'the 63 job still works after rollback');
+  });
+
+  it('labels and buttons', () => {
+    assert.equal(inactivityLabel({ active: true, exempt: true, exempt_reason: 'level' }, 'everyone').text, 'Never paused (level)');
+    assert.equal(inactivityLabel({ active: true, exempt: true, exempt_reason: 'staff' }, 'everyone').text, 'Auto-pause off');
+    assert.equal(inactivityLabel({ active: true, exempt: true, exempt_reason: 'staff' }, 'off'), null);
+    assert.equal(autoPauseButton({ active: true, exempt: true, exempt_reason: 'level' }, 'everyone'), null);
+    assert.equal(autoPauseButton({ active: true, exempt: false }, 'off'), null);
+    assert.equal(autoPauseButton({ active: false }, 'everyone'), null);
+    assert.equal(autoPauseButton({ active: true, exempt: false }, 'everyone').on, true);
+    assert.equal(autoPauseButton({ active: true, exempt: true, exempt_reason: 'staff' }, 'everyone').label, 'Turn auto-pause on');
   });
 });

@@ -2,7 +2,8 @@
 
 > **Notice to any developer or assistant reading this**:  
 > Read this file **first** before touching any code. Update this file **last** before ending any session.  
-> Newest session entries always stay on top.
+> Newest session entries always stay on top.  
+> **Guides are part of every change** (owner's rule, 2026-12-23): update the matching files in `docs/guides/` in the same pull request. See rule 9 in `docs/CONSTRAINTS.md`.
 
 ---
 
@@ -18,7 +19,41 @@
 - Slower than before: a device that vanishes without a word (battery, lost signal) stays up to about 95 seconds; a phone browser swiped away in the background about 30 to 50 seconds.
 - Measured on a private copy (Postgres on 2 CPUs, Realtime 2.67): 5,000 made-up students online with 1,500 watching the list made 250 messages a second, no errors, about a third of one CPU; leaving showed after 2.6 s (middle) and 5.1 s (longest). Supabase's own service, Auth and Vercel were not part of it.
 - Android: same branch name in `trendz_android`. Release the migration and website first; the new app needs `duel_here`.
-- Tests: `tests/onlineNow.test.js`. ADR-049.
+- Tests: `tests/onlineNow.test.js`. ADR-050.
+- Guides updated: live duel, duels, student home, feature switches page, and basic guides 12, 13 and 16.
+
+### Session: 2026-12-23 (Plain-language guides for every page)
+
+#### Summary
+- New `docs/guides/`: one guide for each of the 67 pages (public, student, teacher, centre head, owner), 26 basic guides on why the main features work as they do, and an index in `docs/guides/README.md`.
+- Written for the owner, not only for developers. The owner asked that every fix or change updates its guides in the same pull request, with no backlog: rule 9 in `docs/CONSTRAINTS.md`, `CLAUDE.md`, and `tests/guides.test.js` (every page has a guide, links and named files exist). The repository is public: no keys, student names or private numbers in guides.
+- Checked against PRs 258 to 263 (Progress page, visit counts, auto-pause exemptions).
+- Gap found, not fixed: heads may turn auto-pause off by database rule, but `centre.html` has no button and they cannot open `students.html`.
+- No change to the website's code and no migration.
+
+### Session: 2026-12-23 (Auto-pause: top levels never paused, per-student switch)
+
+#### Summary
+- Migration 78 (`78_auto_pause_exemptions.sql`, rollback in `supabase/rollbacks/`): Master, Grandmaster and Graduate students are never auto-paused (`auto_pause_exempt_level()`). Those already paused for inactivity are switched back on by the migration (7 fresh days, logged).
+- Teachers of the student, heads of their centre and owners/directors can turn the auto-pause off or on for one student (`set_student_auto_pause`, stored in `student_activity_state.exempt`, logged as `auto_pause_off` / `auto_pause_on`).
+- `student_idle_status()` / `inactivity_overview()` return `exempt` and `exempt_reason` ('level' | 'staff'); exempt students are never due and get no "practise today" banner.
+- Students page: "Never paused (level)" / "Auto-pause off" tags and a "Turn auto-pause off / on" button per student (hidden while the switch is Off).
+- Tests: `tests/autoPauseIdle.test.js` (migration 78 block).
+
+### Session: 2026-12-23 (Score sheet times stand out; skills section in plain words)
+
+#### Summary
+- `js/dashboardComponents.js` score sheet: times are as large as scores, and the fastest time in each row is blue (`fastestSeconds`). Total time leaves out partial rounds. The staff student details page shows the same sheet.
+- `js/skillsView.js` skills section (student Progress and staff student details): a count of strong skills, up to 3 to practise first with the reason and the goal, times tables, then every skill with correct answers, time, goal and a word for the result. The small weekly time lines were removed. Rules for strong and weak are unchanged, except that a skill needs 5 answers (was 3) before it gets a colour, the same as the strong rule.
+- No migration. Tests: additions in `tests/skills.test.js`.
+
+### Session: 2026-12-23 (Student Progress page shows growth; anonymous visit counts)
+
+#### Summary
+- `pages/progress.html`, `js/progress.js`, new `js/progressGrowth.js`: the page opens with a weekly goal, best numbers, questions per week, a 4-week calendar, one skill week by week with the next target, what got better and what to practise next. Attendance and the per-section week boxes are in a closed "Attendance and this week in detail" part. The combined chart stays on the staff student details page only. It uses rows the page already loads (limits raised to 1,000 for this page only, through options in `js/dashboardData.js`). The score sheet is lower down and hidden for students without Jr.MCWC rounds.
+- Visit counts: `js/usage.js` sends page, phone or computer, student / staff / visitor and a random per-tab number to `/api/usage` (`api/_usage.js`, a rewrite to `/api/config`), which passes it to PostHog as `trendz_page_viewed`. Pages are listed in `shared/sitePages.js`; a page not listed is not counted. Off until `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` (`https://us.i.posthog.com`) are set in Vercel and the site is rebuilt.
+- The PostHog project also receives events from another app, so always filter by `trendz_page_viewed`.
+- No migration. Privacy page and CONSTRAINTS rule 6 updated. Tests: `tests/progressGrowth.test.js`, `tests/usage.test.js`. ADR-049.
 
 ### Session: 2026-12-23 (Pages open sooner; faster staff reads)
 
@@ -32,9 +67,11 @@
 ### Session: 2026-12-22 (Faster pages; live duels unchanged)
 
 #### Summary
-- Migration `74_fast_reads.sql`: missing indexes, and `my_account_status`, `streak_calc`, `league_board`, `xp_totals`, `my_live_duels`, `live_duel_centre_of`, `display_name_for` no longer scan every student. Awards and leagues settle once a day (`settle_runs`, `settle_once_a_day`) instead of on every view. Answers are unchanged.
+- Migration `74_fast_reads.sql`: missing indexes, and `streak_calc`, `league_board`, `xp_totals`, `my_live_duels`, `live_duel_centre_of`, `display_name_for` no longer scan every student. Awards and leagues settle once a day (`settle_runs`, `settle_once_a_day`) instead of on every view. Answers are unchanged.
 - Migration `75_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31 (plus the Online now names when others are online). Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`.
-- Apply 74, then 75, **before** releasing the website.
+- Migration `79_fast_account_status.sql`: `my_account_status` for one student only. It was part of 74, which would have undone the never-paused rule of migration 78 on the live database (78 went live first), so it now comes after 78 and keeps that rule.
+- Apply 74, then 75, then 79, **before** releasing the website.
+- Guides updated: student home, and basic guides 2, 17, 21 and 23.
 - **Live duels are not touched.** A 90-second "I am here" beat instead of the shared `duel-lobby` presence channel was built and taken out again: Parth does not want people to linger in Online now, a shortened challenge list, or app and website students not seeing each other. Any later change for scale must keep those three, including for app versions already installed.
 - Known limit: every page change is sent to every online student on `duel-lobby`, so its messages grow with the square of the students online. Measured on a local copy of Supabase Realtime 2.67: one page change costs about 2 messages per online student. If everyone changes page once a minute, the published limits (100 messages a second on Free, 2,500 at the top standard limit) are reached at about 55 and 270 students online; at once every 2 minutes, about 75 and 390.
 - Supabase Auth also allows 150 sign-ins or token refreshes per 5 minutes per IP address by default (a school sharing one internet line).

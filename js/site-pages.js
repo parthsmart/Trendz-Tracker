@@ -1,6 +1,10 @@
 // Trendz Abacus public sub-pages: Limca book viewer and WhatsApp enquiry forms.
 // Works signed out; nothing is stored or sent by this page itself.
 
+import { countPageView } from './usage.js';
+
+countPageView();
+
 const WHATSAPP_NUMBER = '919001453902';
 
 /* Limca book covers open the lightbox on that year's first Trendz page. */

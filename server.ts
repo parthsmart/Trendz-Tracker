@@ -20,6 +20,7 @@ import weeklyTestHandler from './api/weekly-test.js';
 import jmcwcHandler from './api/jmcwc.js';
 import liveClassHandler from './api/live-class.js';
 import { handleLecturesRequest } from './api/_lectures.js';
+import { handleUsage } from './api/_usage.js';
 import { getSupabaseServerConfig, validateStagingIsolation } from './api/_configHelper.js';
 
 const isStaging = process.env.npm_lifecycle_event === 'preview:staging' || process.env.APP_ENV === 'staging';
@@ -71,6 +72,7 @@ app.post(['/api/manage-teacher', '/api/create-teacher'], safeHandler(manageTeach
 app.post('/api/reset-password', safeHandler(resetPasswordHandler));
 app.all('/api/supabase-proxy', safeHandler(supabaseProxyHandler));
 app.all('/api/weekly-report', safeHandler(weeklyReportHandler));
+app.all('/api/usage', safeHandler((req, res) => handleUsage(req, res)));
 app.all('/api/backup', safeHandler(backupHandler));
 app.all('/api/drill', safeHandler(drillHandler));
 app.all(['/api/memoriad', '/api/memoriad.js'], safeHandler(memoriadHandler));

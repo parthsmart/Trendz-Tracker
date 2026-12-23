@@ -6,7 +6,7 @@
 -- centre to answer a question about one student, so each visit got slower as the
 -- school grew. This migration:
 --   1. adds the missing indexes (activity_results had none on student_id);
---   2. my_account_status(): looks up only the caller's last practice day;
+--   2. student_last_practice_of(): one student's last practice day (used by migration 79);
 --   3. streak_calc(): reads the daily log once instead of once per day;
 --   4. league_board(): adds up XP only for the group on screen, no temp table;
 --   5. league / awards settling: runs once a day instead of on every view;
@@ -59,46 +59,6 @@ AS $function$
     ((SELECT max(created_at) FROM public.jmcwc_attempts WHERE student_id = p_student) AT TIME ZONE 'Asia/Kolkata')::date)
 $function$;
 REVOKE ALL ON FUNCTION public.student_last_practice_of(uuid) FROM PUBLIC, anon, authenticated;
-
-CREATE OR REPLACE FUNCTION public.my_account_status()
- RETURNS jsonb
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_me uuid := auth.uid();
-  v_state text := COALESCE((SELECT f.state FROM public.feature_flags f WHERE f.key = 'auto_pause_idle'), 'off');
-  v_today date := (now() AT TIME ZONE 'Asia/Kolkata')::date;
-  v_clock date;
-  r record;
-BEGIN
-  IF v_me IS NULL THEN
-    RAISE EXCEPTION 'Please sign in again.' USING ERRCODE = '42501';
-  END IF;
-  SELECT p.active, (p.created_at AT TIME ZONE 'Asia/Kolkata')::date AS joined,
-         st.clock_from, st.deactivated_reason, s.idle_days,
-         CASE WHEN v_state = 'everyone' THEN COALESCE(s.started_on, v_today) END AS start_day
-    INTO r
-    FROM public.profiles p
-    CROSS JOIN (SELECT idle_days, started_on FROM public.inactivity_settings WHERE id) s
-    LEFT JOIN public.student_activity_state st ON st.student_id = p.id
-   WHERE p.id = v_me AND p.role = 'student' AND p.deleted_at IS NULL;
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('student', false);
-  END IF;
-  IF v_state = 'everyone' AND r.active THEN
-    v_clock := GREATEST(public.student_last_practice_of(v_me), r.joined, r.clock_from, r.start_day);
-  END IF;
-  RETURN jsonb_build_object(
-    'student', true,
-    'active', r.active,
-    'reason', r.deactivated_reason,
-    'idle_days', r.idle_days,
-    'days_left', CASE WHEN v_clock IS NOT NULL
-                      THEN GREATEST(r.idle_days - (v_today - v_clock - 1), 0)::integer END);
-END;
-$function$;
 
 -- 3. Streaks -----------------------------------------------------------------------
 -- Same rules as streak_day_counts(), but the log is read once for all days.

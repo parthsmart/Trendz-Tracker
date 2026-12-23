@@ -47,7 +47,7 @@ const RESULTS_COLUMNS =
  *   allResults: Array<object> | null
  * }>}
  */
-export async function fetchStudentScoreSheetData(studentId) {
+export async function fetchStudentScoreSheetData(studentId, { resultsLimit = 500 } = {}) {
   const supabase = isSupabaseConfigured() ? await getSupabase() : null;
 
   const [roundSeries, categorySeries, studentRounds, resources, allResults] = await Promise.all([
@@ -155,7 +155,7 @@ export async function fetchStudentScoreSheetData(studentId) {
             .select(RESULTS_COLUMNS)
             .eq('student_id', studentId)
             .order('created_at', { ascending: false })
-            .limit(500);
+            .limit(resultsLimit);
           if (!error && data) return data;
         } catch {
           // fall through
@@ -184,9 +184,9 @@ export async function fetchStudentScoreSheetData(studentId) {
  * `homeOnly` (student home) skips attendance and weekly test scores, which that page does not show,
  * and takes what it can from the home bundle (js/homeBundle.js).
  *
- * @param {{ includeScoreSheet?: boolean, homeOnly?: boolean }} [options]
+ * @param {{ includeScoreSheet?: boolean, activityLimit?: number, homeOnly?: boolean }} [options]
  */
-export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true, homeOnly = false } = {}) {
+export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true, activityLimit = 100, homeOnly = false } = {}) {
   if (!studentId) {
     throw new Error('studentId is required for fetchStudentDashboardData');
   }
@@ -443,7 +443,7 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
             .select('id, student_id, activity_type, activity_name, correct, total, time_seconds, settings, created_at')
             .eq('student_id', studentId)
             .order('created_at', { ascending: false })
-            .limit(100);
+            .limit(activityLimit);
           if (!error && data) return data;
         } catch {
           // fall through

@@ -19,6 +19,7 @@ import { forgetBoardsAfterScoring } from './rpcCache.js';
 import { markPerf, reportPagePerf } from './perf.js';
 import { applyFeatureSwitches, loadFeatureFlags } from './featureFlags.js';
 import { setBandViewer } from './friendlyBands.js';
+import { countPageView } from './usage.js';
 
 /**
  * Enforces production configuration lock:
@@ -153,6 +154,7 @@ export async function requireAuth(allowedRoles = ['student', 'teacher', 'admin']
     }
   }
 
+  countPageView(profile);
   markPerf('tt:guard-ready');
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
     window.requestAnimationFrame(() => {
@@ -180,6 +182,7 @@ export async function requireNoAuth() {
     redirectByRole(profile);
   } else {
     renderConfigBanner();
+    countPageView();
     reportPagePerf('/index.html');
   }
 }

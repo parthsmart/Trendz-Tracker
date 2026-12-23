@@ -1009,7 +1009,19 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Not cached**: live duels, Online now, a student's own scores, XP and streaks, sign-in and roles.
 - **Not chosen**: read copies of the database. They help when very many people read at once, and would not make one page open sooner.
 
-### ADR-049: Online now kept in the database, sent to those who look (migration 76)
+### ADR-049: Student Progress page opens with growth; anonymous visit counts through PostHog
+- **Date**: 2026-12-23
+- **Context**: Parth asked to use PostHog for the progress page on the students' panel. The page opened with the Jr.MCWC score sheet, although only 4 of the 33 students who practised in the last 30 days had such rounds.
+- **Choice**: The page starts with a weekly goal, best numbers, questions per week, a 4-week calendar, one skill at a time week by week, what got better and what to practise next. All of it is worked out in the browser from the student's own rows in Supabase. The score sheet moves down and shows only for students with rounds. PostHog gets anonymous visit counts only (Parth chose this on a card), sent by our server from `/api/usage`.
+- **Charts** (Parth, same day: easy to understand, and push the student forward): each chart has a headline that says what it shows, one scale, and a next target. They replace the combined accuracy and speed chart on this page only; staff still see it on the student details page. The goal is a tenth above the average of the last 4 full weeks with practice, at least 50 questions. Speed targets come only at 90% correct or more.
+- **Comparison rule**: last 14 days against the 28 days before, with at least 3 rounds and 30 questions on both sides. A faster pace is shown only when accuracy did not drop by 3 points or more.
+- **Not chosen**: the PostHog script in the browser, and practice events per student in PostHog. Most users are children, and Supabase already holds the practice records.
+
+### ADR (2026-12-23): Top levels never auto-paused; per-student auto-pause switch (migration 78)
+- **Context**: Parth asked that Master, Grandmaster and Graduate students are never paused for not practising, and that teachers or anyone above can switch the auto-pause off for one student.
+- **Choice**: the level rule lives in `auto_pause_exempt_level()` and is read from `profiles.level` at run time, so a student who moves up to Master is exempt from that night. The per-student switch is a column on `student_activity_state` set through `set_student_auto_pause()`, with the same permission check as activating a student (`can_set_student_active`). Top-level students already paused for inactivity were switched back on by the migration; staff deactivations were left alone.
+
+### ADR-050: Online now kept in the database, sent to those who look (migration 76)
 - **Date**: 2026-12-23
 - **Context**: ADR-046 left "Online now" on one shared presence channel, whose messages grow with the square of the students online. Parth wants the foundation for many students built while the site is small, without lingering names, a shortened list, or app and website students missing each other.
 - **Choice**: The database holds who is online. Pages speak every 45 seconds, when a round starts or ends, and when the student leaves the site; moving between pages says nothing. Changes go out as one message every 3 seconds (every N/1000 seconds above 3,000 online) to pages that show the list, so list messages stay under about 1,000 a second even if everybody looks. A second device keeps the student online.
