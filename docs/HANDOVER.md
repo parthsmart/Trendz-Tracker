@@ -2,11 +2,21 @@
 
 > **Notice to any developer or assistant reading this**:  
 > Read this file **first** before touching any code. Update this file **last** before ending any session.  
-> Newest session entries always stay on top.
+> Newest session entries always stay on top.  
+> **Guides are part of every change** (owner's rule, 2026-12-23): update the matching files in `docs/guides/` in the same pull request. See rule 9 in `docs/CONSTRAINTS.md`.
 
 ---
 
 ## Current Status Overview
+
+### Session: 2026-12-23 (Plain-language guides for every page)
+
+#### Summary
+- New `docs/guides/`: one guide for each of the 67 pages (public, student, teacher, centre head, owner), 26 basic guides on why the main features work as they do, and an index in `docs/guides/README.md`.
+- Written for the owner, not only for developers. The owner asked that every fix or change updates its guides in the same pull request, with no backlog: rule 9 in `docs/CONSTRAINTS.md`, `CLAUDE.md`, and `tests/guides.test.js` (every page has a guide, links and named files exist). The repository is public: no keys, student names or private numbers in guides.
+- Checked against PRs 258 to 263 (Progress page, visit counts, auto-pause exemptions).
+- Gap found, not fixed: heads may turn auto-pause off by database rule, but `centre.html` has no button and they cannot open `students.html`.
+- No change to the website's code and no migration.
 
 ### Session: 2026-12-23 (Auto-pause: top levels never paused, per-student switch)
 
