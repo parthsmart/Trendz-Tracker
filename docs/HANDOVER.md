@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Score sheet times stand out; skills section in plain words)
+
+#### Summary
+- `js/dashboardComponents.js` score sheet: times are as large as scores, and the fastest time in each row is blue (`fastestSeconds`). Total time leaves out partial rounds. The staff student details page shows the same sheet.
+- `js/skillsView.js` skills section (student Progress and staff student details): a count of strong skills, up to 3 to practise first with the reason and the goal, times tables, then every skill with correct answers, time, goal and a word for the result. The small weekly time lines were removed. Rules for strong and weak are unchanged, except that a skill needs 5 answers (was 3) before it gets a colour, the same as the strong rule.
+- No migration. Tests: additions in `tests/skills.test.js`.
+
 ### Session: 2026-12-23 (Student Progress page shows growth; anonymous visit counts)
 
 #### Summary
