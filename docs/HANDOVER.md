@@ -9,6 +9,12 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Centre page: auto-pause off/on for heads)
+
+#### Summary
+- `js/centre.js` Students tab: the Manage menu has "Turn auto-pause off / on" (`set_student_auto_pause`, migration 78) and the Status column shows the auto-pause labels from `inactivityLabel()`. Closes the gap noted in the guides entry below (heads could not reach the button).
+- Guide updated: `docs/guides/centre/centre.md` (tabs, code, data, Good to know). `docs/guides/teacher/students.md` checked, no change needed. No migration.
+
 ### Session: 2026-12-23 (Plain-language guides for every page)
 
 #### Summary
