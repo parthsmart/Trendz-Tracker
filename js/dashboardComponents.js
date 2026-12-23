@@ -845,6 +845,18 @@ export function renderWeeklyTestsCard(weeklyTests, categories = [], containerId 
   `;
 }
 
+/** Fastest time in a score sheet row, or null when there is nothing to compare. */
+export function fastestSeconds(times) {
+  const known = times.filter((t) => Number.isFinite(t) && t > 0);
+  const min = Math.min(...known);
+  return known.length > 1 && known.some((t) => t !== min) ? min : null;
+}
+
+function sheetTimeHtml(text, seconds, fastest) {
+  const best = fastest !== null && seconds === fastest;
+  return `<div class="sheet-time${best ? ' is-fastest' : ''}">${text}${best ? '<span class="sr-only"> fastest</span>' : ''}</div>`;
+}
+
 /**
  * --------------------------------------------------------------------------
  * 5. Competition Round Score Sheet Matrix with Series Selector & 5-Round Pagination
@@ -1046,8 +1058,12 @@ export function setupScoreSheetController({
       rangeLabel.textContent = `${seriesName} · Rounds ${firstRound}–${lastRound} (${dateFirst} – ${dateLast})`;
     }
 
+    // Partial rounds cover less work, so their total time is not compared.
+    const fastestTotal = fastestSeconds(matrix.summary.timeTaken.map((s, i) => (matrix.roundHeaders[i].isPartial ? null : s.seconds)));
+
     // Render table
     let html = `
+      <p class="sheet-key"><span class="sheet-time is-fastest">00:45</span> Blue is the fastest time in that row.${matrix.roundHeaders.some(h => h.isPartial) ? ' Total time leaves out partial rounds.' : ''}</p>
       <table class="sheet-table" aria-label="Competition Round Score Sheet">
         <thead>
           <tr>
@@ -1066,6 +1082,7 @@ export function setupScoreSheetController({
 
     // Rows: Series Round Categories strictly in category_series.sort_order
     matrix.rows.forEach(row => {
+      const fastest = fastestSeconds(row.cells.map(c => (c.hasData && !c.isFlat ? c.timeSeconds : null)));
       html += `
         <tr>
           <td><strong>${escapeHtml(row.category.name)}</strong></td>
@@ -1085,7 +1102,7 @@ export function setupScoreSheetController({
               return `
                 <td>
                   <div style="font-size: 11px; font-weight: 600; color: var(--text-main);">${escapeHtml(cell.note)}</div>
-                  ${cell.isFlat ? '' : `<div style="font-size: 10px; color: var(--text-dim);">${cell.formattedTime}</div>`}
+                  ${cell.isFlat ? '' : sheetTimeHtml(cell.formattedTime, cell.timeSeconds, fastest)}
                 </td>
               `;
             }
@@ -1099,7 +1116,7 @@ export function setupScoreSheetController({
                   ${verifiedMarker}
                   ${correctedMarker}
                 </div>
-                ${cell.isFlat ? '' : `<div style="font-size: 10px; color: var(--text-dim);">${cell.formattedTime}</div>`}
+                ${cell.isFlat ? '' : sheetTimeHtml(cell.formattedTime, cell.timeSeconds, fastest)}
               </td>
             `;
           }).join('')}
@@ -1115,7 +1132,7 @@ export function setupScoreSheetController({
       </tr>
       <tr class="sheet-summary-row">
         <td>Time Taken</td>
-        ${matrix.summary.timeTaken.map(s => `<td>${s.formatted}</td>`).join('')}
+        ${matrix.summary.timeTaken.map(s => `<td>${sheetTimeHtml(s.formatted, s.seconds, fastestTotal)}</td>`).join('')}
       </tr>
       <tr class="sheet-summary-row">
         <td>Final Score</td>
