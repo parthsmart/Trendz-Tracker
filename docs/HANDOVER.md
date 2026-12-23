@@ -8,6 +8,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Plain-language guides for every page)
+
+#### Summary
+- New `docs/guides/`: one guide for each of the 67 pages (public, student, teacher, centre head, owner), 26 basic guides on why the main features work as they do, and an index in `docs/guides/README.md`.
+- Written for the owner, not only for developers. When a page changes, change its guide in the same pull request. The repository is public: no keys, student names or private numbers in guides.
+- No code change and no migration.
+
 ### Session: 2026-12-23 (Auto-pause: top levels never paused, per-student switch)
 
 #### Summary
