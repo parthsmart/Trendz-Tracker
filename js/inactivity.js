@@ -38,6 +38,11 @@ export function inactivityLabel(row, state) {
   if (row.active === false) {
     return row.reason === 'inactivity' ? { text: 'Paused: no practice', tone: 'danger' } : null;
   }
+  if (row.exempt && (state === 'everyone' || state === 'owner_only')) {
+    return row.exempt_reason === 'level'
+      ? { text: 'Never paused (level)', tone: 'info' }
+      : { text: 'Auto-pause off', tone: 'info' };
+  }
   if (state === 'owner_only') {
     if (row.due) return { text: 'Would pause', tone: 'warning' };
     return null;
@@ -49,6 +54,29 @@ export function inactivityLabel(row, state) {
   return null;
 }
 
+/**
+ * Per-student auto-pause button for staff, or null when not shown: hidden while the
+ * switch is Off, for paused/inactive students and for Master / Grandmaster / Graduate
+ * students (they are never paused). Returns { on, label, title }.
+ */
+export function autoPauseButton(row, state) {
+  if (!row || state === 'off' || !state || row.active === false) return null;
+  if (row.exempt && row.exempt_reason === 'level') return null;
+  const on = !row.exempt;
+  return on
+    ? { on, label: 'Turn auto-pause off', title: 'This student will never be paused for not practising' }
+    : { on, label: 'Turn auto-pause on', title: 'Pause this student again after 7 days without practice' };
+}
+
+/** Turns the auto-pause on or off for one student (set_student_auto_pause). */
+export async function setStudentAutoPause(studentId, on) {
+  const supabase = await supabaseOrNull();
+  if (!supabase) throw new Error('Not available in demo mode.');
+  const { data, error } = await supabase.rpc('set_student_auto_pause', { p_student: studentId, p_on: on });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 /** Short summary line for the Students page card. */
 export function overviewSummary(overview) {
   if (!overview) return '';
@@ -57,7 +85,7 @@ export function overviewSummary(overview) {
   const due = list.filter((s) => s.active !== false && s.due).length;
   const days = overview.idle_days || 7;
   if (overview.state === 'everyone') {
-    return `Students who do not practise for ${days} days are paused at midnight. ${paused} paused now, ${due} will be paused tonight.`;
+    return `Students who do not practise for ${days} days are paused at midnight (never Master, Grandmaster or Graduate). ${paused} paused now, ${due} will be paused tonight.`;
   }
   if (overview.state === 'owner_only') {
     return `Dry run: nobody is paused yet. If it were on, ${due} student(s) would be paused tonight (after the fresh ${days}-day start).`;
