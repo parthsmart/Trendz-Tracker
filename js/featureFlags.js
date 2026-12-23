@@ -8,8 +8,10 @@
  *                                      the owner sees owner-only blocks with a "Preview" tag
  *
  * The switches live in public.feature_flags (owner page: /pages/feature-switches.html).
- * They are cached in sessionStorage for a minute so navigation stays instant, and the
- * registry defaults in shared/featureFlags.js apply if they cannot load.
+ * They are cached in sessionStorage. For a minute they are used as they are; after that
+ * the page still opens at once with the last known switches while fresh ones load, and a
+ * switch that changed is applied as soon as they arrive. The registry defaults in
+ * shared/featureFlags.js apply if they cannot load.
  * The database and API also refuse writes to features that are off, so this is only
  * the visible half.
  */
@@ -31,11 +33,14 @@ import { isSupabaseConfigured } from './config.js';
 const CACHE_KEY = 'tt:feature-flags:v1';
 export const DEMO_KEY = 'tt:demo-feature-flags';
 const FRESH_MS = 60 * 1000;
+/** Older than this, the page waits for the switches again. */
+const USABLE_MS = 30 * 60 * 1000;
 const LOAD_TIMEOUT_MS = 2500;
 
 let current = null; // { key: state }
 let rows = null; // last rows from feature_flags_list (with labels)
 let inflight = null;
+let onChanged = null; // re-applies the switches on the open page
 
 function storage(kind) {
   try {
@@ -119,12 +124,19 @@ export async function loadFeatureFlags({ force = false } = {}) {
         rows = list;
         const flags = normalizeFlags(list);
         writeCache(flags);
-        return adopt(flags);
+        const before = JSON.stringify(current);
+        const now = adopt(flags);
+        if (JSON.stringify(now) !== before) onChanged?.();
+        return now;
       })
       .catch(() => adopt(cached?.flags || current || null))
       .finally(() => {
         inflight = null;
       });
+  }
+  // Known switches: open the page now, the refresh above catches up.
+  if (!force && cached && Date.now() - Number(cached.at || 0) < USABLE_MS) {
+    return adopt(cached.flags);
   }
   return inflight;
 }
@@ -277,7 +289,14 @@ export async function applyFeatureSwitches(profile) {
   await loadFeatureFlags();
   applyFeatureBlocks(profile);
   applySoundSwitch(profile);
-  return gateCurrentPage(profile);
+  const allowed = gateCurrentPage(profile);
+  onChanged = () => {
+    applyFeatureBlocks(profile);
+    applySoundSwitch(profile);
+    // Switched on since the last look: the page has to start again to run.
+    if (gateCurrentPage(profile) && !allowed) globalThis.location?.reload?.();
+  };
+  return allowed;
 }
 
 /* --------------------------------------------------------------------------

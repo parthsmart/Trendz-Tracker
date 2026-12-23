@@ -15,6 +15,7 @@ import { initPrefs, syncPrefsForProfile } from './prefs.js';
 import { initFeedback } from './feedback.js';
 import { formatShortFirstName } from './navConfig.js';
 import { readProfileCache } from './profileCache.js';
+import { forgetBoardsAfterScoring } from './rpcCache.js';
 import { markPerf, reportPagePerf } from './perf.js';
 import { applyFeatureSwitches, loadFeatureFlags } from './featureFlags.js';
 import { setBandViewer } from './friendlyBands.js';
@@ -49,6 +50,7 @@ export async function requireAuth(allowedRoles = ['student', 'teacher', 'admin']
   initMotion({ isQuiet: isFullScreenStageActive });
   initPrefs();
   initFeedback();
+  forgetBoardsAfterScoring();
   if (checkProductionConfigLock()) {
     return null;
   }

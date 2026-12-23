@@ -8,6 +8,7 @@
  */
 
 import { getSupabase, DemoDB } from './supabaseClient.js';
+import { clearBoardCache } from './rpcCache.js';
 import { celebrate, celebrateOnce, countUpWithin } from './motion.js';
 import { cue } from './feedback.js';
 import { bandViewer, shouldUseBands, toFriendlyBand, bandText } from './friendlyBands.js';
@@ -292,6 +293,7 @@ export function clearRoundRewards(scope = globalThis.document) {
  */
 export async function showRoundRewards({ sourceId, anchor = null, container = null } = {}) {
   const host = anchor?.parentElement || container;
+  if (sourceId) clearBoardCache(); // a round was just saved
   if (!host || !sourceId) return null;
   clearRoundRewards(host);
   const summary = await fetchRoundSummary(sourceId);

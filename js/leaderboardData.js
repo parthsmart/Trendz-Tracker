@@ -19,6 +19,7 @@ import {
   ONLINE_TEST_NOT_CLOSED_MESSAGE
 } from './weeklyTestBoard.js';
 import { getSupabase, DemoDB, clearStaleSupabaseSession } from './supabaseClient.js';
+import { cachedBoardRpc } from './rpcCache.js';
 
 /**
  * Normalizes known PostgreSQL / PostgREST error messages into friendly sentences.
@@ -82,13 +83,13 @@ export async function fetchLeaderboard(
     throw new Error('Database client unavailable.');
   }
 
-  const { data, error } = await supabase.rpc('leaderboard', {
+  const { data, error } = await cachedBoardRpc(supabase, 'leaderboard', {
     p_board: board,
     p_period: period,
     p_level: level,
     p_limit: limit,
     p_scope: scope
-  });
+  }, callerProfile?.id);
 
   if (error) {
     const msg = error.message || '';
