@@ -1001,3 +1001,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: Same pages and same answers with less work: indexes and per-student queries, one bundled home request, and awards settled once a day.
 - **Trade-off**: "Online now" keeps the shared `duel-lobby` presence channel, whose messages grow with the square of the students online. That caps how many students can be online together.
 - **Rejected Options**: A 90-second heartbeat for Online now: people would linger up to 150 seconds after leaving, the list would be capped at 50, and installed Android apps would not see website students (Parth, 2026-12-22).
+
+### ADR-048: Pages open with what is known; role rules asked once per query (migration 77)
+- **Date**: 2026-12-23
+- **Context**: Parth said the website is slow to load and asked about caching, without harming live duels or anything else. Production timings showed the wait is mostly the database: the owner home's results read averaged 3.4 s because the row rules checked the role for every row.
+- **Choice**: Role checks in the read rules move inside `(SELECT ...)`. Feature switches refresh in the background. Leaderboards and Highest Records are reused for 60 s in the same tab and forgotten when the student may have scored. Fonts and pictures are kept by the browser.
+- **Not cached**: live duels, Online now, a student's own scores, XP and streaks, sign-in and roles.
+- **Not chosen**: read copies of the database. They help when very many people read at once, and would not make one page open sooner.

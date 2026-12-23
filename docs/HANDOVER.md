@@ -8,6 +8,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Pages open sooner; faster staff reads)
+
+#### Summary
+- `js/featureFlags.js`: after the first page of a visit, a page opens with the last known feature switches (up to 30 minutes old) while fresh ones load, instead of waiting for the database. A switch that changed is applied as soon as it arrives: a page switched off closes, a page switched on reloads once. The database still refuses writes to features that are off.
+- `js/rpcCache.js` `cachedBoardRpc`: `leaderboard` and `practice_highest_records` answers are reused for 60 seconds per person and tab. They are forgotten when a round is saved (`showRoundRewards`) and when leaving any page where a score can change (`forgetBoardsAfterScoring`, called by `requireAuth`; add new scoring pages to `SCORING_PAGE`). Live duel data is not cached.
+- `vercel.json`: the catch-all "check every time" rule stood after the font and icon rules, and Vercel uses the last match, so fonts and icons were re-checked on every page. It is now first. Fonts are kept for a year; pictures, icons and `theme-boot.js` for a day. To replace a picture sooner, give it a new file name.
+- Migration `77_fast_row_rules.sql`: the read rules on results, activity_results, student_xp_events, simple_practice_results, drill_sessions, student_rounds, attendance and profiles ask for the person's role once per query, not once per row. Who sees what is unchanged. NOT applied to production yet. It works with or without 74 to 76, and the website change does not depend on it.
+- Tests: `tests/fastRowRules.test.js`, `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, additions in `tests/rpcCache.test.js`. ADR-048.
+
 ### Session: 2026-12-22 (Faster pages; live duels unchanged)
 
 #### Summary
