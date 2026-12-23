@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Progress - Trendz Tracker</title>
-    <meta name="description" content="Your score sheet, progress charts, this week by section, attendance and learning resources." />
+    <meta name="description" content="See how your practice is growing and what to work on next." />
     
     <!-- Design tokens & unified styles -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -55,10 +55,14 @@
 
           <div class="pg-head">
             <h1>Progress</h1>
-            <p>Your score sheet, progress charts, this week by section, attendance and learning resources.</p>
+            <p>See how your practice is growing and what to work on next.</p>
           </div>
 
           <div id="student-pane-progress" class="pg-page">
+            <!-- Streak, last 7 days, 4-week calendar and what got better (js/progressGrowth.js) -->
+            <div id="growth-container" aria-live="polite">
+              <div class="loading-state">Loading your progress...</div>
+            </div>
             <section class="card" data-skill-card hidden style="margin-bottom: var(--space-5); padding: var(--space-4) var(--space-5);" aria-labelledby="skills-heading">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3);">
                 <h2 id="skills-heading" style="margin:0;font-size:var(--text-lg);">Skills and exam readiness</h2>
@@ -66,36 +70,6 @@
               </div>
               <div id="skill-panel"></div>
             </section>
-            <!-- FULL-WIDTH SCORE SHEET TABLE (5-ROUND PAGINATION) -->
-            <!-- Score sheet (full width) -->
-            <section class="card sp-sheet" style="margin-bottom: var(--space-5); padding: 0; overflow: hidden;" aria-labelledby="sheet-heading">
-              <div style="padding: var(--space-4) var(--space-5); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); border-bottom: 1px solid var(--border-hairline);">
-                <div>
-                  <h2 id="sheet-heading" class="card-title" style="margin-bottom: 2px; font-size: var(--text-base);">
-                    Competition Round Score Sheet
-                  </h2>
-                  <span id="sheet-range-label" style="font-size: var(--text-xs); color: var(--text-muted); font-weight: 500;">
-                    Loading rounds...
-                  </span>
-                </div>
-
-                <!-- Pagination: Older / Newer shifting by 5 rounds -->
-                <div class="pg-sheet-nav" style="display: flex; gap: var(--space-2); align-items: center;">
-                  <button type="button" id="btn-sheet-older" class="btn btn-outline btn-sm" disabled>
-                    &larr; Older Rounds
-                  </button>
-                  <button type="button" id="btn-sheet-newer" class="btn btn-outline btn-sm" disabled>
-                    Newer Rounds &rarr;
-                  </button>
-                </div>
-              </div>
-
-              <!-- Sticky Horizontal Scrollable Table -->
-              <div class="sheet-table-wrapper" id="sheet-table-wrapper">
-                <div class="loading-state" style="padding: var(--space-6);">Loading competition score table...</div>
-              </div>
-            </section>
-
             <!-- Progress chart beside this week's section summaries -->
             <div class="sp-row">
               <div class="sp-chart">
@@ -174,6 +148,35 @@
                 </section>
               </section>
             </div>
+
+            <!-- Jr.MCWC score sheet, shown only when the student has rounds -->
+            <section class="card sp-sheet" id="score-sheet-card" hidden style="margin-bottom: var(--space-5); padding: 0; overflow: hidden;" aria-labelledby="sheet-heading">
+              <div style="padding: var(--space-4) var(--space-5); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); border-bottom: 1px solid var(--border-hairline);">
+                <div>
+                  <h2 id="sheet-heading" class="card-title" style="margin-bottom: 2px; font-size: var(--text-base);">
+                    Competition Round Score Sheet
+                  </h2>
+                  <span id="sheet-range-label" style="font-size: var(--text-xs); color: var(--text-muted); font-weight: 500;">
+                    Loading rounds...
+                  </span>
+                </div>
+
+                <!-- Pagination: Older / Newer shifting by 5 rounds -->
+                <div class="pg-sheet-nav" style="display: flex; gap: var(--space-2); align-items: center;">
+                  <button type="button" id="btn-sheet-older" class="btn btn-outline btn-sm" disabled>
+                    &larr; Older Rounds
+                  </button>
+                  <button type="button" id="btn-sheet-newer" class="btn btn-outline btn-sm" disabled>
+                    Newer Rounds &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sticky Horizontal Scrollable Table -->
+              <div class="sheet-table-wrapper" id="sheet-table-wrapper">
+                <div class="loading-state" style="padding: var(--space-6);">Loading competition score table...</div>
+              </div>
+            </section>
 
               <!-- Learning Resources -->
               <section class="card sp-resources" style="margin-bottom: var(--space-5);" aria-labelledby="resources-heading">

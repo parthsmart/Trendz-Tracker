@@ -2,6 +2,9 @@
 // The 3D abacus (three.js) is loaded after first paint; until then, and without WebGL, a still picture shows.
 
 import { wireVideos } from './notebookShell.js';
+import { countPageView } from './usage.js';
+
+countPageView();
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

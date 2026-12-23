@@ -999,3 +999,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: Role checks in the read rules move inside `(SELECT ...)`. Feature switches refresh in the background. Leaderboards and Highest Records are reused for 60 s in the same tab and forgotten when the student may have scored. Fonts and pictures are kept by the browser.
 - **Not cached**: live duels, Online now, a student's own scores, XP and streaks, sign-in and roles.
 - **Not chosen**: read copies of the database. They help when very many people read at once, and would not make one page open sooner.
+
+### ADR-049: Student Progress page opens with growth; anonymous visit counts through PostHog
+- **Date**: 2026-12-23
+- **Context**: Parth asked to use PostHog for the progress page on the students' panel. The page opened with the Jr.MCWC score sheet, although only 4 of the 33 students who practised in the last 30 days had such rounds.
+- **Choice**: The page starts with the streak, the last 7 days, a 4-week calendar, what got better and what to practise next. All of it is worked out in the browser from the student's own rows in Supabase. The score sheet moves down and shows only for students with rounds. PostHog gets anonymous visit counts only (Parth chose this on a card), sent by our server from `/api/usage`.
+- **Comparison rule**: last 14 days against the 28 days before, with at least 3 rounds and 30 questions on both sides. A faster pace is shown only when accuracy did not drop by 3 points or more.
+- **Not chosen**: the PostHog script in the browser, and practice events per student in PostHog. Most users are children, and Supabase already holds the practice records.

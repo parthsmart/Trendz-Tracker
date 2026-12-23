@@ -8,6 +8,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Student Progress page shows growth; anonymous visit counts)
+
+#### Summary
+- `pages/progress.html`, `js/progress.js`, new `js/progressGrowth.js`: the page opens with streak, days practised, questions and correct answers for the last 7 days, a 4-week calendar, what got better and what to practise next. It uses rows the page already loads (limits raised to 1,000 for this page only, through options in `js/dashboardData.js`). The score sheet is lower down and hidden for students without Jr.MCWC rounds.
+- Visit counts: `js/usage.js` sends page, phone or computer, student / staff / visitor and a random per-tab number to `/api/usage` (`api/_usage.js`, a rewrite to `/api/config`), which passes it to PostHog as `trendz_page_viewed`. Pages are listed in `shared/sitePages.js`; a page not listed is not counted. Off until `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` (`https://us.i.posthog.com`) are set in Vercel and the site is rebuilt.
+- The PostHog project also receives events from another app, so always filter by `trendz_page_viewed`.
+- No migration. Privacy page and CONSTRAINTS rule 6 updated. Tests: `tests/progressGrowth.test.js`, `tests/usage.test.js`. ADR-049.
+
 ### Session: 2026-12-23 (Pages open sooner; faster staff reads)
 
 #### Summary
