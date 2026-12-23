@@ -77,3 +77,12 @@ These constraints are **hard, non-negotiable rules**. They govern all current an
   - `public.drill_sessions` is readable only by administrators and written exclusively by server-side RPCs (`flash_start`, `flash_submit`) or the service-role serverless endpoint (`/api/drill`).
   - Expected answers are stripped before `/api/drill` (`action: 'start'`) responds to the client and are only revealed per question after the session is atomically marked `status = 'submitted'`.
 
+---
+
+### 9. Guides Stay True (No Backlog)
+- **Rule**: A change to what a page shows, who can use it, or how a feature works is **not finished** until the plain-language guides in `docs/guides/` say the same, in the **same pull request**. Set by the owner on 2026-12-23.
+- **Enforcement**:
+  - Update the guide of each page that changed, and any guide in `docs/guides/basics/` that explains the changed rule. A new page gets a new guide and a line in `docs/guides/README.md`; a removed page loses both.
+  - `tests/guides.test.js` checks that every page has a guide and that links and named files exist. It cannot check the meaning, so reread the guide.
+  - If nothing in the guides needs to change, say so in the pull request.
+  - The repository is public: no keys, real student names or private numbers in guides.
