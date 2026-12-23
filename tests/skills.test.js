@@ -16,7 +16,8 @@ import {
   readinessLine, skillLabel, starterSkills, sumKey, summariseAttempts, targetMs, weeklyTrend,
 } from '../shared/skills.js';
 import { JMCWC_PAPERS } from '../api/_jmcwcBlueprints.js';
-import { heatmapHtml, jmcwcGroupForLevel, readinessHtml, skillPanelHtml } from '../js/skillsView.js';
+import { heatmapHtml, jmcwcGroupForLevel, readinessHtml, skillPanelHtml, skillReason, skillStatus } from '../js/skillsView.js';
+import { fastestSeconds } from '../js/dashboardComponents.js';
 import { toSkillRows, createAnswerClock } from '../js/skillData.js';
 import { featureForPath } from '../shared/featureFlags.js';
 
@@ -245,6 +246,29 @@ describe('skill panel markup', () => {
     assert.match(html, /skp-green/);
     assert.match(html, /skp-red/);
     assert.doesNotMatch(html, /<b><\/b>/);
+  });
+  it('says the result of each skill in words, with what is missing', () => {
+    const L = 'Level 3';
+    assert.equal(skillStatus(stat('mul:3dx2d', 10, 1, 5000), L), 'strong');
+    assert.equal(skillStatus(stat('mul:3dx2d', 10, 0.4, 5000), L), 'practise');
+    assert.equal(skillStatus(stat('mul:3dx2d', 10, 0.85, 5000), L), 'nearly');
+    assert.equal(skillStatus(stat('mul:3dx2d', 4, 1, 5000), L), 'few');
+    assert.equal(skillStatus(undefined, L), 'few');
+    assert.equal(skillReason(stat('mul:3dx2d', 10, 0.8, 12000), L), '80% correct. Goal: 90%. Takes 12 sec for one question. Goal: 9 sec.');
+  });
+  it('counts strong skills and puts the weakest first', () => {
+    const skills = [stat('div:4d/2d', 10, 1, 2000), stat('mul:3dx2d', 10, 0.85, 2000), stat('sqrt:4d', 10, 0.3, 2000), stat('add:2d:carry', 2, 1, 900)];
+    const html = heatmapHtml({ skills }, { level: 'Level 3', canDrill: true });
+    assert.match(html, /1 of 3 skills are strong/);
+    assert.ok(html.indexOf('focus=sqrt') < html.indexOf('focus=mul'));
+    assert.doesNotMatch(heatmapHtml({ skills }, { level: 'Level 3' }), /focus=/);
+    assert.match(heatmapHtml({ skills: skills.slice(0, 1) }, { level: 'Level 3' }), /The 1 skill practised so far is strong/);
+  });
+  it('score sheet marks a fastest time only when times differ', () => {
+    assert.equal(fastestSeconds([50, null, 45, 0]), 45);
+    assert.equal(fastestSeconds([50, 50]), null);
+    assert.equal(fastestSeconds([50, null]), null);
+    assert.equal(fastestSeconds([]), null);
   });
   it('holding-back links go to the drill only when allowed', () => {
     const mem = { skills: [stat('mul:5dx5d', 10, 0.5, 30000)] };
