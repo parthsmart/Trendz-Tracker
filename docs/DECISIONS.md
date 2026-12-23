@@ -1001,3 +1001,11 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: Same pages and same answers with less work: indexes and per-student queries, one bundled home request, and awards settled once a day.
 - **Trade-off**: "Online now" keeps the shared `duel-lobby` presence channel, whose messages grow with the square of the students online. That caps how many students can be online together.
 - **Rejected Options**: A 90-second heartbeat for Online now: people would linger up to 150 seconds after leaving, the list would be capped at 50, and installed Android apps would not see website students (Parth, 2026-12-22).
+
+### ADR-049: Online now kept in the database, sent to those who look (migration 76)
+- **Date**: 2026-12-23
+- **Context**: ADR-046 left "Online now" on one shared presence channel, whose messages grow with the square of the students online. Parth wants the foundation for many students built while the site is small, without lingering names, a shortened list, or app and website students missing each other.
+- **Choice**: The database holds who is online. Pages speak every 45 seconds, when a round starts or ends, and when the student leaves the site; moving between pages says nothing. Changes go out as one message every 3 seconds (every N/1000 seconds above 3,000 online) to pages that show the list, so list messages stay under about 1,000 a second even if everybody looks. A second device keeps the student online.
+- **Changeover**: Installed Android apps know only the presence channel, so the switch `old_app_lobby` keeps it running next to the new way. The new capacity arrives when it is switched off.
+- **Trade-off**: A device that vanishes without a word is noticed by silence (75 seconds) instead of by its broken connection. Phone browsers in the background speak every 15 seconds for 2 minutes to shorten that to 30.
+- **Rejected Options**: A second database or website for duels: the limit is per message, not per database, and students, friends and ratings would have to be kept in two places.

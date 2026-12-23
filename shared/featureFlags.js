@@ -24,6 +24,7 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'battle_royale', label: 'Battle royale', group: 'Play', default: 'everyone', paths: [] },
   { key: 'tournaments', label: 'Tournaments', group: 'Play', default: 'everyone', paths: [] },
   { key: 'open_matchmaking', label: 'Open matchmaking', group: 'Play', default: 'everyone', paths: [] },
+  { key: 'old_app_lobby', label: 'Old Android app in Online now', group: 'Play', default: 'everyone', paths: [] },
   { key: 'duels', label: 'Challenge duels', group: 'Play', default: 'everyone', paths: ['/pages/duels.html'] },
   { key: 'leagues', label: 'Leagues', group: 'Play', default: 'everyone', paths: ['/pages/arena.html'] },
   { key: 'avatar_store', label: 'Avatar store and chests', group: 'Rewards', default: 'everyone', paths: ['/pages/store.html'] },

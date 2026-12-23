@@ -22,6 +22,7 @@ import { loadStoreExtras } from './avatarStore.js';
 import { STORE_FX_CSS, fxHtml } from '../shared/storeArt.js';
 import { getDuelHub } from './duelPresence.js';
 import { setInRound } from './roundStatus.js';
+import { SEARCH_FROM } from './liveDuelHome.js';
 import { ensureAvatarStyles, signAvatarUrls } from './avatars.js';
 import { enterRoyale, loadRoyaleHome, royaleBusy, setupRoyale } from './royale.js';
 import {
@@ -64,11 +65,11 @@ const st = {
   viewer: null,
   supabase: null,
   hub: null,
-  players: new Map(), // id -> live_duel_online_players row
-  presenceSeen: false,
+  online: { players: [], count: 0, more: false, search: '' }, // js/duelOnline.js snapshot
+  onlineSeen: false,
+  avatarUrls: new Map(),
   duelChannel: null,
   duelChannelOk: false,
-  online: new Set(),
   opponents: [],
   home: null,
   searching: false,
@@ -161,25 +162,21 @@ async function loadLobby() {
 function renderMates() {
   if (!$('ld-mates')) return;
   ensureAvatarStyles(document);
-  const busy = st.busy || new Set();
-  const list = [...st.online].map((id) => st.players.get(id)).filter(Boolean)
-    .map((p) => ({ ...p, busy: busy.has(p.id) }))
-    .sort((x, y) => Number(y.classmate) - Number(x.classmate) || String(x.display_name).localeCompare(String(y.display_name)));
-  $('ld-mates').innerHTML = buildOnlinePlayersHtml(list, { loading: !st.presenceSeen });
+  const { players, count, more, search } = st.online;
+  const list = players.map((p) => ({ ...p, url: st.avatarUrls.get(p.avatar_path) || null }));
+  $('ld-online-count').textContent = count ? String(count) : '';
+  $('ld-find').hidden = count <= SEARCH_FROM && !search;
+  $('ld-mates').innerHTML = buildOnlinePlayersHtml(list, { loading: !st.onlineSeen, more, search });
 }
 
-async function onPresence(ids, busyIds = []) {
-  st.online = new Set(ids);
-  st.busy = new Set(busyIds);
-  st.presenceSeen = true;
-  const missing = ids.filter((id) => !st.players.has(id));
-  if (missing.length) {
-    const { data } = await rpc('live_duel_online_players', { p_ids: missing.slice(0, 300) });
-    for (const id of missing) if (!st.players.has(id)) st.players.set(id, null); // not someone I may duel / not listed
-    const found = Array.isArray(data) ? data : [];
-    const urls = await signAvatarUrls(found.map((p) => p.avatar_path).filter(Boolean)).catch(() => new Map());
-    for (const p of found) st.players.set(p.id, { ...p, url: urls.get(p.avatar_path) || null });
-  }
+async function onOnline(snap) {
+  st.online = snap;
+  st.onlineSeen = true;
+  renderMates();
+  const paths = snap.players.map((p) => p.avatar_path).filter((p) => p && !st.avatarUrls.has(p));
+  if (!paths.length) return;
+  const urls = await signAvatarUrls(paths).catch(() => new Map());
+  for (const p of paths) st.avatarUrls.set(p, urls.get(p) || null);
   renderMates();
 }
 
@@ -808,16 +805,27 @@ async function initLiveDuelPage() {
     st.hub.on('responded', (p) => {
       if (!p.accept && !st.duel) loadLobby();
     });
-    st.hub.onPresence(onPresence);
+    st.hub.watchOnline(onOnline, { live: () => !st.duel && !royaleBusy() });
   }
-  // If presence never syncs (socket blocked), stop saying "checking".
+  // If the list never arrives, stop saying "checking".
   setTimeout(() => {
-    if (!st.presenceSeen) {
-      st.presenceSeen = true;
+    if (!st.onlineSeen) {
+      st.onlineSeen = true;
       renderMates();
     }
   }, 8000);
 
+  let typing = null;
+  $('ld-find').addEventListener('input', (e) => {
+    clearTimeout(typing);
+    typing = setTimeout(() => st.hub?.findOnline(e.target.value), 300);
+  });
+  $('ld-mates').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-more-online]');
+    if (!btn) return;
+    btn.disabled = true;
+    st.hub?.moreOnline();
+  });
   $('ld-waiting-cancel').addEventListener('click', async () => {
     if (st.duel) await rpc('live_duel_cancel', { p_duel: st.duel.id });
     leaveDuelView();

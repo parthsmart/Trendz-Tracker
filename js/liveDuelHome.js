@@ -4,12 +4,12 @@
  * Shows how many players are online right now (every level and centre with open matchmaking,
  * migration 72; otherwise same level, own or opened centre), a small row of their avatars, and a Play button.
  *
- * "Online" is Supabase Realtime presence on the private `duel-lobby` channel, kept
- * by js/duelPresence.js on every signed-in student page. Personal challenges pop
+ * js/duelPresence.js keeps the list fresh (js/duelOnline.js): students appear within
+ * seconds of opening any page of the site and go within seconds of leaving it. Personal challenges pop
  * up there with Accept / Reject; this card also lists them with a link to the lobby.
  * The "Challenge a player" dropdown sends a challenge to any online player.
  *
- * Names, centres and avatars come from live_duel_online_players(): the same list
+ * Names, centres and avatars come from duel_online(): the same list
  * the lobby shows (classmates first), with avatars that pass avatar_visible().
  */
 
@@ -21,6 +21,9 @@ import { showToast } from './toast.js';
 
 export const HOME_AVATAR_LIMIT = 5;
 export const HOME_AVATAR_SIZE = 22;
+const HOME_LIVE_LIMIT = 200;
+/** With more players than this online, the list has a search box. */
+export const SEARCH_FROM = 12;
 const LOBBY_URL = '/pages/live-duel.html';
 
 function esc(value) {
@@ -32,43 +35,37 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-/** Known players whose id is in the presence state, minus me. Classmates first, then by name. */
-export function onlinePlayers(known, presenceKeys = [], meId = null) {
-  const list = [];
-  for (const id of new Set(presenceKeys)) {
-    const p = known?.get?.(id);
-    if (p?.id && p.id !== meId) list.push(p);
-  }
-  return list.sort((x, y) => Number(Boolean(y.classmate)) - Number(Boolean(x.classmate))
-    || String(x.display_name).localeCompare(String(y.display_name)));
-}
-
 /**
  * Card HTML. `online` is [{ id, display_name, url }]; `invites` from my_live_duels().
  * `rating` is the student's duel rating object, or null.
  */
-export function buildLiveDuelHomeHtml({ online = [], invites = [], rating = null, connecting = false } = {}) {
+export function buildLiveDuelHomeHtml({ online = [], total = 0, more = false, search = '', invites = [], rating = null, connecting = false } = {}) {
   const shown = online.slice(0, HOME_AVATAR_LIMIT);
-  const extra = online.length - shown.length;
+  const count = Math.max(search ? 0 : online.length, Number(total) || 0);
+  const extra = count - shown.length;
   const avatars = shown
     .map((m) => `<span class="ldh-av" title="${esc(m.display_name)}">${avatarHtml(m.url || null, m.display_name, HOME_AVATAR_SIZE)}</span>`)
     .join('');
-  const more = extra > 0 ? `<span class="ldh-more num" aria-hidden="true">+${extra}</span>` : '';
+  const others = extra > 0 ? `<span class="ldh-more num" aria-hidden="true">+${extra}</span>` : '';
   const status = connecting
     ? '<span class="ldh-count ldh-dim">Checking who is online…</span>'
-    : online.length
-      ? `<span class="ldh-stack" aria-hidden="true">${avatars}${more}</span>
-         <span class="ldh-count"><span class="ldh-dot" aria-hidden="true"></span><b class="num">${online.length}</b> ${online.length === 1 ? 'player' : 'players'} online now</span>`
+    : count
+      ? `<span class="ldh-stack" aria-hidden="true">${avatars}${others}</span>
+         <span class="ldh-count"><span class="ldh-dot" aria-hidden="true"></span><b class="num">${count}</b> ${count === 1 ? 'player' : 'players'} online now</span>`
       : '<span class="ldh-count ldh-dim"><span class="ldh-dot is-off" aria-hidden="true"></span>Be the first — play vs a ghost</span>';
   const invite = Array.isArray(invites) && invites.length
     ? `<a class="ldh-invite" href="${LOBBY_URL}">⚡ <b>${esc(invites[0].from_name || 'A player')}</b> challenges you! <span>Accept ›</span></a>`
     : '';
-  const pick = !connecting && online.length
-    ? `<details class="ldh-pick"><summary>Challenge a player</summary><ul>${online
+  const pick = !connecting && count
+    ? `<details class="ldh-pick"><summary>Challenge a player</summary>${count > SEARCH_FROM || search
+      ? `<input type="search" class="ldh-find" placeholder="Find a player" aria-label="Find a player online" value="${esc(search)}" autocomplete="off">`
+      : ''}<ul>${online
       .map((m) => `<li><span>${esc(m.display_name)}<small>${esc(m.classmate ? 'Your centre' : (m.centre_name || 'Another centre'))}${m.level ? ` · ${esc(m.level)}` : ''}</small></span>${m.busy
         ? '<span class="ldh-busy">In a round</span>'
         : `<button type="button" data-ldh-challenge="${esc(m.id)}">Challenge</button>`}</li>`)
-      .join('')}</ul></details>`
+      .join('')}${search && !online.length ? '<li class="ldh-dim">Nobody online has that name.</li>' : ''}${more
+      ? '<li><button type="button" class="ldh-show-more" data-ldh-more>Show more players</button></li>'
+      : ''}</ul></details>`
     : '';
   const r = rating && Number(rating.played) > 0
     ? `<span class="ldh-rating num">Rating <b>${Number(rating.rating) || 1000}</b> · ${Number(rating.won) || 0} won</span>`
@@ -117,17 +114,44 @@ export async function renderLiveDuelHome(container, viewer) {
     return;
   }
   ensureAvatarStyles(container.ownerDocument);
-  const known = new Map(); // id -> player I may duel, or null (not listed)
-  const st = { online: [], invites: home.invites || [], connecting: true, pickOpen: false };
+  const st = { online: [], total: 0, more: false, search: '', invites: home.invites || [], connecting: true, pickOpen: false };
   const paint = () => {
     st.pickOpen = Boolean(container.querySelector('.ldh-pick')?.open);
-    container.innerHTML = buildLiveDuelHomeHtml({ online: st.online, invites: st.invites, rating: home.rating, connecting: st.connecting });
-    if (st.pickOpen && container.querySelector('.ldh-pick')) container.querySelector('.ldh-pick').open = true;
+    const typing = container.ownerDocument.activeElement?.closest?.('.ldh-pick input');
+    const typed = container.querySelector('.ldh-pick input')?.value;
+    const cursor = typing?.selectionStart;
+    const scroll = container.querySelector('.ldh-pick ul')?.scrollTop || 0;
+    container.innerHTML = buildLiveDuelHomeHtml({ ...st, rating: home.rating });
+    const pick = container.querySelector('.ldh-pick');
+    if (st.pickOpen && pick) {
+      pick.open = true;
+      pick.querySelector('ul').scrollTop = scroll;
+      const input = pick.querySelector('input');
+      if (input && typed != null) input.value = typed;
+      if (input && typing) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(cursor, cursor);
+      }
+    }
     container.hidden = false;
   };
   paint();
 
+  let hub = null;
+  let typingTimer = null;
+  container.addEventListener('input', (e) => {
+    if (!e.target.matches('.ldh-pick input')) return;
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => hub?.findOnline(e.target.value), 300);
+  });
+  container.addEventListener('toggle', () => hub?.refreshLive(), true);
   container.addEventListener('click', async (e) => {
+    const moreBtn = e.target.closest('[data-ldh-more]');
+    if (moreBtn) {
+      moreBtn.disabled = true;
+      hub?.moreOnline();
+      return;
+    }
     const btn = e.target.closest('[data-ldh-challenge]');
     if (!btn) return;
     btn.disabled = true;
@@ -144,20 +168,15 @@ export async function renderLiveDuelHome(container, viewer) {
   });
 
   let seq = 0;
-  const onPresence = async (ids, busyIds = []) => {
+  const onOnline = async (snap) => {
     const mine = ++seq;
-    const busy = new Set(busyIds);
-    const missing = ids.filter((id) => id !== viewer.id && !known.has(id));
-    if (missing.length) {
-      const { data } = await supabase.rpc('live_duel_online_players', { p_ids: missing.slice(0, 300) });
-      for (const id of missing) if (!known.has(id)) known.set(id, null);
-      for (const p of Array.isArray(data) ? data : []) known.set(p.id, p);
-    }
-    const list = onlinePlayers(known, ids, viewer.id);
-    const urls = await signAvatarUrls(list.slice(0, HOME_AVATAR_LIMIT).map((m) => m.avatar_path).filter(Boolean)).catch(() => new Map());
+    const urls = await signAvatarUrls(snap.players.slice(0, HOME_AVATAR_LIMIT).map((m) => m.avatar_path).filter(Boolean)).catch(() => new Map());
     if (mine !== seq) return;
     st.connecting = false;
-    st.online = list.map((m) => ({ ...m, busy: busy.has(m.id), url: urls.get(m.avatar_path) || null }));
+    st.total = snap.count;
+    st.more = snap.more;
+    st.search = snap.search;
+    st.online = snap.players.map((m) => ({ ...m, url: urls.get(m.avatar_path) || null }));
     paint();
   };
   const refreshInvites = async () => {
@@ -168,12 +187,13 @@ export async function renderLiveDuelHome(container, viewer) {
     }
   };
 
-  const hub = await getDuelHub(viewer);
+  hub = await getDuelHub(viewer);
   if (hub) {
     for (const ev of ['invite', 'cancelled', 'responded']) hub.on(ev, refreshInvites);
-    hub.onPresence(onPresence);
+    // On a very busy evening the card counts along every 45 seconds, and is live while the list is open.
+    hub.watchOnline(onOnline, { live: () => st.total <= HOME_LIVE_LIMIT || Boolean(container.querySelector('.ldh-pick')?.open) });
   }
-  // If presence never syncs (socket blocked), stop saying "checking".
+  // If the list never arrives, stop saying "checking".
   setTimeout(() => {
     if (st.connecting) {
       st.connecting = false;

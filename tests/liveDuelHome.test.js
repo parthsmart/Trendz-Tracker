@@ -4,20 +4,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildLiveDuelHomeHtml, HOME_AVATAR_LIMIT, onlinePlayers } from '../js/liveDuelHome.js';
+import { buildLiveDuelHomeHtml, HOME_AVATAR_LIMIT } from '../js/liveDuelHome.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('live duel home: every online player at my level counts (any centre), classmates first, never me', () => {
-  const known = new Map([
-    ['a', { id: 'a', display_name: 'Zed', classmate: true }],
-    ['b', { id: 'b', display_name: 'Ben', classmate: false, centre_name: 'North' }],
-    ['c', { id: 'c', display_name: 'Cara', classmate: false }],
-    ['other-level', null],
-  ]);
-  const list = onlinePlayers(known, ['b', 'me', 'other-level', 'a', 'c', 'unknown'], 'me');
-  assert.deepEqual(list.map((m) => m.id), ['a', 'b', 'c'], 'classmates first, then by name; drops me, other levels and unknown ids');
-  assert.deepEqual(onlinePlayers(null, ['a']), []);
+test('live duel home: a long list counts everyone, pages, and can be searched', () => {
+  const online = Array.from({ length: 100 }, (_, i) => ({ id: `s${i}`, display_name: `S${i}` }));
+  const html = buildLiveDuelHomeHtml({ online, total: 1400, more: true });
+  assert.match(html, /<b class="num">1400<\/b> players online now/);
+  assert.match(html, />\+1395</);
+  assert.match(html, /Show more players/);
+  assert.match(html, /type="search"/);
+  assert.doesNotMatch(buildLiveDuelHomeHtml({ online: online.slice(0, 5) }), /type="search"|Show more/);
+  assert.match(buildLiveDuelHomeHtml({ online: [], total: 1400, search: '<x>' }), /value="&lt;x&gt;"[\s\S]*Nobody online has that name/);
 });
 
 test('live duel home: count, tiny avatars and +N overflow', () => {

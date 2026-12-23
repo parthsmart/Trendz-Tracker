@@ -1652,3 +1652,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 - `tests/fastReads.test.js`: new `streak_calc` against the old one for 80 made-up students on 4 days; awards settle once a day; the rollback restores every replaced function.
 - `tests/homeBundle.test.js`: cards take their data from the bundle once, and ask for themselves if it fails.
 - By hand: open the student home page with the browser's network panel: one `student_home_bundle` request and no repeats of the functions it contains.
+
+### Online now (migration 76)
+- `tests/onlineNow.test.js`: when a page speaks, leaving the site against moving inside it, the live list (paging, search, older apps), and the database side: two devices, vanished devices, collected messages, who is listed, permissions, rollback.
+- With two browsers: open `/pages/live-duel.html` in one, sign in as another student in the second. The name must appear within a second or two, stay while that student changes pages, and go within about 6 seconds of closing the tab.
