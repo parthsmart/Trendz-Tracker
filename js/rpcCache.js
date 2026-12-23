@@ -103,3 +103,34 @@ export const TODAY_IST_TTL_MS = 5 * 60 * 1000;
 export function cachedTodayIst(supabase) {
   return cachedRpc(supabase, 'today_ist', undefined, { ttlMs: TODAY_IST_TTL_MS });
 }
+
+/**
+ * Leaderboards and Highest Records change slowly and are opened again and again (every tab
+ * and filter is a request). The answer is kept for a minute, and dropped as soon as this
+ * student may have scored, so their own result always shows on the next look.
+ */
+export const BOARD_TTL_MS = 60 * 1000;
+const BOARD_RPCS = ['leaderboard', 'practice_highest_records'];
+
+/** A board RPC, cached per signed-in user. Resolves to `{ data, error }`. */
+export function cachedBoardRpc(supabase, fn, args, userId) {
+  if (!userId) return supabase.rpc(fn, args);
+  return cachedRpc(supabase, fn, args, { ttlMs: BOARD_TTL_MS, scope: String(userId) });
+}
+
+export function clearBoardCache() {
+  BOARD_RPCS.forEach((fn) => clearCachedRpc(fn));
+}
+
+const SCORING_PAGE = /\/(basics-practice|flash|element-drill|memoriad-play|rush|simple|oral-rounds|round-scores|weekly-test|weekly-tests|live-duel|duels|arena|student-detail|review|fair-play|import|attendance)(\.html)?$/;
+
+/** True for pages where a score can be saved or changed. */
+export function isScoringPage(pathname) {
+  return SCORING_PAGE.test(String(pathname || ''));
+}
+
+/** Leaving a page where a score can change forgets the boards. Called by requireAuth. */
+export function forgetBoardsAfterScoring(win = typeof window !== 'undefined' ? window : null) {
+  if (!win?.addEventListener || !isScoringPage(win.location?.pathname)) return;
+  win.addEventListener('pagehide', clearBoardCache);
+}

@@ -17,6 +17,7 @@
 
 import { isSupabaseConfigured, isDemoAllowedHost } from './config.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
+import { cachedBoardRpc } from './rpcCache.js';
 import { DRILL_CATALOG_LIST } from './drillCatalog.js';
 import { MEMORIAD_MODULE_CATALOG } from './memoriadStats.js';
 import { isWebsitePracticeRow } from './recordSource.js';
@@ -843,10 +844,10 @@ export async function loadPracticeHighestRecords(section, options = {}, callerPr
   if (isSupabaseConfigured()) {
     const supabase = await getSupabase();
     if (supabase) {
-      const { data, error } = await supabase.rpc('practice_highest_records', {
+      const { data, error } = await cachedBoardRpc(supabase, 'practice_highest_records', {
         p_section: section,
         p_options: options,
-      });
+      }, currentStudentId);
 
       if (error) {
         throw new Error(error.message || 'Database error loading records');
