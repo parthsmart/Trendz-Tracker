@@ -39,7 +39,7 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 | `streak_for`, `todo_for` | Streak, today's tasks |
 | `results_with_target` (view) | Recent results with the target for each |
 | `my_xp_summary`, `daily_challenge_board`, `star_of_month`, `arena_summary` | Game cards |
-| `my_live_duels`, `live_duel_online_players` | Who can be challenged now |
+| `my_live_duels`, `duel_online` | Your live duels, who can be challenged now |
 | `my_weekly_tests`, `get_eligible_live_classes_for_student` | Coming up |
 
 ## Good to know

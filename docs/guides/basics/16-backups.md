@@ -26,7 +26,7 @@ Categories are a few dozen rows, so copying all is simple and always right. Scor
 A backup that has never been tested is only a hope. The steps for restoring are in `docs/RESTORE.md`, and `docs/OUTAGE-PLAN.md` says what to do when a service is down.
 
 ## What is not in a backup
-Passwords. After a full restore, people need new ones.
+Passwords. After a full restore, people need new ones. Who is online right now is not saved either: it is out of date after a minute and fills itself again.
 
 ---
 [All guides](../README.md)

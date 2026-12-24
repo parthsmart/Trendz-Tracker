@@ -18,6 +18,9 @@ Light switches for parts of the site: **Everyone**, **Only me** (the owner) and 
 - The page uses the last known positions first and gets the new ones in the background. Wait a minute or open another page.
 - Check [practice access](14-practice-access.md). A switch opens a feature for everybody; access closes it for one level or student. Both must say yes.
 
+## A switch that is meant to be turned off
+`old_app_lobby` ("Old Android app in Online now") is on so that students with an old app and everybody else see each other. Turn it off once students have the new app. Too early, and students on the old app and the others no longer see each other in [Online now](12-live-duels-and-realtime.md). Too late does no harm while few students are online together.
+
 ## Adding a switch
 1. Add it to `shared/featureFlags.js`, normally as `owner_only`.
 2. Add the row in a migration.

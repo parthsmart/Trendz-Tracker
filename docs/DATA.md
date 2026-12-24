@@ -462,3 +462,7 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 
 ### Settling once a day (migration 74)
 - `settle_runs` (`kind`, `settled_on`): the last day awards and leagues were settled. RLS on, no direct access; written by `settle_once_a_day()`.
+
+### Who is online (migration 76)
+- `online_students` (one row per student: `online`, `busy`, the device that spoke last and a second one, `seen_at`) and `online_updates` (one row: when the last message went out). Unlogged: they may be empty after a database restart and fill again within 45 seconds. RLS on, no direct access; written by `duel_here()`, read through `duel_online()`. Not in the full backup.
+- Channel `duel-online` carries student ids only (`count`, `on`, `off`, `busy`, `free`, or `again: true` after a rush). Names come from `duel_online()` and `live_duel_online_players()`, which decide who may be seen.

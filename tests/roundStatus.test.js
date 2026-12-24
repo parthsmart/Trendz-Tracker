@@ -1,10 +1,9 @@
 /**
- * "In a round" status for live duel presence (js/roundStatus.js, js/duelPresence.js).
+ * "In a round" status for live duel presence (js/roundStatus.js).
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { roundChangeFor, setInRound, isInRound, onRoundChange, watchRoundRequests } from '../js/roundStatus.js';
-import { busyIdsFrom, onlineIdsFrom } from '../js/duelPresence.js';
 import { buildOnlinePlayersHtml } from '../js/liveDuelView.js';
 
 const post = (body) => ({ method: 'POST', body: JSON.stringify(body) });
@@ -54,12 +53,6 @@ describe('round status', () => {
 });
 
 describe('busy students in Online now', () => {
-  it('reads busy ids from presence, never me', () => {
-    const state = { a: [{ busy: true }], b: [{ busy: false }], me: [{ busy: true }], c: [{}, { busy: true }] };
-    assert.deepEqual(busyIdsFrom(state, 'me'), ['a', 'c']);
-    assert.deepEqual(onlineIdsFrom(state, 'me'), ['a', 'b', 'c']);
-  });
-
   it('shows "In a round" without the category, and no Challenge button', () => {
     const html = buildOnlinePlayersHtml([
       { id: 'x', display_name: 'Asha', level: 'Level 2', rating: 1010, classmate: true, busy: true },

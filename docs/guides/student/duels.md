@@ -21,7 +21,7 @@ Challenge a classmate even if they are not online. You play now, they play later
 | File | Its job |
 |---|---|
 | `js/duels.js`, `js/duelsView.js` | The page |
-| `js/duelPresence.js` | The "online" dots |
+| `js/duelPresence.js`, `js/duelOnline.js` | The "online" dots |
 | `api/_duels.js` | Create, cancel, start |
 
 ## Data
@@ -29,6 +29,7 @@ Challenge a classmate even if they are not online. You play now, they play later
 |---|---|
 | `duel_options` | People you may challenge |
 | `my_duels` | Your turn, waiting, finished |
+| `duel_online` | Which of these people are online now |
 
 ## Good to know
 - Switch: `duels` (default in the code: everyone).

@@ -288,6 +288,9 @@
 .ldh-pick[open] > summary::after { transform: rotate(180deg); }
 .ldh-busy { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(245, 158, 11, .18); color: #FCD34D; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .ldh-pick ul { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; max-height: 220px; overflow: auto; }
+.ldh-find { box-sizing: border-box; width: calc(100% - 24px); margin: 0 12px 8px; min-height: 40px; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; font: inherit; font-size: 14px; color: #fff; background: rgba(255, 255, 255, .08); }
+.ldh-find::placeholder { color: rgba(255, 255, 255, .7); }
+.ldh-pick li .ldh-show-more { margin: 4px auto 0; }
 .ldh-pick li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
 .ldh-pick li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ldh-pick li small { display: block; font-size: 11.5px; color: rgba(255, 255, 255, .6); overflow: hidden; text-overflow: ellipsis; }

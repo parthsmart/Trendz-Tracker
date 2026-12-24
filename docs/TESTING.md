@@ -1654,4 +1654,8 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 - `tests/autoPauseIdle.test.js` (migration 79): the one-student account check answers the same as migration 78, with the switch off, on trial and on, for never-paused students too, and rolls back to it.
 - By hand: open the student home page with the browser's network panel: one `student_home_bundle` request and no repeats of the functions it contains.
 
+### Online now (migration 76)
+- `tests/onlineNow.test.js`: when a page speaks, leaving the site against moving inside it, the live list (paging, search, older apps), and the database side: two devices, vanished devices, collected messages, who is listed, permissions, rollback.
+- With two browsers: open `/pages/live-duel.html` in one, sign in as another student in the second. The name must appear within a second or two, stay while that student changes pages, and go within about 6 seconds of closing the tab.
+
 - Page speed (2026-12-23): `tests/fastRowRules.test.js` (same rows for admin, teachers and students before and after migration 77; one role check per query), `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, `tests/rpcCache.test.js`.

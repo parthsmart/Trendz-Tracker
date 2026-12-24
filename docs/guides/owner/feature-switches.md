@@ -39,6 +39,7 @@ Turn parts of the site on or off without a developer.
 ## Good to know
 - These guides give the **starting** position in the code. The position right now is on this page.
 - "Pause idle students" acts on people, not only on screens. Read its description before turning it on.
+- "Old Android app in Online now" stays on until students have the new Android app. Then turn it off. The reason is in [the basic guide](../basics/13-feature-switches.md).
 - More: [Feature switches](../basics/13-feature-switches.md) and `docs/feature-flags.md`.
 
 ---

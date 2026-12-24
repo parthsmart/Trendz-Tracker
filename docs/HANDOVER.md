@@ -9,6 +9,19 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-23 (Online now for thousands of students)
+
+#### Summary
+- Migration `76_online_now.sql`: the database keeps who is online (`online_students`), so pages no longer tell every other page about every page change. `duel_here(client, state)` says here / busy / away / left, `duel_online(...)` reads the list in pages with search, and the private channel `duel-online` carries short collected updates to the pages that show the list. Apply it **before** the website release.
+- Parth's three conditions hold: leaving the site or closing the tab shows within about 3 to 6 seconds; everyone online is listed (100 at a time, "Show more", search); website, new app and older app students see each other.
+- `js/duelOnline.js` (logic, no browser needed), wired in `js/duelPresence.js`: `watchOnline(fn)`, `watchIds(ids, fn)`, `moreOnline()`, `findOnline(text)`. `onPresence` is gone.
+- **Switch `old_app_lobby` (Everyone)**: while it is on, pages and the new app also join the old `duel-lobby` presence channel, for students on Android app 1.1 or older. The old limit (roughly 55 to 75 online on Free, 270 to 390 on a paid plan) goes away only when it is switched off, so switch it off once students have the new app.
+- Slower than before: a device that vanishes without a word (battery, lost signal) stays up to about 95 seconds; a phone browser swiped away in the background about 30 to 50 seconds.
+- Measured on a private copy (Postgres on 2 CPUs, Realtime 2.67): 5,000 made-up students online with 1,500 watching the list made 250 messages a second, no errors, about a third of one CPU; leaving showed after 2.6 s (middle) and 5.1 s (longest). Supabase's own service, Auth and Vercel were not part of it.
+- Android: same branch name in `trendz_android`. Release the migration and website first; the new app needs `duel_here`.
+- Tests: `tests/onlineNow.test.js`. ADR-050.
+- Guides updated: live duel, duels, student home, feature switches page, and basic guides 12, 13 and 16.
+
 ### Session: 2026-12-23 (Centre page: auto-pause off/on for heads)
 
 #### Summary

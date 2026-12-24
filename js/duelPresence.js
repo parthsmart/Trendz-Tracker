@@ -2,23 +2,27 @@
  * Trendz Tracker - live duel presence and challenge pop-up (js/duelPresence.js)
  *
  * Started once per page for signed-in students (js/guard.js). It:
- *   - marks the student online on the private `duel-lobby` presence channel, so a
- *     student counts as online on any page of the site, not only the duel pages;
+ *   - tells the database that the student is here, on any page of the site, and when they
+ *     leave it (js/duelOnline.js, migration 76). Until every student has the new Android app
+ *     it also joins the shared `duel-lobby` channel (switch old_app_lobby);
  *   - listens on the student's own `duel-user:<id>` channel and, when someone
  *     challenges them personally, shows a pop-up with Accept / Reject. Quick-match
  *     searches never send these, so they never pop up.
  *
- * The live duel page and the home card subscribe here (on / onPresence) instead
+ * The live duel page and the home card subscribe here (on / watchOnline / watchIds) instead
  * of opening their own copies of these channels.
  */
 
 import { getSupabase } from './supabaseClient.js';
-import { isSupabaseConfigured } from './config.js';
+import { SUPABASE_CONFIG, isSupabaseConfigured } from './config.js';
+import { AWAY_FOR_MS, clientId, createHere, createOnlineList, HERE_EVERY_MS, WATCHING_EVERY_MS } from './duelOnline.js';
+import { isFeatureVisible, loadFeatureFlags } from './featureFlags.js';
 import { showToast } from './toast.js';
 import { isInRound, onRoundChange, watchRoundRequests } from './roundStatus.js';
 
 const LOBBY_URL = '/pages/live-duel.html';
 const STYLE_ID = 'tt-duel-pop-styles';
+const TICK_MS = 5000;
 
 let hubPromise = null;
 
@@ -31,16 +35,89 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-/** Ids in a presence state, minus mine. */
-export function onlineIdsFrom(state, meId) {
-  return Object.keys(state || {}).filter((k) => k && k !== meId);
+/**
+ * Students on the shared duel-lobby channel who are not known to duel_here(): older Android
+ * apps, or a page opened before the update. Newer clients mark themselves with v: 2.
+ */
+export function oldAppIds(state, meId) {
+  const ids = [];
+  const busy = [];
+  for (const [id, metas] of Object.entries(state || {})) {
+    if (!id || id === meId || !Array.isArray(metas)) continue;
+    const old = metas.filter((m) => m && !(m.v >= 2));
+    if (!old.length) continue;
+    ids.push(id);
+    if (old.some((m) => m.busy === true)) busy.push(id);
+  }
+  return { ids, busy };
 }
 
-/** Ids in a presence state (minus mine) whose student is in the middle of a round. */
-export function busyIdsFrom(state, meId) {
-  return Object.entries(state || {})
-    .filter(([k, metas]) => k && k !== meId && Array.isArray(metas) && metas.some((m) => m && m.busy === true))
-    .map(([k]) => k);
+function safeStorage(name) {
+  try {
+    return window[name];
+  } catch {
+    return null;
+  }
+}
+
+async function currentToken(supabase) {
+  try {
+    return (await supabase.auth.getSession())?.data?.session?.access_token || null;
+  } catch {
+    return null;
+  }
+}
+
+/** "I left", sent while the page closes: only a keepalive request survives that. */
+function sendLeft(client, token) {
+  if (!token) return;
+  try {
+    fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/duel_here`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CONFIG.anonKey, Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ p_client: client, p_state: 'left' }),
+    }).catch(() => {});
+  } catch {
+    // Not possible in this browser: the student is dropped 75 seconds after the last beat.
+  }
+}
+
+/**
+ * Calls leave() when the student leaves the site, not when they move to another page of it.
+ * The Navigation API sees every way of moving; where it is missing, clicks on links do.
+ */
+export function onLeavingSite({ leave, back, win = window }) {
+  let movingUntil = 0;
+  const toward = (href) => {
+    let inside = false;
+    try {
+      const url = new URL(href, win.location.href);
+      inside = url.origin === win.location.origin && url.pathname.startsWith('/pages/');
+    } catch {
+      inside = false;
+    }
+    movingUntil = inside ? Date.now() + 10_000 : 0;
+  };
+  if (win.navigation?.addEventListener) {
+    win.navigation.addEventListener('navigate', (e) => {
+      if (e.destination?.sameDocument || e.downloadRequest) return; // the page stays
+      toward(e.destination?.url);
+    });
+  } else {
+    win.document.addEventListener('click', (e) => {
+      const a = e.target?.closest?.('a[href]');
+      if (!a || e.defaultPrevented || a.target === '_blank' || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (a.pathname === win.location.pathname && a.hash) return;
+      toward(a.href);
+    });
+  }
+  win.addEventListener('pagehide', () => {
+    if (Date.now() > movingUntil) leave();
+  });
+  win.addEventListener('pageshow', (e) => {
+    if (e.persisted) back();
+  });
 }
 
 /** Pop-up HTML for a personal challenge. */
@@ -113,10 +190,6 @@ async function createHub(viewer) {
   }
 
   const listeners = new Map(); // event -> Set(fn)
-  const presenceFns = new Set();
-  let online = [];
-  let busy = [];
-  let synced = false;
   let popupsBlocked = () => false;
   const popups = new Map(); // duel id -> { el, timer }
 
@@ -199,30 +272,126 @@ async function createHub(viewer) {
   }
   user.subscribe();
 
-  const lobby = supabase.channel('duel-lobby', { config: { private: true, presence: { key: viewer.id } } });
-  lobby.on('presence', { event: 'sync' }, () => {
-    const state = lobby.presenceState();
-    online = onlineIdsFrom(state, viewer.id);
-    busy = busyIdsFrom(state, viewer.id);
-    synced = true;
-    for (const fn of presenceFns) {
-      try { fn(online, busy); } catch { /* ignore */ }
-    }
+  /* ---- I am here (js/duelOnline.js) ---- */
+
+  let watching = 0; // lists on this page that are kept live right now
+  let hiddenAt = Date.now();
+  const onPhone = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  const client = clientId(safeStorage('localStorage'));
+  const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('tt-duel-tabs') : null;
+  const here = createHere({
+    call: (state) => supabase.rpc('duel_here', { p_client: client, p_state: state }),
+    sendLeft: () => {
+      sendLeft(client, accessToken);
+      tabs?.postMessage('left');
+    },
+    me: viewer.id,
+    isBusy: isInRound,
+    isAway: () => onPhone && document.visibilityState === 'hidden' && Date.now() - hiddenAt < AWAY_FOR_MS,
+    isWatching: () => watching > 0 && document.visibilityState !== 'hidden',
+    storage: safeStorage('sessionStorage'),
   });
-  // Only "busy" is shared about a round, never its category or mode.
-  let joined = false;
-  const track = () => {
-    if (!joined) return;
-    const where = typeof location !== 'undefined' ? location.pathname : '';
-    lobby.track({ id: viewer.id, at: Date.now(), where, busy: isInRound() }).catch(() => {});
+  let accessToken = await currentToken(supabase);
+  supabase.auth.onAuthStateChange?.((event, session) => {
+    if (event === 'SIGNED_OUT') here.leave();
+    accessToken = session?.access_token || null;
+  });
+  here.tick();
+  setInterval(here.tick, TICK_MS);
+  onRoundChange(here.tick);
+  document.addEventListener('visibilitychange', () => {
+    hiddenAt = Date.now();
+    here.tick();
+  });
+  onLeavingSite({ leave: here.leave, back: here.back });
+  // Another tab of mine closed and said "left", but I am still here.
+  if (tabs) tabs.onmessage = () => setTimeout(here.back, 1000);
+
+  /* ---- Who is online ---- */
+
+  const list = createOnlineList({
+    rpc: (args) => supabase.rpc('duel_online', args),
+    cards: async (ids) => {
+      const parts = [];
+      for (let i = 0; i < ids.length; i += 300) {
+        parts.push(supabase.rpc('live_duel_online_players', { p_ids: ids.slice(i, i + 300) }));
+      }
+      return (await Promise.all(parts)).flatMap(({ data }) => (Array.isArray(data) ? data : []));
+    },
+    me: viewer.id,
+  });
+  const watchers = new Set(); // { live: () => boolean, onIds }
+  let updates = null;
+  let checkedAt = 0;
+  let asked = false;
+
+  const keepFresh = () => {
+    if (!watchers.size || document.visibilityState === 'hidden') return;
+    const live = [...watchers].some((w) => w.live());
+    watching = live ? 1 : 0;
+    if (live && !updates) {
+      // Every (re)connection reads the list again: updates sent in between are lost.
+      updates = supabase.channel('duel-online', { config: { private: true } })
+        .on('broadcast', { event: 'online' }, ({ payload }) => {
+          list.onUpdate(payload).catch(() => {});
+          for (const w of watchers) w.onIds?.(payload || {});
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') refresh();
+        });
+    } else if (!live && updates) {
+      supabase.removeChannel(updates);
+      updates = null;
+    }
+    if (Date.now() - checkedAt >= (live ? WATCHING_EVERY_MS : HERE_EVERY_MS)) refresh({ light: live });
   };
-  lobby.subscribe((status) => {
-    if (status === 'SUBSCRIBED') {
-      joined = true;
-      track();
+  const refresh = ({ light = false } = {}) => {
+    checkedAt = Date.now();
+    asked = true;
+    for (const w of watchers) w.refresh?.();
+    if ([...watchers].some((w) => !w.refresh)) (light ? list.check() : list.load()).catch(() => {});
+  };
+  const watch = (w) => {
+    watchers.add(w);
+    if (updates || !w.live()) {
+      refresh();
+    } else {
+      // The list is read once duel-online is connected, so nothing falls in between.
+      asked = false;
+      checkedAt = Date.now();
+      setTimeout(() => { if (!asked) refresh(); }, 1500);
     }
+    keepFresh();
+    return () => watchers.delete(w);
+  };
+  setInterval(keepFresh, TICK_MS);
+  document.addEventListener('visibilitychange', keepFresh);
+
+  /* ---- Older Android apps: the shared presence channel ---- */
+
+  loadFeatureFlags().catch(() => null).then(() => {
+    if (!isFeatureVisible('old_app_lobby', viewer)) return;
+    const lobby = supabase.channel('duel-lobby', { config: { private: true, presence: { key: viewer.id } } });
+    lobby.on('presence', { event: 'sync' }, () => {
+      const { ids, busy } = oldAppIds(lobby.presenceState(), viewer.id);
+      list.setOldApp(ids, busy).catch(() => {});
+      for (const w of watchers) w.onOldApp?.(ids);
+    });
+    // Only "busy" is shared about a round, never its category or mode.
+    let joined = false;
+    const track = () => {
+      if (!joined) return;
+      const where = typeof location !== 'undefined' ? location.pathname : '';
+      lobby.track({ id: viewer.id, at: Date.now(), where, busy: isInRound(), v: 2 }).catch(() => {});
+    };
+    lobby.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        joined = true;
+        track();
+      }
+    });
+    onRoundChange(track);
   });
-  onRoundChange(track);
 
   return {
     supabase,
@@ -232,13 +401,44 @@ async function createHub(viewer) {
       listeners.get(event).add(fn);
       return () => listeners.get(event)?.delete(fn);
     },
-    /** fn(onlineIds, busyIds) on every presence sync (and now, if already synced). Returns unsubscribe. */
-    onPresence(fn) {
-      presenceFns.add(fn);
-      if (synced) fn([...online], [...busy]);
-      return () => presenceFns.delete(fn);
+    /**
+     * fn(snapshot) whenever Online now changes: { loaded, count, matches, more, players, search }.
+     * `live` says whether changes should arrive at once (a list is open) or every 45 seconds.
+     */
+    watchOnline(fn, { live = () => true } = {}) {
+      const off = list.on(fn);
+      const unwatch = watch({ live });
+      return () => { off(); unwatch(); };
     },
-    onlineIds: () => [...online],
+    moreOnline: list.more,
+    findOnline: list.find,
+    refreshLive: keepFresh,
+    /** fn(ids online, out of those `ids()` returns), now and on every change. */
+    watchIds(ids, fn) {
+      const online = new Set();
+      let oldApp = [];
+      const tell = () => fn([...new Set([...online, ...oldApp])]);
+      return watch({
+        live: () => true,
+        async refresh() {
+          const { data, error } = await supabase.rpc('duel_online', { p_ids: ids().slice(0, 500) });
+          if (error || !data) return;
+          online.clear();
+          for (const id of data.online_ids) online.add(id);
+          tell();
+        },
+        onIds(msg) {
+          if (msg.again) return;
+          for (const id of msg.on || []) online.add(id);
+          for (const id of msg.off || []) online.delete(id);
+          if (msg.on?.length || msg.off?.length) tell();
+        },
+        onOldApp(list) {
+          oldApp = list;
+          tell();
+        },
+      });
+    },
     /** The duel page hides pop-ups while a race is on screen. */
     blockPopups(fn) { popupsBlocked = typeof fn === 'function' ? fn : () => Boolean(fn); },
     closePopup,
