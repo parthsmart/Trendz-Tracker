@@ -13,6 +13,7 @@
 
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { cachedTodayIst } from './rpcCache.js';
+import { takeHomeRows } from './homeBundle.js';
 import { isSupabaseConfigured } from './config.js';
 import { getISTDateString } from './stats.js';
 
@@ -180,14 +181,18 @@ export async function fetchStudentScoreSheetData(studentId, { resultsLimit = 500
  * and bounds `results_with_target` to the last 90 days.
  *
  * @param {string} studentId - The UUID or ID of the student
- * @param {{ includeScoreSheet?: boolean, activityLimit?: number }} [options]
+ * `homeOnly` (student home) skips attendance and weekly test scores, which that page does not show,
+ * and takes what it can from the home bundle (js/homeBundle.js).
+ *
+ * @param {{ includeScoreSheet?: boolean, activityLimit?: number, homeOnly?: boolean }} [options]
  */
-export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true, activityLimit = 100 } = {}) {
+export async function fetchStudentDashboardData(studentId, { includeScoreSheet = true, activityLimit = 100, homeOnly = false } = {}) {
   if (!studentId) {
     throw new Error('studentId is required for fetchStudentDashboardData');
   }
 
   const supabase = isSupabaseConfigured() ? await getSupabase() : null;
+  const fromHome = (table) => (homeOnly ? takeHomeRows(table) : Promise.resolve(null));
 
   // 90 days ago cutoff in IST
   const d90 = new Date(Date.now() - 90 * 86400000);
@@ -245,7 +250,8 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
             );
             if (taskIds.length > 0) {
               try {
-                const { data: taskRows, error: taskErr } = await supabase
+                const bundledTasks = await fromHome('daily_tasks');
+                const { data: taskRows, error: taskErr } = bundledTasks ? { data: bundledTasks, error: null } : await supabase
                   .from('daily_tasks')
                   .select('id, flash_digits, flash_count, flash_speed_ms, flash_mode')
                   .in('id', taskIds);
@@ -298,6 +304,8 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
     (async () => {
       if (supabase) {
         try {
+          const bundled = await fromHome('categories');
+          if (bundled) return bundled;
           const { data, error } = await supabase
             .from('categories')
             .select('id, name, section, sort_order, active')
@@ -328,6 +336,8 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
     (async () => {
       if (supabase) {
         try {
+          const bundled = await fromHome('results'); // last 7 days, all this page shows
+          if (bundled) return bundled;
           let query = supabase
             .from('results_with_target')
             .select(RESULTS_COLUMNS)
@@ -363,6 +373,7 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
 
     // 7. Authoritative Attendance summary via RPC attendance_summary(p_student, p_from, p_to)
     (async () => {
+      if (homeOnly) return null;
       if (supabase) {
         try {
           const { data, error } = await supabase.rpc('attendance_summary', {
@@ -383,6 +394,7 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
 
     // 8. Weekly Tests & Student's Weekly Test Scores (bounded & explicit columns)
     (async () => {
+      if (homeOnly) return null;
       if (supabase) {
         try {
           const [testsQuery, scoresQuery] = await Promise.all([
@@ -424,6 +436,8 @@ export async function fetchStudentDashboardData(studentId, { includeScoreSheet =
     (async () => {
       if (supabase) {
         try {
+          const bundled = await fromHome('activity_results');
+          if (bundled) return bundled;
           const { data, error } = await supabase
             .from('activity_results')
             .select('id, student_id, activity_type, activity_name, correct, total, time_seconds, settings, created_at')

@@ -20,7 +20,7 @@ import { buildXlsx, readXlsx, XLSX_MAX_ROWS, XLSX_MAX_SHEET_NAME } from './xlsx.
 export const FULL_BACKUP_FORMAT_VERSION = 1;
 
 /** Latest migration file in supabase/migrations (kept in sync by tests/fullBackup.test.js). */
-export const FULL_BACKUP_SCHEMA_VERSION = '78_auto_pause_exemptions';
+export const FULL_BACKUP_SCHEMA_VERSION = '79_fast_account_status';
 
 export const FULL_BACKUP_PAGE_SIZE = 1000;
 
@@ -134,6 +134,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'royale_players',
   'safety_reports',
   'score_correction_requests',
+  'settle_runs',
   'simple_practice_results',
   'social_prefs',
   'social_rate_events',

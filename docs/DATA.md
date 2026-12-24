@@ -459,3 +459,6 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 - Visibility (`achievement_alert_visible`): assigned teacher, head / vice head of the student's centre, owner / director. Last 30 days.
 - Rollback: `supabase/rollbacks/62_achievement_sharing_rollback.sql`.
 - Migration 78: `student_activity_state.exempt` / `exempt_by` / `exempt_at` (per-student auto-pause off); `student_activation_log.action` also takes `auto_pause_off` / `auto_pause_on`.
+
+### Settling once a day (migration 74)
+- `settle_runs` (`kind`, `settled_on`): the last day awards and leagues were settled. RLS on, no direct access; written by `settle_once_a_day()`.

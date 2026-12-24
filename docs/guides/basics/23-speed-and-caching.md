@@ -3,6 +3,8 @@
 ## Where the time goes
 Mostly in waiting. Each question to the database travels there and back. Ten questions one after another take ten waits; asked together they take about one. So most speed work means **fewer questions, asked together**.
 
+The student home page is the best example: it asks one big question, and each card takes its part of the answer. If the database is too busy to answer, the page waits a random moment before it tries again, so that hundreds of pages do not all come back in the same second.
+
 ## What is remembered, and for how long
 | Thing | How long | Why it is safe |
 |---|---|---|
@@ -25,12 +27,13 @@ Anything in a race or a test, and anything about money. Being a minute late ther
 3. Close and open the installed app.
 4. Check that the change was really released. In `main` is not yet live.
 
-## Two more ideas in the code
+## Three more ideas in the code
+- **Look up one, not all:** a question about one student should not read every student. The streak and the account check now read only that student's rows.
 - **Late loading:** heavy parts, such as the 3D abacus or YouTube, load only when needed.
 - **One question about rights for each request:** the database used to ask "is this person an owner?" for every row. Now it asks once and remembers for that request.
 
 ## Where in the code
-`vercel.json`, `js/rpcCache.js`, `js/profileCache.js`, `js/featureFlags.js`, `api/_authCache.js`
+`vercel.json`, `js/homeBundle.js`, `js/rpcCache.js`, `js/profileCache.js`, `js/featureFlags.js`, `api/_authCache.js`
 
 ---
 [All guides](../README.md)

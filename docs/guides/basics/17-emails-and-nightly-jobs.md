@@ -26,7 +26,7 @@ Students normally get no emails, because their accounts have no mailbox.
 Sending automatically needs a paid business account, and parents' phone numbers would have to be stored. Instead the site prepares the text and you choose the chat. We keep no numbers.
 
 ## Jobs without a clock
-Leagues, star of the month and tournaments are finished by the **first person who looks** after they are due. It happens exactly once, and no timer can fail.
+Leagues, star of the month and tournaments are finished by the **first person who looks** after they are due. It happens exactly once, and no timer can fail. For leagues and awards, the first look of each day does the check; everyone after that only reads the result, so a busy evening does not repeat the work.
 
 ## Where in the code
 `api/weekly-report.js`, `api/_reportEmail.js`, `api/backup.js`, `api/_feeEmail.js`

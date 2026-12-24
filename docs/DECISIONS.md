@@ -993,6 +993,15 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Unchanged**: blocks, ghost runs and weekly topper (at the student's level), tournaments.
 - **Switch**: `open_matchmaking`, Everyone (Parth asked for it directly). Off brings back same-level, same-or-opened-centre quick match.
 
+---
+
+### ADR-046: Faster reads without changing live duels (migrations 74 and 75)
+- **Date**: 2026-12-22
+- **Context**: Several home page requests read every student's rows and the home page made 31 requests.
+- **Choice**: Same pages and same answers with less work: indexes and per-student queries, one bundled home request, and awards settled once a day.
+- **Trade-off**: "Online now" keeps the shared `duel-lobby` presence channel, whose messages grow with the square of the students online. That caps how many students can be online together.
+- **Rejected Options**: A 90-second heartbeat for Online now: people would linger up to 150 seconds after leaving, the list would be capped at 50, and installed Android apps would not see website students (Parth, 2026-12-22).
+
 ### ADR-048: Pages open with what is known; role rules asked once per query (migration 77)
 - **Date**: 2026-12-23
 - **Context**: Parth said the website is slow to load and asked about caching, without harming live duels or anything else. Production timings showed the wait is mostly the database: the owner home's results read averaged 3.4 s because the row rules checked the role for every row.
