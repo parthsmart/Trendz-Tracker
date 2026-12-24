@@ -9,6 +9,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-24 (Student Progress page: one type at a time, in one-minute rounds)
+
+#### Summary
+- Parth asked for the page per category and type, counted in rounds, without percentages, question counts or the skills section. ADR-050.
+- `js/progressGrowth.js` rewritten: two dropdowns, weekly goal in rounds, numbers, a green 26-week calendar, and a score graph (light = most attempted, dark in front = most correct; best of day, week or month).
+- New `js/practiceHistory.js` reads 26 weeks of the student's own website rounds from `results`, `activity_results` and `simple_practice_results`, page by page.
+- Removed from the page: skills section, weekly tables by section, the speed and accuracy lines, "what got better". Attendance, score sheet and resources stay. Staff pages are unchanged.
+- No migration. Guide `docs/guides/student/progress.md` updated. Tests: `tests/progressGrowth.test.js` rewritten.
+
 ### Session: 2026-12-23 (Centre page: auto-pause off/on for heads)
 
 #### Summary

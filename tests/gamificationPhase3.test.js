@@ -241,8 +241,7 @@ describe('wiring', () => {
     for (const gone of ['data-student-view', 'student-pane-progress', 'arena-card', 'sheet-table-wrapper']) {
       assert.ok(!home.includes(gone), gone);
     }
-    for (const id of ['sheet-table-wrapper', 'growth-container', 'basics-week-container', 'flash-week-container',
-      'elements-week-container', 'memoriad-week-container', 'attendance-card-container', 'resources-container']) {
+    for (const id of ['sheet-table-wrapper', 'growth-container', 'attendance-card-container', 'resources-container']) {
       assert.ok(progress.includes(`id="${id}"`), id);
     }
     assert.match(progress, /src="\/js\/progress\.js"/);
