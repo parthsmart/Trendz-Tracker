@@ -63,14 +63,7 @@
             <div id="growth-container" aria-live="polite">
               <div class="loading-state">Loading your progress...</div>
             </div>
-            <details class="card gr-more">
-              <summary>Attendance</summary>
-              <div class="card-body" id="attendance-card-container" style="padding: var(--space-4) var(--space-5);">
-                <div class="loading-state">Loading attendance summary...</div>
-              </div>
-            </details>
-
-            <!-- Jr.MCWC score sheet, shown only when the student has rounds -->
+            <!-- Jr.MCWC score sheet, shown when Jr.MCWC is picked as the category -->
             <section class="card sp-sheet" id="score-sheet-card" hidden style="margin-bottom: var(--space-5); padding: 0; overflow: hidden;" aria-labelledby="sheet-heading">
               <div style="padding: var(--space-4) var(--space-5); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); border-bottom: 1px solid var(--border-hairline);">
                 <div>
@@ -98,6 +91,13 @@
                 <div class="loading-state" style="padding: var(--space-6);">Loading competition score table...</div>
               </div>
             </section>
+
+            <details class="card gr-more">
+              <summary>Attendance</summary>
+              <div class="card-body" id="attendance-card-container" style="padding: var(--space-4) var(--space-5);">
+                <div class="loading-state">Loading attendance summary...</div>
+              </div>
+            </details>
 
               <!-- Learning Resources -->
               <section class="card sp-resources" style="margin-bottom: var(--space-5);" aria-labelledby="resources-heading">

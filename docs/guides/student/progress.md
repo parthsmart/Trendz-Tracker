@@ -6,18 +6,18 @@
 It shows a child how much they practise one thing, and how their score is growing. It compares them with themselves, not with others.
 
 ## What you see
-- **Two dropdowns.** The first picks the category (Basics, Elements, Simple practice, Flash Anzan, Memoriad, Rush). The second picks the type inside it, such as 1D4R. Everything below is for that type only. Only categories and types the child has practised are listed.
+- **Two dropdowns.** The first picks the category (Basics, Elements, Simple practice, Flash Anzan, Memoriad, Rush, Jr.MCWC). The second picks the type inside it, such as 1D4R. Everything below is for that type only. Only categories and types the child has practised are listed.
 - **This week's goal** in rounds, with a button to practise that type.
 - **Your numbers:** rounds today, rounds this month, the best day and the best score.
 - **Practice calendar.** One square is one day, for the last 26 weeks (15 on a phone). Darker green means more rounds. Tap a square to see that day.
 - **Your scores.** One bar for each day, week or month with practice. Light blue is the most questions attempted, dark blue in front of it is the most correct.
+- **Jr.MCWC** is in the first dropdown if the child has competition rounds. Picking it shows the score sheet table instead of the goal, calendar and graph. Times are as large as scores, and the fastest time in each row is blue.
 - **Attendance,** closed until you open it.
-- **The Jr.MCWC score sheet,** if the child has rounds. Times are as large as scores, and the fastest time in each row is blue.
 - **Learning resources.**
 
 ## How it works
 1. One round is one minute of practice. 30 seconds is half a round and 2 minutes is 2 rounds, so the rounds are the practice time divided by 60 seconds.
-2. Only practice done on the website counts. Scores typed from paper do not.
+2. Only practice done on the website counts. Scores typed from paper do not. The Jr.MCWC score sheet is separate and shows every round, typed or not.
 3. The page opens on what the child practised most in the last 4 weeks.
 4. The weekly goal is about 10% above the usual week for that type, with a minimum of 5 rounds. Weeks run Monday to Sunday, in India time.
 5. The greens mean: under 3 rounds, 3 to 5, 6 to 9, and 10 or more.

@@ -1018,4 +1018,4 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: One round is 60 seconds of website practice (30 seconds = 0.5, 2 minutes = 2). Scores are scaled to one minute so rounds of different lengths share a graph; rounds under 20 seconds are left out of it. The light bar is the most attempted and the dark bar the most correct of the day, week or month, possibly from different rounds.
 - **Flash Anzan**: one answer per try, so its types are digit sizes and its bars show tries and right answers of a day.
 - **Replaces** the charts and comparison rule of ADR-049. The anonymous visit counts in ADR-049 are unchanged.
-- **Not chosen**: an "all categories" option, because Parth asked for each category separately. Jr.MCWC rounds stay in the score sheet, as they are typed from paper.
+- **Not chosen**: an "all categories" option, because Parth asked for each category separately. Jr.MCWC is one more choice in the category dropdown and shows the score sheet table, which Parth asked to keep as it was.

@@ -1,8 +1,8 @@
 /**
  * Trendz Tracker - Progress page controller (js/progress.js)
  *
- * Practice of one category and type at a time (js/progressGrowth.js), then attendance,
- * the Jr.MCWC score sheet for students who have rounds, and learning resources. This used to be the
+ * Practice of one category and type at a time (js/progressGrowth.js), with the Jr.MCWC score
+ * sheet as one more category for students who have rounds, then attendance and resources. This used to be the
  * "Score Sheet & Progress" view on the student home; it is reached from the
  * "Progress" tile in Practice & More.
  *
@@ -56,15 +56,17 @@ async function initProgressPage() {
 
     // Without the category names Basics would look as if it was never practised.
     if (history.results.length && !data.categories.length) throw new Error('Categories did not load');
-    renderGrowth(growth, { ...history, categories: data.categories, todayIST: data.todayIST });
+    renderGrowth(growth, {
+      ...history,
+      categories: data.categories,
+      todayIST: data.todayIST,
+      sheetCard: scoreSheetData.studentRounds?.length ? document.getElementById('score-sheet-card') : null,
+    });
 
     const fullResults =
       Array.isArray(scoreSheetData.allResults) && scoreSheetData.allResults.length > 0
         ? scoreSheetData.allResults
         : data.results;
-
-    const sheetCard = document.getElementById('score-sheet-card');
-    if (sheetCard) sheetCard.hidden = !scoreSheetData.studentRounds?.length;
 
     // Score sheet with series selector, 5-round pagination and sticky column
     setupScoreSheetController({

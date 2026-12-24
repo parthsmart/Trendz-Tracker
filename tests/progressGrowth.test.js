@@ -141,3 +141,37 @@ describe('page', () => {
     assert.doesNotMatch(read('js/progress.js'), /skillPanel|renderBasicsThisWeek/);
   });
 });
+
+describe('Jr.MCWC in the category dropdown', () => {
+  const draw = (results, sheetCard) => {
+    const parts = new Map();
+    const part = (id) => {
+      if (!parts.has(id)) parts.set(id, { hidden: false, value: '0', innerHTML: '', on: {}, addEventListener(name, fn) { this.on[name] = fn; } });
+      return parts.get(id);
+    };
+    const el = { innerHTML: '', querySelector: part };
+    part('#gr-section').value = results.length ? 'basics' : 'jrmcwc';
+    renderGrowth(el, { results, activityResults: [], simpleResults: [], categories: CATS, todayIST: TODAY, sheetCard });
+    return { el, part };
+  };
+
+  it('shows the score sheet instead of the graphs only while it is picked', () => {
+    const sheet = { hidden: true };
+    const { el, part } = draw([res(0)], sheet);
+    assert.match(el.innerHTML, /<option value="jrmcwc">Jr\.MCWC<\/option>/);
+    assert.deepEqual([sheet.hidden, part('#gr-body').hidden], [true, false]);
+    part('#gr-section').value = 'jrmcwc';
+    part('#gr-section').on.change();
+    assert.deepEqual([sheet.hidden, part('#gr-body').hidden, part('#gr-type-box').hidden], [false, true, true]);
+    part('#gr-section').value = 'basics';
+    part('#gr-section').on.change();
+    assert.deepEqual([sheet.hidden, part('#gr-body').hidden], [true, false]);
+  });
+
+  it('opens on the sheet for a student with only competition rounds, and is absent without them', () => {
+    const sheet = { hidden: true };
+    assert.match(draw([], sheet).el.innerHTML, /value="jrmcwc" selected/);
+    assert.equal(sheet.hidden, false);
+    assert.doesNotMatch(draw([res(0)], null).el.innerHTML, /jrmcwc/);
+  });
+});

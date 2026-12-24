@@ -34,6 +34,9 @@ export const SECTIONS = Object.freeze([
   { key: 'rush', label: 'Rush', href: '/pages/rush.html' },
 ]);
 
+/** Competition rounds have no types: choosing this shows the score sheet instead of the graphs. */
+const SHEET_SECTION = Object.freeze({ key: 'jrmcwc', label: 'Jr.MCWC', types: [] });
+
 /** "1dx1d" -> "1D × 1D", "2d/1d" -> "2D ÷ 1D". */
 export function skillLabel(name) {
   const s = String(name || '').trim();
@@ -269,12 +272,18 @@ export function scoreHtml(rows, period = 'day') {
     : `<p class="gr-empty">Do a round of ${MIN_SCORE_SECONDS} seconds or more to see your score here.</p>`}</section>`;
 }
 
-/** Draws the dropdowns and everything below them into `container`. */
-export function renderGrowth(container, { results, activityResults, simpleResults, categories, todayIST }) {
+/**
+ * Draws the dropdowns and everything below them into `container`.
+ * `sheetCard` is the Jr.MCWC score sheet, given only when the student has rounds. It is
+ * one more category, and shows only while that category is chosen.
+ */
+export function renderGrowth(container, { results, activityResults, simpleResults, categories, todayIST, sheetCard = null }) {
   if (!container) return;
   const today = todayIST || getISTDateString(new Date());
   const rows = practiceRows({ results, activityResults, simpleResults, categories });
-  const { sections, start } = practiceMenu(rows, today);
+  const menu = practiceMenu(rows, today);
+  const sections = sheetCard ? [...menu.sections, SHEET_SECTION] : menu.sections;
+  const start = menu.start || sections[0]?.key;
   if (!sections.length) {
     container.innerHTML = `<section class="card gr-card gr-wide"><h2>No rounds yet</h2>
       <p class="gr-note">Do your first round on the website and your progress shows here.</p><a class="btn btn-primary" href="/pages/practice.html">Practise now</a></section>`;
@@ -282,8 +291,8 @@ export function renderGrowth(container, { results, activityResults, simpleResult
   }
   container.innerHTML = `<div class="card gr-card gr-wide gr-choose">
       <label><span>Category</span><select class="form-select" id="gr-section">${sections.map((s) => `<option value="${s.key}"${s.key === start ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
-      <label><span>Type</span><select class="form-select" id="gr-type"></select></label>
-      <p class="gr-s">One round is 1 minute. 30 seconds is half a round, 2 minutes is 2 rounds. Only practice done on the website is counted.</p></div>
+      <label id="gr-type-box"><span>Type</span><select class="form-select" id="gr-type"></select></label>
+      <p class="gr-s" id="gr-rule">One round is 1 minute. 30 seconds is half a round, 2 minutes is 2 rounds. Only practice done on the website is counted.</p></div>
     <div id="gr-body"></div>`;
   const sectionEl = container.querySelector('#gr-section');
   const typeEl = container.querySelector('#gr-type');
@@ -299,6 +308,10 @@ export function renderGrowth(container, { results, activityResults, simpleResult
       ${calendarHtml(calendarWeeks(shown, today))}<div id="gr-score">${scoreHtml(shown)}</div>`;
   };
   const fillTypes = () => {
+    const sheet = section() === SHEET_SECTION;
+    if (sheetCard) sheetCard.hidden = !sheet;
+    for (const el of [container.querySelector('#gr-type-box'), container.querySelector('#gr-rule'), body]) el.hidden = sheet;
+    if (sheet) return;
     typeEl.innerHTML = section().types.map((t, i) => `<option value="${i}">${esc(t.label)}</option>`).join('');
     draw();
   };
