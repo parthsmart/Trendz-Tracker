@@ -30,6 +30,6 @@ To remove the copy: `npx wrangler@4 delete -c cloudflare/wrangler.jsonc`.
 ## Trial results (2026-12-24)
 Measured on the online copy with the staging database, from one computer on Jio in India.
 - **Speed:** the home page file took 1.09 s from Cloudflare and 0.31 s from Vercel (middle of 10 loads). Jio sent the traffic through Marseille instead of Mumbai. Airtel and other phones were not measured.
-- **Processor time:** 7 of 10 recorded signed-in requests used 13 to 29 ms, over the free plan's 10 ms. None was stopped, but Cloudflare may stop such requests, so a real move should use the paid plan.
+- **Processor time:** 11 of 35 recorded signed-in requests went over the free plan's 10 ms. The typical request used 6 ms and the highest 39 ms (Jr.MCWC). None was stopped, but Cloudflare may stop such requests, so a real move should use the paid plan.
 - **Worked:** student sign-in and home, saving a Basics round and an Elements round, starting Memoriad rounds, creating and marking a custom Jr.MCWC paper, and the Progress and Weekly Test pages.
 - **Not tested online:** taking a weekly test, teacher and owner pages, live duels, photo uploads, emails, the Google backup, and the install/offline feature.
