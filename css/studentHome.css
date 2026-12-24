@@ -98,9 +98,6 @@
 .gr-empty { margin: 0; font-size: 14px; color: var(--text-muted); }
 .gr-big { margin: 10px 0 8px; font-size: 1.1rem; color: var(--text-muted); }
 .gr-big b { font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--text-main); }
-.gr-bar { height: 14px; border-radius: 7px; background: #DBEAFE; overflow: hidden; }
-.gr-bar i { display: block; height: 100%; min-width: 6px; border-radius: 7px; background: #2563EB; }
-.is-reached .gr-bar i { background: var(--color-success); }
 .gr-say { margin: 12px 0 0; font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
 .gr-foot { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .gr-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }

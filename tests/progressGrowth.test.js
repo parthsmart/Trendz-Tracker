@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import fs from 'node:fs';
 import {
-  calendarHtml, calendarWeeks, goalHtml, niceTop, practiceMenu, practiceRows, renderGrowth, roundTotals,
-  roundsText, scoreHtml, scoreSeries, shade, skillLabel, weekGoal,
+  bestScores, calendarHtml, calendarWeeks, niceTop, practiceMenu, practiceRows, renderGrowth, roundTotals,
+  roundsText, scoreHtml, scoreSeries, shade, skillLabel, tilesHtml, weekHtml, weekTotals,
 } from '../js/progressGrowth.js';
 import { readAllPages } from '../js/practiceHistory.js';
 import { addDaysYMD } from '../js/periods.js';
@@ -58,23 +58,46 @@ describe('dropdowns', () => {
 });
 
 describe('rounds', () => {
-  it('adds up today, this month and the best day', () => {
-    assert.deepEqual(roundTotals(rows([res(0), res(0, { time_seconds: 30 }), res(2, { time_seconds: 300 }), res(40, { time_seconds: 240 })]), TODAY),
-      { today: 1.5, month: 6.5, best: 5, bestDay: '2026-12-21' });
+  it('adds up today and this month', () => {
+    assert.deepEqual(roundTotals(rows([res(0), res(0, { time_seconds: 30 }), res(2, { time_seconds: 300 }), res(40, { time_seconds: 240 })]), TODAY), { today: 1.5, month: 6.5 });
     assert.equal(roundsText(0.5), '0.5');
     assert.equal(roundsText(7.04), '7');
   });
 
-  it('sets the goal a tenth above the usual week, never under 5', () => {
-    assert.equal(weekGoal([], TODAY).goal, 5);
-    const g = weekGoal(rows([res(0), res(5, { time_seconds: 600 }), res(12, { time_seconds: 600 })]), TODAY);
-    assert.deepEqual([g.usual, g.goal, g.done, g.left, g.daysLeft], [10, 11, 1, 10, 5]);
-    assert.equal(weekGoal([], '2026-12-27').daysLeft, 1); // Sunday
+  it('counts the questions of this week and last week, without a goal', () => {
+    const week = weekTotals(rows([res(0), res(2, { total: 40, time_seconds: 120 }), res(3), res(10)]), TODAY); // Monday was 2 days ago
+    assert.deepEqual(week, { questions: 60, rounds: 3, last: 20 });
+    const html = weekHtml('1D4R', '/x', week, { month: 5 });
+    assert.match(html, />60<\/b> questions/);
+    assert.match(html, /3 rounds this week, 5 this month/);
+    assert.doesNotMatch(html, /goal|to go/i);
+  });
+});
+
+describe('best scores', () => {
+  it('finds the best of any day, of this month, and with nothing wrong', () => {
+    const best = bestScores(rows([res(40, { total: 40, correct: 38 }), res(3, { total: 39, correct: 36 }), res(5, { total: 36, correct: 36 }), res(4, { total: 30, correct: 30 })]), TODAY);
+    assert.deepEqual([best.day, best.month, best.perfect].map((p) => `${p.correct}/${p.attempted}`), ['38/40', '36/36', '36/36']);
+    const html = tilesHtml(1, best);
+    assert.match(html, /38\/40<\/b><span class="gr-s">in one minute, 13 Nov/);
+    assert.match(html, /36\/36<\/b><span class="gr-s">all correct, 18 Dec/);
   });
 
-  it('says so when the goal is reached', () => {
-    assert.match(goalHtml('1D4R', '/x', { goal: 5, done: 6, usual: 0, left: 0, daysLeft: 3 }), /Goal reached/);
+  it('never rounds a score with a mistake up to a perfect one', () => {
+    const list = rows([res(0, { total: 100, correct: 99, time_seconds: 120 })]);
+    assert.equal(bestScores(list, TODAY).perfect, null);
+    assert.equal(bestScores(list, TODAY).day.correct, 49);
+    assert.match(tilesHtml(0, bestScores(list, TODAY)), /no round without a mistake yet/);
   });
+
+  it('keeps Memoriad scores as they were made', () => {
+    const list = rows([], [act('memoriad', 'Mental Additions', { total: 10, correct: 9, time_seconds: 420 })]);
+    assert.deepEqual(bestScores(list, TODAY).day, { day: TODAY, attempted: 10, correct: 9 });
+    assert.match(tilesHtml(7, bestScores(list, TODAY), 'memoriad'), /in one round/);
+    assert.match(scoreHtml(list), /10 attempted, 9 correct/);
+  });
+
+  it('is empty without practice', () => assert.deepEqual(bestScores([], TODAY), { day: null, month: null, perfect: null }));
 });
 
 describe('practice calendar', () => {

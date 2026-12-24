@@ -12,8 +12,8 @@
 ### Session: 2026-12-24 (Student Progress page: one type at a time, in one-minute rounds)
 
 #### Summary
-- Parth asked for the page per category and type, counted in rounds, without percentages, question counts or the skills section. ADR-050.
-- `js/progressGrowth.js` rewritten: two dropdowns, weekly goal in rounds, numbers, a green 26-week calendar, and a score graph (light = most attempted, dark in front = most correct; best of day, week or month).
+- Parth asked for the page per category and type, counted in rounds, without percentages, a weekly goal or the skills section. ADR-050.
+- `js/progressGrowth.js` rewritten: two dropdowns, this week's questions, best scores like 38/40 (any day, this month, nothing wrong), a green 26-week calendar, and a score graph (light = most attempted, dark in front = most correct; best of day, week or month).
 - New `js/practiceHistory.js` reads 26 weeks of the student's own website rounds from `results`, `activity_results` and `simple_practice_results`, page by page.
 - Removed from the page: skills section, weekly tables by section, the speed and accuracy lines, "what got better". Attendance and resources stay. The Jr.MCWC score sheet is now a choice in the category dropdown and shows only there. Staff pages are unchanged.
 - No migration. Guide `docs/guides/student/progress.md` updated. Tests: `tests/progressGrowth.test.js` rewritten.

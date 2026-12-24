@@ -1014,8 +1014,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 
 ### ADR-050: Student Progress page shows one type at a time, in one-minute rounds
 - **Date**: 2026-12-24
-- **Context**: Parth found totals over all categories, percentages and question counts unhelpful, and asked for two dropdowns, a green calendar like GitHub or LeetCode, and a graph of score by date.
+- **Context**: Parth found totals over all categories and percentages unhelpful, and asked for two dropdowns, a green calendar like GitHub or LeetCode, and a graph of score by date.
 - **Choice**: One round is 60 seconds of website practice (30 seconds = 0.5, 2 minutes = 2). Scores are scaled to one minute so rounds of different lengths share a graph; rounds under 20 seconds are left out of it. The light bar is the most attempted and the dark bar the most correct of the day, week or month, possibly from different rounds.
-- **Flash Anzan**: one answer per try, so its types are digit sizes and its bars show tries and right answers of a day.
+- **Numbers**: no weekly goal. The page shows this week's questions for the type, and three best scores written like 38/40: any day, this month, and the best with nothing wrong.
+- **Flash Anzan**: one answer per try, so its types are digit sizes and its bars show tries and right answers of a day. Memoriad rounds are a few long questions, so their scores are not scaled.
 - **Replaces** the charts and comparison rule of ADR-049. The anonymous visit counts in ADR-049 are unchanged.
 - **Not chosen**: an "all categories" option, because Parth asked for each category separately. Jr.MCWC is one more choice in the category dropdown and shows the score sheet table, which Parth asked to keep as it was.

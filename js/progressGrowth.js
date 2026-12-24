@@ -3,7 +3,7 @@
  *
  * Used by the student Progress page. The student picks a category (Basics, Elements, ...)
  * and a type inside it (1D4R, Square stage 1, ...). Everything shown is for that type only:
- *  - this week's goal and totals, counted in one-minute rounds
+ *  - this week's questions, and the best scores: of a day, of this month, and with nothing wrong
  *  - a green calendar of the last 26 weeks, one square a day
  *  - a score graph: the best attempted (light) and best correct (dark) of each day, week or month
  *
@@ -21,7 +21,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export const CALENDAR_WEEKS = 26;
 /** A shorter round is too little to turn into a one-minute score. */
 const MIN_SCORE_SECONDS = 20;
-const MIN_GOAL = 5;
 const USUAL_DAYS = 28;
 
 /** Order and names of the category dropdown. */
@@ -126,29 +125,16 @@ const longDay = (ymd) => format(ymd, { weekday: 'long', day: 'numeric', month: '
 const mondayOf = (ymd) => addDaysYMD(ymd, -((utc(ymd).getUTCDay() + 6) % 7));
 
 export function roundTotals(rows, today) {
-  const byDay = new Map();
-  for (const r of rows) byDay.set(r.day, (byDay.get(r.day) || 0) + r.rounds);
-  const [bestDay, best] = [...byDay].reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
-  const month = today.slice(0, 7);
-  return {
-    today: byDay.get(today) || 0,
-    month: sum(rows.filter((r) => r.day.startsWith(month))),
-    best,
-    bestDay,
-  };
+  return { today: sum(rows.filter((r) => r.day === today)), month: sum(rows.filter((r) => r.day.startsWith(today.slice(0, 7)))) };
 }
 
-/** This week's goal in rounds: a tenth more than the usual week (the last 4 full weeks that had practice). */
-export function weekGoal(rows, today) {
+/** Questions tried and rounds done this week (Monday to today), and questions tried last week. */
+export function weekTotals(rows, today) {
   const monday = mondayOf(today);
-  const past = [1, 2, 3, 4]
-    .map((i) => sum(rows.filter((r) => r.day >= addDaysYMD(monday, -7 * i) && r.day < addDaysYMD(monday, -7 * (i - 1)))))
-    .filter(Boolean);
-  const usual = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0;
-  const goal = Math.max(MIN_GOAL, Math.ceil(Math.round(usual * 11) / 10));
-  const done = sum(rows.filter((r) => r.day >= monday));
-  const daysLeft = 7 - Math.round((utc(today) - utc(monday)) / 86400000); // today counts
-  return { goal, done, usual, left: Math.max(0, goal - done), daysLeft };
+  const before = addDaysYMD(monday, -7);
+  const questions = (list) => list.reduce((n, r) => n + r.attempted, 0);
+  const now = rows.filter((r) => r.day >= monday);
+  return { questions: questions(now), rounds: sum(now), last: questions(rows.filter((r) => r.day >= before && r.day < monday)) };
 }
 
 /** Weeks of 7 days, Monday first and oldest first, ending with this week. `ahead` marks days still to come. */
@@ -171,14 +157,13 @@ export function shade(rounds) {
 const perMinute = (value, seconds) => Math.round((value * 60) / seconds);
 
 /**
- * Best attempted and best correct for each practised day, week or month, oldest first.
- * Scores are for one minute, so a 30-second round and a 2-minute round can share one graph.
- * Flash Anzan has one answer per try, so there it is the tries and right answers of a day.
+ * Every score that can be compared, as { day, attempted, correct }. Scores are for one minute, so
+ * a 30-second round and a 2-minute round can share one graph. Flash Anzan has one answer per try,
+ * so there it is the tries and right answers of a day. Memoriad has a few long questions in a
+ * round, so its scores stay as they were made.
  */
-export function scoreSeries(rows, period = 'day', limit = 14) {
-  const flash = rows[0]?.section === 'flash';
-  let points;
-  if (flash) {
+function scorePoints(rows) {
+  if (rows[0]?.section === 'flash') {
     const days = new Map();
     for (const r of rows) {
       const d = days.get(r.day) || { day: r.day, attempted: 0, correct: 0 };
@@ -186,14 +171,34 @@ export function scoreSeries(rows, period = 'day', limit = 14) {
       d.correct += r.correct;
       days.set(r.day, d);
     }
-    points = [...days.values()];
-  } else {
-    points = rows.filter((r) => r.seconds >= MIN_SCORE_SECONDS)
-      .map((r) => ({ day: r.day, attempted: perMinute(r.attempted, r.seconds), correct: perMinute(r.correct, r.seconds) }));
+    return [...days.values()];
   }
+  if (rows[0]?.section === 'memoriad') return rows.map(({ day, attempted, correct }) => ({ day, attempted, correct }));
+  return rows.filter((r) => r.seconds >= MIN_SCORE_SECONDS).map((r) => {
+    const attempted = perMinute(r.attempted, r.seconds);
+    const correct = perMinute(r.correct, r.seconds);
+    // Rounding must not turn a score with a mistake into a perfect one.
+    return { day: r.day, attempted, correct: r.correct < r.attempted ? Math.max(0, Math.min(correct, attempted - 1)) : attempted };
+  });
+}
+
+/** The three best scores, each { day, attempted, correct } or null: any day, this month, and with nothing wrong. */
+export function bestScores(rows, today) {
+  const best = (list) => list.reduce((a, b) => (!a || b.correct > a.correct
+    || (b.correct === a.correct && (b.attempted < a.attempted || (b.attempted === a.attempted && b.day > a.day))) ? b : a), null);
+  const points = scorePoints(rows).filter((p) => p.correct > 0);
+  return {
+    day: best(points),
+    month: best(points.filter((p) => p.day.startsWith(today.slice(0, 7)))),
+    perfect: best(points.filter((p) => p.correct === p.attempted)),
+  };
+}
+
+/** Best attempted and best correct for each practised day, week or month, oldest first. */
+export function scoreSeries(rows, period = 'day', limit = 14) {
   const keyOf = { day: (d) => d, week: mondayOf, month: (d) => `${d.slice(0, 7)}-01` }[period];
   const groups = new Map();
-  for (const p of points) {
+  for (const p of scorePoints(rows)) {
     const key = keyOf(p.day);
     const g = groups.get(key) || { start: key, attempted: 0, correct: 0 };
     g.attempted = Math.max(g.attempted, p.attempted);
@@ -209,26 +214,29 @@ export function niceTop(v) {
   return Math.max(4, [1, 2, 3, 4, 5, 6, 8, 10].map((k) => k * step).find((t) => t >= v));
 }
 
-export function goalHtml(label, href, goal) {
-  const reached = goal.done >= goal.goal;
-  const line = reached ? 'Goal reached. Everything you do now is extra.'
-    : goal.daysLeft === 1 ? `${roundsWord(goal.left)} to go. Today is the last day.`
-      : `${roundsWord(goal.left)} to go by Sunday.`;
-  return `<section class="card gr-card gr-goal${reached ? ' is-reached' : ''}" aria-labelledby="gr-goal-h">
-    <h2 id="gr-goal-h">${esc(label)} this week</h2>
-    <p class="gr-big"><b class="num">${roundsText(goal.done)}</b> of <span class="num">${goal.goal}</span> rounds</p>
-    <div class="gr-bar" role="progressbar" aria-label="This week's goal in rounds" aria-valuemin="0" aria-valuemax="${goal.goal}" aria-valuenow="${Math.min(goal.goal, Math.round(goal.done * 10) / 10)}">${goal.done ? `<i style="width:${Math.min(100, (goal.done / goal.goal) * 100).toFixed(1)}%"></i>` : ''}</div>
-    <p class="gr-say">${esc(line)}</p>
+const questionsText = (n) => `${n.toLocaleString('en-IN')} ${n === 1 ? 'question' : 'questions'}`;
+
+export function weekHtml(label, href, week, totals) {
+  return `<section class="card gr-card" aria-labelledby="gr-week-h">
+    <h2 id="gr-week-h">${esc(label)} this week</h2>
+    <p class="gr-big"><b class="num">${week.questions.toLocaleString('en-IN')}</b> ${week.questions === 1 ? 'question' : 'questions'}</p>
+    <p class="gr-say">${roundsWord(week.rounds)} this week, ${roundsText(totals.month)} this month</p>
     <div class="gr-foot"><a class="btn btn-primary" href="${esc(href)}">Practise ${esc(label)}</a>
-      <span class="gr-s">${goal.usual ? `Your usual week is ${roundsWord(goal.usual)}. The goal is a little more.` : 'One round is 1 minute.'}</span></div></section>`;
+      <span class="gr-s">Last week: ${week.last ? questionsText(week.last) : 'no practice'}</span></div></section>`;
 }
 
-export function tilesHtml(totals, bestScore, flash = false) {
-  const tile = (label, value, sub) => `<li class="gr-tile"><span class="gr-l">${esc(label)}</span><b class="gr-v num">${roundsText(value)}</b><span class="gr-s">${esc(sub)}</span></li>`;
+/** What one score is in a category. */
+const scoreUnit = (section) => ({ flash: 'right answers', memoriad: 'in one round' })[section] || 'in one minute';
+
+export function tilesHtml(todayRounds, best, section = 'basics') {
+  const tile = (label, value, sub) => `<li class="gr-tile"><span class="gr-l">${esc(label)}</span><b class="gr-v num">${value}</b><span class="gr-s">${esc(sub)}</span></li>`;
+  const score = (label, p, note, none) => tile(label, p ? `${p.correct}/${p.attempted}` : '0', p ? `${note}, ${shortDay(p.day)}` : none);
+  const what = scoreUnit(section);
   return `<ul class="gr-tiles" aria-label="Your numbers">
-    ${tile('Today', totals.today, 'rounds')}${tile('This month', totals.month, 'rounds')}
-    ${tile('Best day', totals.best, totals.bestDay ? `rounds, ${shortDay(totals.bestDay)}` : 'rounds')}
-    ${tile('Best score', bestScore, flash ? 'right answers in a day' : 'correct in one minute')}</ul>`;
+    ${tile('Today', roundsText(todayRounds), Math.round(todayRounds * 10) === 10 ? 'round' : 'rounds')}
+    ${score('Best day', best.day, what, 'no score yet')}
+    ${score('Best this month', best.month, what, 'no score this month')}
+    ${score('Best score', best.perfect, 'all correct', 'no round without a mistake yet')}</ul>`;
 }
 
 export function calendarHtml(weeks) {
@@ -263,7 +271,7 @@ export function scoreHtml(rows, period = 'day') {
       <span class="gr-x" aria-hidden="true">${name(p)}</span><span class="sr-only">${esc(said(p))}</span></li>`).join('');
   const what = flash
     ? `Each bar is ${period === 'day' ? 'one day' : `your best day of the ${period}`}.`
-    : `Each bar is your best of the ${period}, as a one-minute score.`;
+    : `Each bar is your best of the ${period}, ${rows[0]?.section === 'memoriad' ? 'in one round' : 'as a one-minute score'}.`;
   return `<section class="card gr-card gr-wide" aria-labelledby="gr-sc-h"><div class="gr-pick"><h2 id="gr-sc-h">Your scores</h2>
     <div class="segmented-control" role="group" aria-label="Show the best of each">${PERIODS.map(([k, t]) => `<button type="button" class="segmented-btn${k === period ? ' active' : ''}" data-period="${k}" aria-pressed="${k === period}">${t}</button>`).join('')}</div></div>
     <p class="gr-note">${what} Only ${period === 'day' ? 'days' : `${period}s`} with practice are shown.</p>
@@ -303,8 +311,8 @@ export function renderGrowth(container, { results, activityResults, simpleResult
   const draw = () => {
     const type = section().types[Number(typeEl.value)] || section().types[0];
     shown = rows.filter((r) => r.section === section().key && r.type === type.type);
-    const best = Math.max(0, ...scoreSeries(shown, 'day', Infinity).map((p) => p.correct));
-    body.innerHTML = `<div class="gr-row">${goalHtml(type.label, type.href, weekGoal(shown, today))}${tilesHtml(roundTotals(shown, today), best, type.href === '/pages/flash.html')}</div>
+    const totals = roundTotals(shown, today);
+    body.innerHTML = `<div class="gr-row">${weekHtml(type.label, type.href, weekTotals(shown, today), totals)}${tilesHtml(totals.today, bestScores(shown, today), section().key)}</div>
       ${calendarHtml(calendarWeeks(shown, today))}<div id="gr-score">${scoreHtml(shown)}</div>`;
   };
   const fillTypes = () => {
