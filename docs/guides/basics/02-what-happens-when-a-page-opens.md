@@ -13,7 +13,7 @@ Every page inside the app starts the same way. Learn it once and you know the st
    - Is the role on the list? If not, go to that person's own home.
    - Is the feature switched on? If not, show "Coming soon".
 6. **The menu is drawn** for that role from `js/navConfig.js`.
-7. **The page loads its data and draws it.**
+7. **The page loads its data and draws it.** Student home asks for nearly everything in one question; see [Speed](23-speed-and-caching.md).
 
 ## Is the guard the real lock?
 No. It is a helpful doorman. It sends people to the right place, but it runs in the visitor's own browser, and anything there can be changed.

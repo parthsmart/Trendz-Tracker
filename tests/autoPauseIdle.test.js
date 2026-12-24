@@ -459,6 +459,47 @@ async function db78() {
   return ctx;
 }
 
+describe('migration 79: the account check looks up one student', () => {
+  it('answers exactly as migration 78 did, and rolls back to it', async () => {
+    const { db } = await db78();
+    const helper = read('supabase/migrations/74_fast_reads.sql').match(/CREATE OR REPLACE FUNCTION public\.student_last_practice_of[\s\S]*?\$function\$;/)[0];
+    await db.exec('RESET ROLE');
+    // The one-student helper reads every practice table by name, so all must exist.
+    for (const [table, col] of [['activity_results', 'created_at'], ['skill_attempts', 'created_at'], ['simple_practice_results', 'created_at'],
+      ['daily_challenge_attempts', 'submitted_at'], ['weekly_test_attempts', 'finished_at'], ['weekly_test_practice_attempts', 'finished_at'],
+      ['journey_sessions', 'submitted_at'], ['live_duel_answers', 'created_at'], ['jmcwc_attempts', 'created_at']]) {
+      await db.exec(`CREATE TABLE public.${table} (student_id uuid, ${col} timestamptz)`);
+    }
+    await rows(db, "INSERT INTO public.skill_attempts VALUES ($1, now() - interval '3 days')", [P.STU_K]);
+    await rows(db, "UPDATE public.profiles SET level = 'Master' WHERE id = $1", [P.STU_B2]);
+    const answers = async () => {
+      const out = [];
+      for (const state of ['off', 'owner_only', 'everyone']) {
+        await db.exec('RESET ROLE');
+        await setSwitch(db, state);
+        await startedDaysAgo(db, 5);
+        for (const exempt of [false, true]) {
+          await db.exec('RESET ROLE');
+          await rows(db, 'INSERT INTO public.student_activity_state (student_id, exempt) VALUES ($1, $2) ON CONFLICT (student_id) DO UPDATE SET exempt = $2', [P.STU_K, exempt]);
+          for (const who of [P.STU_B1, P.STU_B2, P.STU_K, P.TCH_B]) {
+            await as(db, who);
+            out.push((await call(db, 'my_account_status')).rows[0].r);
+          }
+        }
+      }
+      await db.exec('RESET ROLE');
+      return out;
+    };
+    const before = await answers();
+    assert.ok(before.some((r) => r.days_left != null) && before.some((r) => r.exempt));
+    await db.exec(helper);
+    await db.exec(read('supabase/migrations/79_fast_account_status.sql'));
+    assert.deepEqual(await answers(), before);
+    await db.exec(read('supabase/rollbacks/79_fast_account_status_rollback.sql'));
+    assert.deepEqual(await answers(), before);
+  });
+});
+
 describe('migration 78: who is never auto-paused', () => {
   it('Master level students are never paused', async () => {
     const { db } = await db78();

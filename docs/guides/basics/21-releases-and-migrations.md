@@ -20,6 +20,8 @@ A database cannot simply be replaced like a page, because it holds real data. Ea
 2. Run the file on the live database.
 3. Release the pages that need it.
 
+The numbers show the order in which files were written. A higher number sometimes goes live first, so before running a file, check that no later one has already changed the same function.
+
 **The database goes first,** because new pages may need new functions. A good migration also still works with the old pages, so nothing breaks in the minutes between.
 
 Most migrations also have a matching file in `supabase/rollbacks/` that takes them back.

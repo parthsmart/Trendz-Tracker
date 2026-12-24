@@ -57,6 +57,20 @@
 - Migration `77_fast_row_rules.sql`: the read rules on results, activity_results, student_xp_events, simple_practice_results, drill_sessions, student_rounds, attendance and profiles ask for the person's role once per query, not once per row. Who sees what is unchanged. NOT applied to production yet. It works with or without 74 to 76, and the website change does not depend on it.
 - Tests: `tests/fastRowRules.test.js`, `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, additions in `tests/rpcCache.test.js`. ADR-048.
 
+### Session: 2026-12-22 (Faster pages; live duels unchanged)
+
+#### Summary
+- Migration `74_fast_reads.sql`: missing indexes, and `streak_calc`, `league_board`, `xp_totals`, `my_live_duels`, `live_duel_centre_of`, `display_name_for` no longer scan every student. Awards and leagues settle once a day (`settle_runs`, `settle_once_a_day`) instead of on every view. Answers are unchanged.
+- Migration `75_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31 (plus the Online now names when others are online). Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`. If the database is too busy to answer, the page tries the bundle once more after 0.5 to 2 seconds, and only then lets the cards ask, spread over 3 seconds, so an overload does not grow by about 25 requests per page.
+- Migration `79_fast_account_status.sql`: `my_account_status` for one student only. It was part of 74, which would have undone the never-paused rule of migration 78 on the live database (78 went live first), so it now comes after 78 and keeps that rule.
+- Apply 74, then 75, then 79, **before** releasing the website.
+- Guides updated: student home, and basic guides 2, 17, 21 and 23.
+- **Live duels are not touched.** A 90-second "I am here" beat instead of the shared `duel-lobby` presence channel was built and taken out again: Parth does not want people to linger in Online now, a shortened challenge list, or app and website students not seeing each other. Any later change for scale must keep those three, including for app versions already installed.
+- Known limit: every page change is sent to every online student on `duel-lobby`, so its messages grow with the square of the students online. Measured on a local copy of Supabase Realtime 2.67: one page change costs about 2 messages per online student. If everyone changes page once a minute, the published limits (100 messages a second on Free, 2,500 at the top standard limit) are reached at about 55 and 270 students online; at once every 2 minutes, about 75 and 390.
+- Supabase Auth also allows 150 sign-ins or token refreshes per 5 minutes per IP address by default (a school sharing one internet line).
+- Load measured on a private copy with 3,000 made-up students; no real student data. Realtime, Auth and Vercel were not part of that test.
+- Tests: `tests/fastReads.test.js`, `tests/homeBundle.test.js`. ADR-046.
+
 ### Session: 2026-12-16 (Live duels: "In a round" tag in Online now)
 
 #### Summary

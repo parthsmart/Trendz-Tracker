@@ -15,6 +15,8 @@ import './infoTooltip.js';
 import { getSupabase, DemoDB } from './supabaseClient.js';
 import { isSupabaseConfigured } from './config.js';
 import { isDemoMode } from './demoDb.js';
+import { startHomeBundle } from './homeBundle.js';
+import { isFeatureVisible } from './featureFlags.js';
 import { formatTodayHeadingIST } from './periods.js';
 import { fetchStudentDashboardData } from './dashboardData.js';
 import { groupTests, isSectionStartable, getWeeklyTestCompletionState } from './weeklyTestView.js';
@@ -72,6 +74,10 @@ function redirectOldProgressView() {
 
 async function initStudentDashboard() {
   if (redirectOldProgressView()) return;
+  // One request answers almost every card below (js/homeBundle.js). If it can't, each card asks for itself.
+  if (isSupabaseConfigured() && !isDemoMode()) {
+    await startHomeBundle(await getSupabase()).catch(() => false);
+  }
   // 1. Guard check: Strictly for logged-in students.
   // /pages/student.html must NEVER read a student id from the URL or anywhere else.
   // Verified admin sessions return to /pages/admin.html; verified teachers return to /pages/teacher.html.
@@ -109,7 +115,9 @@ async function initStudentDashboard() {
   renderLeaguePill(xpCard, xpReady.catch(() => null)).catch((err) =>
     console.warn('Could not load the league:', err)
   );
-  renderDailyChallengeCard(document.getElementById('daily-challenge'))
+  // Switched off (dash_daily_challenge): the card is hidden, so don't ask for its data.
+  const challengeEl = isFeatureVisible('dash_daily_challenge', loggedInProfile) ? document.getElementById('daily-challenge') : null;
+  renderDailyChallengeCard(challengeEl)
     .then(() => {
       if (window.location.hash === '#daily-challenge') {
         document.getElementById('daily-challenge')?.scrollIntoView({ block: 'start' });
@@ -146,7 +154,7 @@ async function initStudentDashboard() {
 
   // 2. Fetch and render today's dashboard data (the score sheet lives on /pages/progress.html)
   try {
-    const data = await fetchStudentDashboardData(currentStudentId, { includeScoreSheet: false });
+    const data = await fetchStudentDashboardData(currentStudentId, { includeScoreSheet: false, homeOnly: true });
 
     // Date in "Today" Header (India time)
     const todayEl = document.getElementById('display-today-ist');

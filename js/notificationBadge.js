@@ -20,6 +20,7 @@ import { badgeText, countActiveUnreadNotifications } from './notificationsView.j
 import { syncHeaderMenuNotificationBadge, setupHeaderNavigation } from './headerNav.js';
 import { duelNotificationItems } from './duelNotifications.js';
 import { isFeatureVisible } from './featureFlags.js';
+import { takeHomeRows } from './homeBundle.js';
 
 const CACHE_KEY = 'tt_student_notifications_cache_v1';
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds
@@ -121,7 +122,8 @@ export async function fetchMyNotificationsCached({ studentId = null, forceRefres
           try {
             const currentUserId = studentId || (await supabase.auth.getSession())?.data?.session?.user?.id;
             if (currentUserId) {
-              const { data: msgRows } = await supabase
+              const bundledMessages = await takeHomeRows('student_messages');
+              const { data: msgRows } = bundledMessages ? { data: bundledMessages } : await supabase
                 .from('student_messages')
                 .select('id, title, body, needs_attention, attention_reason, linked_type, linked_id, link, read_at, created_at')
                 .eq('student_id', currentUserId)

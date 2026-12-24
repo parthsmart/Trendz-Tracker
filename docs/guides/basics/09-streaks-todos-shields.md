@@ -33,7 +33,7 @@ When a day is over, a nightly job writes down for each student how many tasks th
 - Reading resources or watching lectures.
 
 ## Where in the code
-Database functions `streak_for`, `streak_calc` and `streak_day_counts` (latest version in `supabase/migrations/70_staff_practice.sql`), `todo_for`, and the table `daily_todo_log`. The reasons are in ADR-013.
+Database functions `streak_for`, `streak_day_counts` (latest version in `supabase/migrations/70_staff_practice.sql`) and `streak_calc` (latest version in `supabase/migrations/74_fast_reads.sql`), `todo_for`, and the table `daily_todo_log`. The reasons are in ADR-013.
 
 ---
 [All guides](../README.md)
