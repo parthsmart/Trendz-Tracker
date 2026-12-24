@@ -9,7 +9,7 @@ One page to run one centre: who practised today, students, teachers, staff, sett
 | Tab | What you do there |
 |---|---|
 | Home | Who practised today, who is waiting for review, who is slipping away |
-| Students | Add, edit, switch on or off, reset password, change teacher |
+| Students | Add, edit, switch on or off, reset password, change teacher, turn auto-pause off or on |
 | Teachers | Permissions and which students they teach |
 | Staff | Vice heads and other posts |
 | Settings | Centre details and where the weekly email goes |
@@ -36,14 +36,16 @@ Both can see the centre and manage students and teachers. Only the **head** (and
 | `js/centre.js`, `js/centreModel.js` | The page and its calculations |
 | `js/staffHome.js`, `js/practicePulse.js` | The Home tab |
 | `js/moveStudent.js` | Change teacher |
+| `js/inactivity.js` | Auto-pause labels and the "Turn auto-pause off / on" menu item |
 | `api/_centreScope.js` | The same centre check on the server |
 
 ## Data
 | Name | What it does |
 |---|---|
-| `centre_panel`, `centre_today`, `practice_pulse` | Reading |
+| `centre_panel`, `centre_today`, `practice_pulse`, `inactivity_overview` | Reading (`inactivity_overview`: days left, paused and never-paused students) |
 | `centre_update_person`, `centre_update_settings` | Changing |
 | `centre_set_teacher_assignments`, `centre_update_teacher_permissions` | Teachers |
+| `set_student_auto_pause` | Auto-pause off or on for one student, with a record of who did it |
 | `set_person_role` | Posts |
 | `centre_backup` | Backup |
 | `set_my_report_email` | Weekly email address |
@@ -51,7 +53,8 @@ Both can see the centre and manage students and teachers. Only the **head** (and
 ## Good to know
 - Sign-in IDs are not mailboxes. A head must type a real email in Settings to get the weekly report.
 - Heads also use [Fair play](../teacher/fair-play.md), [Community](../teacher/community.md) and [Fee payments](../owner/fee-payments.md) for their centre.
-- Active students with no practice for 3 to 6 days are listed on the Home tab, so you can call before they are paused. The button to turn auto-pause off for one student is only on [Students](../teacher/students.md), which heads cannot open. The database would let a head do it, but this page has no button for it yet, so ask the student's teacher or the owner.
+- Active students with no practice for 3 to 6 days are listed on the Home tab, so you can call before they are paused.
+- **Auto-pause for one student:** on the Students tab, open a student's **Manage** menu and choose **Turn auto-pause off** (the same item then says **Turn auto-pause on**). It shows only while the owner's switch `auto_pause_idle` is on, and not for Graduate, Master and Grandmaster students, who are never paused. The Status column shows the same labels as [Students](../teacher/students.md): "Pauses tonight", "3 days left", "Paused: no practice", "Never paused (level)" and "Auto-pause off".
 - If a centre is suspended, its people cannot work in the app, but nothing is deleted.
 
 ---

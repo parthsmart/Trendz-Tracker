@@ -1650,7 +1650,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 
 ### Fast reads and home bundle (migrations 74 and 75)
 - `tests/fastReads.test.js`: new `streak_calc` against the old one for 80 made-up students on 4 days; awards settle once a day; the rollback restores every replaced function.
-- `tests/homeBundle.test.js`: cards take their data from the bundle once, and ask for themselves if it fails.
+- `tests/homeBundle.test.js`: cards take their data from the bundle once, and ask for themselves if it fails. A busy database is asked once more after a random wait, and then the cards' own requests are spread over 3 seconds.
 - `tests/autoPauseIdle.test.js` (migration 79): the one-student account check answers the same as migration 78, with the switch off, on trial and on, for never-paused students too, and rolls back to it.
 - By hand: open the student home page with the browser's network panel: one `student_home_bundle` request and no repeats of the functions it contains.
 

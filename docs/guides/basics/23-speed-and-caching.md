@@ -3,7 +3,7 @@
 ## Where the time goes
 Mostly in waiting. Each question to the database travels there and back. Ten questions one after another take ten waits; asked together they take about one. So most speed work means **fewer questions, asked together**.
 
-The student home page is the best example: it asks one big question, and each card takes its part of the answer.
+The student home page is the best example: it asks one big question, and each card takes its part of the answer. If the database is too busy to answer, the page waits a random moment before it tries again, so that hundreds of pages do not all come back in the same second.
 
 ## What is remembered, and for how long
 | Thing | How long | Why it is safe |

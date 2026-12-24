@@ -22,6 +22,12 @@
 - Tests: `tests/onlineNow.test.js`. ADR-050.
 - Guides updated: live duel, duels, student home, feature switches page, and basic guides 12, 13 and 16.
 
+### Session: 2026-12-23 (Centre page: auto-pause off/on for heads)
+
+#### Summary
+- `js/centre.js` Students tab: the Manage menu has "Turn auto-pause off / on" (`set_student_auto_pause`, migration 78) and the Status column shows the auto-pause labels from `inactivityLabel()`. Closes the gap noted in the guides entry below (heads could not reach the button).
+- Guide updated: `docs/guides/centre/centre.md` (tabs, code, data, Good to know). `docs/guides/teacher/students.md` checked, no change needed. No migration.
+
 ### Session: 2026-12-23 (Plain-language guides for every page)
 
 #### Summary
@@ -68,7 +74,7 @@
 
 #### Summary
 - Migration `74_fast_reads.sql`: missing indexes, and `streak_calc`, `league_board`, `xp_totals`, `my_live_duels`, `live_duel_centre_of`, `display_name_for` no longer scan every student. Awards and leagues settle once a day (`settle_runs`, `settle_once_a_day`) instead of on every view. Answers are unchanged.
-- Migration `75_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31 (plus the Online now names when others are online). Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`.
+- Migration `75_student_home_bundle.sql` + `js/homeBundle.js`: the student home page makes 2 database requests instead of 31 (plus the Online now names when others are online). Adding a card with its own RPC to that page: add it to the bundle and to `BUNDLED`. If the database is too busy to answer, the page tries the bundle once more after 0.5 to 2 seconds, and only then lets the cards ask, spread over 3 seconds, so an overload does not grow by about 25 requests per page.
 - Migration `79_fast_account_status.sql`: `my_account_status` for one student only. It was part of 74, which would have undone the never-paused rule of migration 78 on the live database (78 went live first), so it now comes after 78 and keeps that rule.
 - Apply 74, then 75, then 79, **before** releasing the website.
 - Guides updated: student home, and basic guides 2, 17, 21 and 23.
