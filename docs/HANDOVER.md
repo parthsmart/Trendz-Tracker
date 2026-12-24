@@ -9,6 +9,20 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-24 (Cloudflare test copy: online results)
+
+#### Summary
+- The copy ran online against the staging database. Student sign-in, practice saving and Jr.MCWC custom papers worked, but on Jio it was about 3 times slower than Vercel, and about a third of the measured requests went over the free plan's processor limit. Results and what is untested: `docs/CLOUDFLARE.md`.
+- Documents only. Guide `docs/guides/basics/21-releases-and-migrations.md` updated.
+
+### Session: 2026-12-23 (Cloudflare test copy)
+
+#### Summary
+- New `cloudflare/` folder: the same pages and `api/` functions on Cloudflare Workers, as a trial. Vercel, the live database and the domain are unchanged, and no existing code was edited. How it works, how to deploy and what differs: `docs/CLOUDFLARE.md`.
+- It refuses the live Supabase project and has no scheduled jobs, so backups and reports cannot run twice.
+- A new file in `api/` must also be added to `cloudflare/worker.js`.
+- Tests: `tests/cloudflare.test.js`. Guide: `docs/guides/basics/21-releases-and-migrations.md`. No page changed and no migration.
+
 ### Session: 2026-12-23 (Centre page: auto-pause off/on for heads)
 
 #### Summary

@@ -31,6 +31,9 @@ Most migrations also have a matching file in `supabase/rollbacks/` that takes th
 
 `docs/ROLLBACK.md` has the details.
 
+## The Cloudflare test copy
+The folder `cloudflare/` can put a second copy of the site on Cloudflare, a different hosting company, to try it out. It is **not** the live site. It uses the practice (staging) database, refuses the live one, and runs no automatic jobs. In the December 2026 trial, sign-in and practice worked, but it was slower than the live site on the one Jio connection we measured. `docs/CLOUDFLARE.md` has the details.
+
 ## Before a release
 ```
 node --test tests/*.test.js

@@ -1,0 +1,23 @@
+{
+  // Trendz Tracker test copy. No scheduled jobs on purpose: Vercel keeps running the nightly
+  // backup and the weekly report, and a second copy would send them twice.
+  "name": "trendz-tracker-test",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../dist-cloudflare",
+    "binding": "ASSETS",
+    // Keep addresses ending in .html, as on Vercel.
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/api/*"]
+  },
+  "vars": {
+    // Switches off the preview-only database proxy, as on the live site.
+    "VERCEL_ENV": "production"
+  },
+  // Run the server code close to the database in Mumbai.
+  "placement": { "region": "aws:ap-south-1" },
+  "observability": { "enabled": true }
+}
