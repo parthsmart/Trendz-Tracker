@@ -47,10 +47,63 @@ test('a null answer in the bundle is an answer, not a missing part', async () =>
 
 test('everything falls back when the bundle fails (migration 75 missing)', async () => {
   resetHomeBundle();
-  const c = client({ data: null, error: { code: 'PGRST202' } });
+  const c = client({ data: null, error: { code: 'PGRST202' }, status: 404 });
   await startHomeBundle(c);
   assert.equal((await c.rpc('my_duels')).data, 'live:my_duels');
   assert.equal(await takeHomeRows('results'), null);
+});
+
+/** A client whose bundle answers come from a list, one per try, and waits that only get noted. */
+function busyClient(answers) {
+  const c = client(null);
+  const plain = c.rpc;
+  c.waits = [];
+  c.pause = async (ms) => { c.waits.push(ms); };
+  c.rpc = async (name, args) => {
+    const other = await plain(name, args);
+    if (name !== 'student_home_bundle') return other;
+    const next = answers.shift();
+    if (next instanceof Error) throw next;
+    return next;
+  };
+  return c;
+}
+const TIMEOUT = { data: null, error: { code: '57014' }, status: 500 };
+
+test('a busy database is asked for the bundle once more, after a random wait', async () => {
+  for (const first of [TIMEOUT, { data: null, error: { code: 'PGRST003' }, status: 504 }, { data: null, error: { message: 'Failed to fetch' }, status: 0 }, new Error('network')]) {
+    resetHomeBundle();
+    const c = busyClient([first, { data: { my_duels: [1], 'table:results': [] }, error: null, status: 200 }]);
+    await startHomeBundle(c, { pause: c.pause });
+    assert.deepEqual((await c.rpc('my_duels')).data, [1]);
+    assert.deepEqual(await takeHomeRows('results'), []);
+    assert.deepEqual(c.calls, ['student_home_bundle', 'student_home_bundle']);
+    assert.equal(c.waits.length, 1);
+    assert.ok(c.waits[0] >= 500 && c.waits[0] <= 2000);
+  }
+});
+
+test('after two busy answers each card waits its own random moment, then asks', async () => {
+  resetHomeBundle();
+  const c = busyClient([TIMEOUT, TIMEOUT]);
+  await startHomeBundle(c, { pause: c.pause });
+  const [duels, rows] = await Promise.all([c.rpc('my_duels'), takeHomeRows('results')]);
+  assert.equal(duels.data, 'live:my_duels');
+  assert.equal(rows, null);
+  assert.deepEqual(c.calls, ['student_home_bundle', 'student_home_bundle', 'my_duels']);
+  assert.equal(c.waits.length, 3);
+  assert.ok(c.waits.slice(1).every((ms) => ms >= 0 && ms <= 3000));
+  await c.rpc('my_duels');
+  assert.equal(c.waits.length, 3, 'a later click asks at once');
+});
+
+test('a refusal is not tried again and nobody waits', async () => {
+  resetHomeBundle();
+  const c = busyClient([{ data: null, error: { code: 'PGRST202' }, status: 404 }]);
+  await startHomeBundle(c, { pause: c.pause });
+  assert.equal((await c.rpc('my_duels')).data, 'live:my_duels');
+  assert.deepEqual(c.calls, ['student_home_bundle', 'my_duels']);
+  assert.deepEqual(c.waits, []);
 });
 
 test('table rows are handed out once', async () => {

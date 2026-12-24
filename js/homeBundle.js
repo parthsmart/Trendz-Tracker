@@ -9,6 +9,10 @@
  * `supabase.rpc('<name>')` for each bundled name take its answer from the bundle. The
  * second call for the same name (a refresh after a click) goes to the database as usual,
  * and so does everything when the bundle fails, a part is missing, or it is too old.
+ *
+ * When the bundle fails because the database is too busy, about 25 requests at once would
+ * make it worse. So the page first tries the bundle once more after a short random wait,
+ * and if that fails too, the cards ask at random moments over a few seconds.
  */
 
 /** Bundled functions, with the only arguments the bundle was built for. */
@@ -37,7 +41,47 @@ const BUNDLED = {
 /** An answer older than this is not used: the card asks again. */
 export const BUNDLE_MAX_AGE_MS = 20 * 1000;
 
-let active = null; // { parts: Promise<object|null>, at, taken: Set }
+/** Wait before the second try, in ms: random, so that many pages don't come back together. */
+const RETRY_WAIT_MS = [500, 2000];
+/** After two busy answers, the cards' own requests are spread over this time. */
+const SPREAD_MS = 3000;
+
+let active = null; // { parts: Promise<object|null>, at, taken: Set, busy: boolean, pause: Function }
+
+const pauseFor = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** True when the database was too busy or out of reach, not when it said no (sign-in, missing function). */
+function isBusy({ error, status }) {
+  if (!error) return false;
+  return !status || status === 408 || status === 429 || status >= 500;
+}
+
+async function askBundle(realRpc) {
+  try {
+    const { data, error, status } = await realRpc('student_home_bundle');
+    if (!error && data && typeof data === 'object') return { parts: data, busy: false };
+    return { parts: null, busy: isBusy({ error, status }) };
+  } catch {
+    return { parts: null, busy: true };
+  }
+}
+
+/** The bundle's parts, or null after a failure. Notes on `state` whether the database was busy. */
+async function loadParts(realRpc, state) {
+  let answer = await askBundle(realRpc);
+  if (answer.busy) {
+    const [least, most] = RETRY_WAIT_MS;
+    await state.pause(least + Math.random() * (most - least));
+    answer = await askBundle(realRpc);
+  }
+  state.busy = answer.busy;
+  return answer.parts;
+}
+
+/** Before a card asks for itself: a random wait when the database is busy, otherwise none. */
+async function beforeOwnRequest(state) {
+  if (state.busy) await state.pause(Math.random() * SPREAD_MS);
+}
 
 function sameArgs(a, b) {
   const x = a || {};
@@ -54,9 +98,10 @@ function canTake(name) {
  * Starts the bundle and serves the first call of each bundled function from it.
  * Call once, before the page's cards load. Does nothing when nobody is signed in.
  * @param {{ rpc: Function, auth: { getSession: Function } }} supabase
+ * @param {{ pause?: (ms: number) => Promise<void> }} [options] tests pass their own wait
  * @returns {Promise<boolean>} true when a bundle was started
  */
-export async function startHomeBundle(supabase) {
+export async function startHomeBundle(supabase, { pause = pauseFor } = {}) {
   if (!supabase?.rpc || !supabase.auth?.getSession || active) return false;
   let me = null;
   try {
@@ -67,16 +112,19 @@ export async function startHomeBundle(supabase) {
   if (!me || active) return false;
 
   const realRpc = supabase.rpc.bind(supabase);
-  const parts = Promise.resolve(realRpc('student_home_bundle'))
-    .then(({ data, error }) => (!error && data && typeof data === 'object' ? data : null))
-    .catch(() => null);
-  active = { parts, at: Date.now(), taken: new Set() };
+  const state = { parts: null, at: Date.now(), taken: new Set(), busy: false, pause };
+  state.parts = loadParts(realRpc, state);
+  active = state;
 
   supabase.rpc = (name, args, options) => {
     const expected = Object.hasOwn(BUNDLED, name) ? BUNDLED[name] : null;
     if (!expected || options || !canTake(name) || !sameArgs(args, expected(me))) return realRpc(name, args, options);
     active.taken.add(name);
-    return parts.then((all) => (all && name in all ? { data: all[name], error: null } : realRpc(name, args)));
+    return state.parts.then(async (all) => {
+      if (all && name in all) return { data: all[name], error: null };
+      await beforeOwnRequest(state);
+      return realRpc(name, args);
+    });
   };
   return true;
 }
@@ -88,9 +136,12 @@ export async function startHomeBundle(supabase) {
 export async function takeHomeRows(table) {
   const key = `table:${table}`;
   if (!canTake(key)) return null;
-  active.taken.add(key);
-  const all = await active.parts;
-  return Array.isArray(all?.[key]) ? all[key] : null;
+  const state = active;
+  state.taken.add(key);
+  const all = await state.parts;
+  if (Array.isArray(all?.[key])) return all[key];
+  await beforeOwnRequest(state);
+  return null;
 }
 
 /** Tests only. */
