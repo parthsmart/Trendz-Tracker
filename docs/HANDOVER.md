@@ -9,6 +9,12 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-24 (Cloudflare test copy: online results)
+
+#### Summary
+- The copy ran online against the staging database. Student sign-in, practice saving and Jr.MCWC custom papers worked, but on Jio it was about 3 times slower than Vercel, and most measured requests went over the free plan's processor limit. Results and what is untested: `docs/CLOUDFLARE.md`.
+- Documents only. Guide `docs/guides/basics/21-releases-and-migrations.md` updated.
+
 ### Session: 2026-12-23 (Cloudflare test copy)
 
 #### Summary

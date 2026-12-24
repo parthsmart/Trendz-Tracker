@@ -26,3 +26,10 @@ To remove the copy: `npx wrangler@4 delete -c cloudflare/wrangler.jsonc`.
 - **Jr.MCWC workbook sync (`/api/jmcwc-drive-sync`)** saves files in a folder on the server. Cloudflare has no such folder, so it fails there.
 - **Free plan:** 10 ms of processor time and 50 outside calls per request. Heavier requests (reports, Jr.MCWC papers, backups) may need the paid plan. Check the real figures in the Cloudflare dashboard.
 - **Before a real move:** scheduled jobs, email and Google keys, the live database, the Supabase sign-in addresses, the domain, and the fixed `trendz-tracker.vercel.app` addresses in the public pages and fee emails.
+
+## Trial results (2026-12-24)
+Measured on the online copy with the staging database, from one computer on Jio in India.
+- **Speed:** the home page file took 1.09 s from Cloudflare and 0.31 s from Vercel (middle of 10 loads). Jio sent the traffic through Marseille instead of Mumbai. Airtel and other phones were not measured.
+- **Processor time:** 7 of 10 recorded signed-in requests used 13 to 29 ms, over the free plan's 10 ms. None was stopped, but Cloudflare may stop such requests, so a real move should use the paid plan.
+- **Worked:** student sign-in and home, saving a Basics round and an Elements round, starting Memoriad rounds, creating and marking a custom Jr.MCWC paper, and the Progress and Weekly Test pages.
+- **Not tested online:** taking a weekly test, teacher and owner pages, live duels, photo uploads, emails, the Google backup, and the install/offline feature.
