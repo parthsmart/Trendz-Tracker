@@ -55,66 +55,65 @@
 .gr-card h2 { margin: 0; font-size: 1.15rem; }
 .gr-card h3 { margin: 20px 0 4px; font-size: 1rem; }
 .gr-note { margin: 4px 0 14px; font-size: 14px; color: var(--text-muted); }
-.gr-wd, .gr-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.gr-wd { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: center; }
-.gr-cal { list-style: none; margin: 0; padding: 0; }
-.gr-day { min-height: 54px; padding: 5px 7px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 1.1; background: var(--bg-surface-subtle); color: var(--text-muted); }
-.gr-day b { align-self: flex-end; font-size: 15px; }
-.gr-day.s1 { background: #DBEAFE; color: #1E3A8A; }
-.gr-day.s2 { background: #93C5FD; color: #172554; }
-.gr-day.s3 { background: #2563EB; color: #fff; }
-.gr-day.s4 { background: #1E40AF; color: #fff; }
-.gr-day.is-ahead { background: none; border: 1px dashed var(--border-hairline); }
-.gr-day.is-today { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--text-main); }
-.gr-list { list-style: none; margin: 0; padding: 0; }
-.gr-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--border-hairline); }
-.gr-list li:first-child { border-top: 0; }
-.gr-n { font-weight: 600; color: var(--text-main); }
-.gr-n small, .gr-c small { font-weight: 400; font-size: 13px; color: var(--text-muted); }
-.gr-c { color: var(--text-muted); }
-.gr-c b { font-size: 1.1rem; color: var(--color-success-text); }
-.gr-list .btn { min-height: 44px; }
+/* Practice calendar: one column a week, one square a day */
+.gr-wide { margin-bottom: var(--space-5); }
+.gr-choose [hidden] { display: none; }
+.gr-choose { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 12px 16px; }
+.gr-choose label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-main); }
+.gr-choose select { min-height: 48px; font-size: 1rem; }
+.gr-choose p { grid-column: 1 / -1; margin: 0; }
+.gr-heat { display: flex; gap: 4px; }
+.gr-w { flex: 1 1 0; min-width: 0; max-width: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; }
+.gr-w > span { height: 18px; font-size: 12px; white-space: nowrap; color: var(--text-muted); }
+.gr-w > i { aspect-ratio: 1; border-radius: 4px; cursor: pointer; }
+.gr-wn { flex: 0 0 30px; grid-template-rows: 18px repeat(7, minmax(0, 1fr)); align-content: stretch; }
+.gr-wn b { display: flex; align-items: center; font-size: 12px; font-weight: 400; line-height: 1; color: var(--text-muted); }
+.gr-heat .s0, .gr-legend .s0 { background: #E8EDF3; }
+.gr-heat .s1, .gr-legend .s1 { background: #A7F3C0; }
+.gr-heat .s2, .gr-legend .s2 { background: #4ADE80; }
+.gr-heat .s3, .gr-legend .s3 { background: #16A34A; }
+.gr-heat .s4, .gr-legend .s4 { background: #14532D; }
+.gr-heat .is-ahead { cursor: default; }
+.gr-heat .is-today { box-shadow: 0 0 0 2px var(--text-main); }
+.gr-heat .is-picked { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px #2563EB; }
+.gr-heat-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-top: 12px; }
+.gr-picked { margin: 0; min-height: 24px; font-weight: 600; color: var(--text-main); }
+.gr-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-muted); }
+.gr-legend li { display: flex; align-items: center; gap: 6px; }
+.gr-legend i { width: 14px; height: 14px; border-radius: 3px; }
+/* Score graph: light = most attempted, dark in front = most correct */
+.gr-score { display: flex; gap: 8px; margin-top: 14px; }
+.gr-axis { flex: none; height: 220px; margin-top: 24px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 12px; line-height: 0; color: var(--text-muted); }
+.gr-score ol { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.gr-score li { flex: 1 1 0; min-width: 0; max-width: 72px; text-align: center; }
+.gr-x { display: block; margin-top: 6px; font-size: 12px; line-height: 1.25; color: var(--text-muted); }
+.gr-plot { display: block; position: relative; height: 220px; margin-top: 24px; border-bottom: 1px solid var(--text-muted); }
+.gr-plot { max-width: 44px; margin-inline: auto; }
+.gr-plot i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 4px 4px 0 0; font-style: normal; }
+.gr-plot b { position: absolute; left: 0; right: 0; font-size: 14px; line-height: 20px; }
+.is-tried { background: #93C5FD; }
+.is-right { background: #1D4ED8; }
+.gr-plot .is-tried b { bottom: 100%; color: var(--text-main); }
+.gr-plot .is-right b { top: 2px; color: #fff; }
 .gr-empty { margin: 0; font-size: 14px; color: var(--text-muted); }
 .gr-big { margin: 10px 0 8px; font-size: 1.1rem; color: var(--text-muted); }
 .gr-big b { font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--text-main); }
-.gr-bar { height: 14px; border-radius: 7px; background: #DBEAFE; overflow: hidden; }
-.gr-bar i { display: block; height: 100%; min-width: 6px; border-radius: 7px; background: #2563EB; }
-.is-reached .gr-bar i { background: var(--color-success); }
 .gr-say { margin: 12px 0 0; font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
-.gr-aim { margin: 2px 0 14px; color: var(--text-muted); }
-.gr-dots { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 420px; text-align: center; font-size: 13px; color: var(--text-muted); }
-.gr-dots li { position: relative; }
-.gr-dots i { display: grid; place-items: center; width: 30px; height: 30px; margin: 4px auto 0; border-radius: 50%; border: 2px solid var(--border-subtle); font-style: normal; font-weight: 700; }
-.gr-dots .is-done i { background: #2563EB; border-color: #2563EB; color: #fff; }
-.gr-dots .is-today { font-weight: 700; color: var(--text-main); }
-.gr-dots .is-today:not(.is-done) i { border-color: #2563EB; }
-.gr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.gr-weeks { position: relative; }
-.gr-weeks ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
-.gr-weeks li { flex: 1 1 0; min-width: 0; max-width: 90px; text-align: center; }
-.gr-col { display: flex; flex-direction: column; justify-content: flex-end; height: 200px; padding-top: 24px; box-sizing: border-box; border-bottom: 1px solid var(--border-subtle); }
-.gr-col b { flex: none; font-size: 14px; line-height: 22px; color: var(--text-main); }
-.gr-col i { display: block; flex: none; border-radius: 4px 4px 0 0; background: #93C5FD; }
-.gr-weeks .is-now i { background: #2563EB; }
-.gr-x { display: block; margin-top: 6px; font-size: 12px; line-height: 1.25; color: var(--text-muted); }
-.gr-weeks .is-now .gr-x { font-weight: 700; color: var(--text-main); }
-.gr-line { position: absolute; left: 0; right: 0; top: 24px; height: 175px; pointer-events: none; }
-.gr-line i { position: absolute; left: 0; right: 0; border-top: 2px dashed #64748B; }
+.gr-foot { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .gr-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.gr-pick select { min-height: 44px; min-width: 150px; }
-.gr-fig { margin: 0 0 8px; }
-.gr-fig figcaption { font-size: 14px; font-weight: 600; color: var(--text-main); }
-.gr-fig svg { display: block; max-width: 100%; }
-.gr-fig text { font-size: 12px; fill: var(--text-muted); }
-.gr-fig .gr-val { font-size: 14px; font-weight: 700; fill: var(--text-main); }
-.gr-grid { stroke: var(--border-hairline); stroke-width: 1; }
-.gr-path { fill: none; stroke: #2563EB; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.gr-dot { fill: #2563EB; stroke: var(--bg-surface); stroke-width: 2; }
 .gr-more { margin-bottom: var(--space-5); padding: 0; }
 .gr-more summary { min-height: 48px; padding: 14px 20px; font-weight: 600; cursor: pointer; }
-.gr-more .sp-week { border: 0; border-top: 1px solid var(--border-hairline); border-radius: 0; }
 @media (max-width: 900px) { .gr-row { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 480px) { .gr-card { padding: 16px 14px; } .gr-wd, .gr-cal { gap: 4px; } .gr-day { padding: 4px 5px; min-height: 48px; } .gr-day b { font-size: 13px; } }
+@media (max-width: 640px) {
+  .gr-card { padding: 16px 14px; }
+  .gr-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gr-heat { gap: 3px; }
+  .gr-w { gap: 3px; }
+  .gr-heat .gr-w:not(.gr-wn):nth-last-child(n + 16) { display: none; } /* the last 15 weeks */
+  .gr-score li:nth-last-child(n + 8) { display: none; } /* the last 7 bars */
+  .gr-pick .segmented-control { width: 100%; }
+  .gr-pick .segmented-btn { flex: 1; min-height: 44px; }
+}
 
 /* ---------- My XP title row with the league pill ---------- */
 .xp-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; }
@@ -199,13 +198,6 @@
 .cu-pill.done { background: #DEF7EC; color: #03543F; }
 
 /* ---------- Score Sheet & Progress: sheet on top, chart + "This week" tabs below ---------- */
-.sp-week { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--bg-surface); overflow: hidden; }
-.sp-week-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 12px 0; width: auto !important; }
-.sp-week-tabs .segmented-btn { flex: 1 1 auto; }
-.sp-week > .sp-week-pane { border: 0; border-radius: 0; box-shadow: none; margin: 0; flex: 1; }
-.sp-week > .sp-week-pane[hidden] { display: none; }
-.sp-week .card-header { padding: 12px 16px 4px !important; border-bottom: 0; }
-.sp-week .card-body { padding: 8px 16px 16px !important; }
 .sp-resources { margin-bottom: var(--space-5); }
 
 /* Compact score sheet: score and time on one line, tighter rows */

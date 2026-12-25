@@ -1,9 +1,8 @@
 /**
  * Trendz Tracker - Progress page controller (js/progress.js)
  *
- * How the student is growing (js/progressGrowth.js), then attendance and this week by
- * section (Basics, Flash Anzan, Elements, Memoriad), the Jr.MCWC score sheet for
- * students who have rounds, and learning resources. This used to be the
+ * Practice of one category and type at a time (js/progressGrowth.js), with the Jr.MCWC score
+ * sheet as one more category for students who have rounds, then attendance and resources. This used to be the
  * "Score Sheet & Progress" view on the student home; it is reached from the
  * "Progress" tile in Practice & More.
  *
@@ -12,22 +11,18 @@
  */
 
 import { requireAuth } from './guard.js';
-import { mountSkillPanel } from './skillPanel.js';
-import { isSupabaseConfigured } from './config.js';
 import './infoTooltip.js';
 import { fetchStudentDashboardData, fetchStudentScoreSheetData } from './dashboardData.js';
 import {
-  renderBasicsThisWeek,
-  renderFlashThisWeek,
   renderResources,
   renderAttendanceCard,
   setupScoreSheetController,
 } from './dashboardComponents.js';
-import { renderElementsCard } from './elementsCard.js';
-import { renderMemoriadCard } from './memoriadCard.js';
-import { renderGrowth } from './progressGrowth.js';
+import { CALENDAR_WEEKS, renderGrowth } from './progressGrowth.js';
+import { fetchPracticeHistory } from './practiceHistory.js';
+import { addDaysYMD } from './periods.js';
+import { getISTDateString } from './stats.js';
 
-/** Six weeks of the busiest student's practice is about 600 rows in each table. */
 const ROW_LIMIT = 1000;
 
 function renderHeaderUser(profile) {
@@ -44,60 +39,34 @@ function renderHeaderUser(profile) {
   });
 }
 
-/** One "This week" card with a tab per section (Basics, Flash, ...). */
-function setupProgressWeekTabs() {
-  const tabs = document.querySelectorAll('[data-week-tab]');
-  const panes = document.querySelectorAll('[data-week-pane]');
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-week-tab');
-      tabs.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      panes.forEach((pane) => {
-        pane.hidden = pane.getAttribute('data-week-pane') !== key;
-      });
-    });
-  });
-}
-
 async function initProgressPage() {
   const profile = await requireAuth(['student']);
   if (!profile) return;
   const studentId = profile.id;
 
   renderHeaderUser(profile);
-  setupProgressWeekTabs();
   const growth = document.getElementById('growth-container');
-  mountSkillPanel(document.getElementById('skill-panel'), { studentId, level: profile.level, viewer: profile, canDrill: true });
 
   try {
-    const [data, scoreSheetData] = await Promise.all([
-      fetchStudentDashboardData(studentId, { includeScoreSheet: false, activityLimit: ROW_LIMIT }),
+    const [data, scoreSheetData, history] = await Promise.all([
+      fetchStudentDashboardData(studentId, { includeScoreSheet: false, activityLimit: 1 }),
       fetchStudentScoreSheetData(studentId, { resultsLimit: ROW_LIMIT }),
+      fetchPracticeHistory(studentId, addDaysYMD(getISTDateString(new Date()), -7 * CALENDAR_WEEKS)),
     ]);
 
-    // null means the read failed; an empty list means no practice yet.
-    if (!scoreSheetData.allResults && isSupabaseConfigured()) throw new Error('Practice results did not load');
+    // Without the category names Basics would look as if it was never practised.
+    if (history.results.length && !data.categories.length) throw new Error('Categories did not load');
+    renderGrowth(growth, {
+      ...history,
+      categories: data.categories,
+      todayIST: data.todayIST,
+      sheetCard: scoreSheetData.studentRounds?.length ? document.getElementById('score-sheet-card') : null,
+    });
 
     const fullResults =
       Array.isArray(scoreSheetData.allResults) && scoreSheetData.allResults.length > 0
         ? scoreSheetData.allResults
         : data.results;
-
-    renderGrowth(growth, {
-      results: fullResults,
-      activityResults: data.activityResults,
-      categories: data.categories,
-      streak: data.streak,
-      todayIST: data.todayIST,
-      limit: ROW_LIMIT,
-    });
-
-    const sheetCard = document.getElementById('score-sheet-card');
-    if (sheetCard) sheetCard.hidden = !scoreSheetData.studentRounds?.length;
 
     // Score sheet with series selector, 5-round pagination and sticky column
     setupScoreSheetController({
@@ -106,25 +75,6 @@ async function initProgressPage() {
       roundSeries: scoreSheetData.roundSeries,
       categorySeries: scoreSheetData.categorySeries,
       studentRounds: scoreSheetData.studentRounds,
-    });
-
-    renderBasicsThisWeek(fullResults, data.categories, data.todayIST);
-    renderFlashThisWeek(data.activityResults, data.todayIST);
-
-    await renderElementsCard({
-      studentId,
-      containerId: 'elements-week-container',
-      isReadOnly: false,
-      todayIST: data.todayIST,
-      preloadedResults: data.activityResults,
-    });
-
-    await renderMemoriadCard({
-      studentId,
-      containerId: 'memoriad-week-container',
-      isReadOnly: false,
-      todayIST: data.todayIST,
-      preloadedResults: data.activityResults,
     });
 
     renderAttendanceCard(data.attendance, 'attendance-card-container');

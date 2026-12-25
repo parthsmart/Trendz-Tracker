@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Progress - Trendz Tracker</title>
-    <meta name="description" content="See how your practice is growing and what to work on next." />
+    <meta name="description" content="Pick a category and a type to see your rounds and scores." />
     
     <!-- Design tokens & unified styles -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -55,99 +55,15 @@
 
           <div class="pg-head">
             <h1>Progress</h1>
-            <p>See how your practice is growing and what to work on next.</p>
+            <p>Pick a category and a type to see your rounds and scores.</p>
           </div>
 
           <div id="student-pane-progress" class="pg-page">
-            <!-- Weekly goal, best numbers, weekly charts, one skill at a time, what to practise next (js/progressGrowth.js) -->
+            <!-- Category and type dropdowns, rounds, green calendar, score graph (js/progressGrowth.js) -->
             <div id="growth-container" aria-live="polite">
               <div class="loading-state">Loading your progress...</div>
             </div>
-            <section class="card" data-skill-card hidden style="margin-bottom: var(--space-5); padding: var(--space-4) var(--space-5);" aria-labelledby="skills-heading">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3);">
-                <h2 id="skills-heading" style="margin:0;font-size:var(--text-lg);">Skills: what is strong, what to practise</h2>
-                <a class="btn btn-primary btn-sm" data-feature="weak_spot_drills" href="/pages/skills.html">Fix my weak spots</a>
-              </div>
-              <div id="skill-panel"></div>
-            </section>
-            <!-- Section by section, closed until asked for -->
-            <details class="card gr-more">
-              <summary>Attendance and this week in detail</summary>
-              <section class="sp-week" aria-label="This week by section">
-                <div class="sp-week-tabs segmented-control" role="tablist" aria-label="This week by section">
-                  <button type="button" class="segmented-btn active" data-week-tab="basics-week-heading" role="tab" aria-selected="true">Basics</button>
-                  <button type="button" class="segmented-btn" data-week-tab="flash-week-heading" role="tab" aria-selected="false">Flash Anzan</button>
-                  <button type="button" class="segmented-btn" data-week-tab="elements-week-heading" role="tab" aria-selected="false">Elements</button>
-                  <button type="button" class="segmented-btn" data-week-tab="memoriad-week-heading" role="tab" aria-selected="false">Memoriad</button>
-                  <button type="button" class="segmented-btn" data-week-tab="attendance-heading" role="tab" aria-selected="false">Attendance</button>
-                </div>
-                <section class="card sp-week-pane" data-week-pane="basics-week-heading" role="tabpanel" aria-labelledby="basics-week-heading">
-                  <div class="card-header" style="padding: var(--space-4) var(--space-5);">
-                    <h2 id="basics-week-heading" class="card-title" style="font-size: var(--text-base);">
-                      Basics (This Week)
-                    </h2>
-                  </div>
-                  <div class="card-body" style="padding: var(--space-4) var(--space-5);">
-                    <div id="basics-week-container">
-                      <div class="loading-state">Loading basics summary...</div>
-                    </div>
-                  </div>
-                </section>
-                <section class="card sp-week-pane" data-week-pane="flash-week-heading" hidden role="tabpanel" aria-labelledby="flash-week-heading">
-                  <div class="card-header" style="padding: var(--space-4) var(--space-5);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                      <h2 id="flash-week-heading" class="card-title" style="font-size: var(--text-base);">
-                        Flash Anzan (This Week)
-                      </h2>
-                      <a href="/pages/flash.html" style="font-size: var(--text-xs); font-weight: 600; color: var(--color-primary); text-decoration: none;">
-                        Practice &rarr;
-                      </a>
-                    </div>
-                  </div>
-                  <div class="card-body" style="padding: var(--space-4) var(--space-5);">
-                    <div id="flash-week-container">
-                      <div class="loading-state">Loading Flash Anzan summary...</div>
-                    </div>
-                  </div>
-                </section>
-                <section class="card sp-week-pane" data-week-pane="elements-week-heading" hidden role="tabpanel" aria-labelledby="elements-week-heading">
-                  <div class="card-header" style="padding: var(--space-4) var(--space-5);">
-                    <h2 id="elements-week-heading" class="card-title" style="font-size: var(--text-base);">
-                      Elements (This Week)
-                    </h2>
-                  </div>
-                  <div class="card-body" style="padding: var(--space-4) var(--space-5);">
-                    <div id="elements-week-container">
-                      <div class="loading-state">Loading Elements drills summary...</div>
-                    </div>
-                  </div>
-                </section>
-                <section class="card sp-week-pane" data-week-pane="memoriad-week-heading" hidden role="tabpanel" aria-labelledby="memoriad-week-heading">
-                  <div class="card-header" style="padding: var(--space-4) var(--space-5);">
-                    <h2 id="memoriad-week-heading" class="card-title" style="font-size: var(--text-base);">
-                      Memoriad (This Week)
-                    </h2>
-                  </div>
-                  <div class="card-body" style="padding: var(--space-4) var(--space-5);">
-                    <div id="memoriad-week-container">
-                      <div class="loading-state">Loading Memoriad practice summary...</div>
-                    </div>
-                  </div>
-                </section>
-                <section class="card sp-week-pane" data-week-pane="attendance-heading" hidden role="tabpanel" aria-labelledby="attendance-heading">
-                  <div class="card-header" style="padding: var(--space-4) var(--space-5);">
-                    <h2 id="attendance-heading" class="card-title" style="font-size: var(--text-base);">
-                      Attendance
-                    </h2>
-                  </div>
-                  <div class="card-body" id="attendance-card-container" style="padding: var(--space-4) var(--space-5);">
-                    <div class="loading-state">Loading attendance summary...</div>
-                  </div>
-                </section>
-              </section>
-            </details>
-
-            <!-- Jr.MCWC score sheet, shown only when the student has rounds -->
+            <!-- Jr.MCWC score sheet, shown when Jr.MCWC is picked as the category -->
             <section class="card sp-sheet" id="score-sheet-card" hidden style="margin-bottom: var(--space-5); padding: 0; overflow: hidden;" aria-labelledby="sheet-heading">
               <div style="padding: var(--space-4) var(--space-5); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); border-bottom: 1px solid var(--border-hairline);">
                 <div>
@@ -175,6 +91,13 @@
                 <div class="loading-state" style="padding: var(--space-6);">Loading competition score table...</div>
               </div>
             </section>
+
+            <details class="card gr-more">
+              <summary>Attendance</summary>
+              <div class="card-body" id="attendance-card-container" style="padding: var(--space-4) var(--space-5);">
+                <div class="loading-state">Loading attendance summary...</div>
+              </div>
+            </details>
 
               <!-- Learning Resources -->
               <section class="card sp-resources" style="margin-bottom: var(--space-5);" aria-labelledby="resources-heading">
