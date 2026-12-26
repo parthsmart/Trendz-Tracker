@@ -110,7 +110,7 @@
             </div>
 
             <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-5);">
-              <!-- Time Mode Selector: 30 seconds, 1 minute, 2 minutes, 5 minutes, Unlimited (stopwatch) -->
+              <!-- Time Mode Selector: 30 seconds, 1 minute, 2 minutes, 5 minutes -->
               <div>
                 <label class="form-label" style="margin-bottom: var(--space-2); display: block;">
                   Choose Time Mode
@@ -153,14 +153,6 @@
                   >
                     5 minutes
                   </button>
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-time-mode"
-                    data-mode="unlimited"
-                    data-seconds=""
-                  >
-                    Unlimited (stopwatch)
-                  </button>
                 </div>
               </div>
 
@@ -186,7 +178,7 @@
                   </div>
                 </div>
 
-                <!-- Student's Best Result for Category & Chosen Mode (timed vs unlimited) -->
+                <!-- Student's Best Result for Category (timed rounds) -->
                 <div
                   style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-4);"
                 >
@@ -258,7 +250,7 @@
                   </div>
                 </div>
 
-                <!-- Timer / Stopwatch + Finish Button -->
+                <!-- Timer + Finish Button -->
                 <div style="display: flex; align-items: center; gap: var(--space-3);">
                   <div
                     style="display: inline-flex; align-items: center; gap: 6px; background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline); padding: 6px 12px; border-radius: var(--radius-md);"
@@ -283,7 +275,7 @@
                 </div>
               </div>
 
-              <!-- Countdown Progress Bar (Timed modes only) -->
+              <!-- Countdown Progress Bar -->
               <div
                 id="player-progress-bar-track"
                 style="width: 100%; height: 6px; background: var(--bg-surface-subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-hairline);"
