@@ -19,6 +19,7 @@ export const PRACTICE_MODES = Object.freeze([
   { id: 'student-simple', icon: '🔢', label: 'Simple' },
   { id: 'student-rush', icon: '🏃', label: 'Rush' },
   { id: 'student-abacus', icon: '🧮', label: 'Abacus' },
+  { id: 'student-national', icon: '🏆', label: 'National Competition' },
   { id: 'student-round-scores', icon: '🎯', label: 'Jr.MCWC' },
 ]);
 

@@ -20,6 +20,7 @@ The time limit is checked with a little extra time, so an honest child on a weak
 | Basics online, Elements, Memoriad, Flash, weekly tests, online Jr.MCWC, live duels | Server or database | Yes, except weekly tests |
 | Rush | Browser at once, then the server again | Yes, the server's number |
 | Simple | Browser | No |
+| National Competition practice | Browser | No |
 | Calling Rounds, Abacus | Browser | Not saved |
 | Scores typed from paper | The student types them | Only after a teacher verifies |
 

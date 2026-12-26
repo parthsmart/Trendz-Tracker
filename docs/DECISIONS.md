@@ -1020,3 +1020,11 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 ### ADR (2026-12-23): Top levels never auto-paused; per-student auto-pause switch (migration 78)
 - **Context**: Parth asked that Master, Grandmaster and Graduate students are never paused for not practising, and that teachers or anyone above can switch the auto-pause off for one student.
 - **Choice**: the level rule lives in `auto_pause_exempt_level()` and is read from `profiles.level` at run time, so a student who moves up to Master is exempt from that night. The per-student switch is a column on `student_activity_state` set through `set_student_auto_pause()`, with the same permission check as activating a student (`can_set_student_active`). Top-level students already paused for inactivity were switched back on by the migration; staff deactivations were left alone.
+
+### ADR-050: National Competition practice reuses the Simple scores table (migration 80)
+- **Date**: 2026-12-26
+- **Context**: Parth asked for a practice mode with the National Competition papers of every level, an Excel look, and no "skipped is wrong" rule.
+- **Choice**: Questions are made in the browser from the set number. Scores go into `simple_practice_results` with `nat_*` keys, `set_no` and `skipped`, through their own function. `total` holds answered questions, so no report can turn a blank into a mistake.
+- **Why not a new table**: the activity checks (auto-pause, practice pulse) and the backup already read this one.
+- **Trade-off**: marked in the browser, so no XP and no leaderboard.
+- **Not chosen**: copying the printed sheets. Their counts differ from the breakup, and the repository is public.

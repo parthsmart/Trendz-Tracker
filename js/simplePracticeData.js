@@ -7,7 +7,7 @@
  * In demo mode the scores live in localStorage.
  */
 
-import { validateSimpleEntry } from './simplePractice.js';
+import { SIMPLE_ACTIVITY_KEYS, validateSimpleEntry } from './simplePractice.js';
 import { cachedTodayIst } from './rpcCache.js';
 
 export const DEMO_SIMPLE_STORAGE_KEY = 'trendz_demo_simple_practice_v1';
@@ -56,6 +56,7 @@ export async function listSimpleResults(studentId, { supabase = null, isDemo = f
     .from('simple_practice_results')
     .select('id, student_id, activity_key, source, correct, total, time_seconds, practiced_on, created_at')
     .eq('student_id', studentId)
+    .in('activity_key', SIMPLE_ACTIVITY_KEYS) // the table also holds National Competition scores
     .order('created_at', { ascending: false })
     .limit(SIMPLE_HISTORY_LIMIT);
   if (error) throw new Error(error.message || 'Could not load your Simple scores.');

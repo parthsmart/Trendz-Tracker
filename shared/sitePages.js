@@ -20,6 +20,7 @@ export const SITE_PAGES = Object.freeze({
   '/pages/memoriad-play.html': 'Memoriad round',
   '/pages/oral-rounds.html': 'Calling rounds',
   '/pages/simple.html': 'Simple practice',
+  '/pages/national.html': 'National Competition practice',
   '/pages/rush.html': 'Rush',
   '/pages/abacus.html': 'Abacus',
   '/pages/skills.html': 'Weak spots',

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>National Competition - Trendz Tracker</title>
+    <meta name="description" content="National Competition practice papers for every abacus level, in an Excel-style sheet." />
+
+    <!-- Design tokens & unified styles -->
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/nationalSheet.css" />
+    <script src="/theme-boot.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563EB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Trendz Tracker" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar Contract: 3-Zone Navigation -->
+      <header class="app-header">
+        <div class="container header-inner">
+          <!-- Zone 1: Wordmark & Brand -->
+          <a href="/pages/student.html" class="brand-zone">
+            <span class="brand-icon" aria-hidden="true">🧮</span>
+            <span>Trendz Tracker</span>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle Navigation" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Zone 2: Navigation Links -->
+          <nav class="nav-zone" id="student-nav-zone" aria-label="Student Primary Navigation"></nav>
+
+          <!-- Zone 3: User Details & Logout Action -->
+          <div class="actions-zone">
+            <div class="meta-row" style="font-size: var(--text-xs); display: none;" id="user-pill-container">
+              <span id="header-user-name" style="font-weight: 600; color: var(--text-main);">Student</span>
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <span id="header-user-code" class="num" style="color: var(--text-muted);">STU</span>
+            </div>
+            <button type="button" id="btn-header-logout" class="btn btn-outline btn-sm">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Page Content -->
+      <main class="main-content">
+        <div class="container nat-wrap">
+          <div id="config-banner-placeholder"></div>
+          <header class="nat-hero">
+            <h1>National Competition</h1>
+            <p class="nat-dim" id="nat-lede">Practise the competition papers for your level.</p>
+          </header>
+          <p class="nat-dim" id="nat-loading">Loading…</p>
+
+          <div id="nat-main" hidden>
+            <section class="card nat-card nat-resume" id="nat-resume" hidden>
+              <p id="nat-resume-text"></p>
+              <button type="button" class="btn btn-primary" id="nat-continue">Continue</button>
+            </section>
+
+            <section class="card nat-card" aria-label="Choose a sheet">
+              <div class="nat-field" id="nat-level-field" hidden>
+                <h2 class="nat-h2">Level</h2>
+                <div class="nat-seg" id="nat-levels"></div>
+              </div>
+              <div class="nat-field">
+                <h2 class="nat-h2">Paper</h2>
+                <div class="nat-papers" id="nat-papers"></div>
+              </div>
+              <div class="nat-field">
+                <h2 class="nat-h2">Set</h2>
+                <div class="nat-sets" id="nat-sets"></div>
+              </div>
+              <div class="nat-field">
+                <h2 class="nat-h2">Time</h2>
+                <div class="nat-seg" id="nat-limits"></div>
+              </div>
+              <p class="nat-dim">Leave a question blank if you want to skip it. Only wrong answers count as wrong.</p>
+              <button type="button" class="btn btn-primary nat-go" id="nat-start">Open the sheet</button>
+            </section>
+
+            <section class="card nat-card" aria-labelledby="nat-history-title">
+              <h2 class="nat-h2" id="nat-history-title">Your sheets</h2>
+              <div class="nat-history" id="nat-history"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- The sheet: a full-screen window that looks like Excel -->
+    <div class="xl" id="xl" role="dialog" aria-modal="true" aria-labelledby="xl-name" hidden>
+      <div class="xl-bar">
+        <span class="xl-logo" aria-hidden="true">X</span>
+        <span class="xl-name" id="xl-name"></span>
+        <span class="xl-clock num" id="xl-clock" role="timer">0:00</span>
+        <button type="button" class="xl-finish" id="xl-finish">Finish</button>
+        <button type="button" class="xl-close" id="xl-close" aria-label="Close the sheet">✕</button>
+      </div>
+      <div class="xl-formula-row">
+        <span class="xl-ref num" id="xl-ref">A1</span>
+        <span class="xl-fx" aria-hidden="true">fx</span>
+        <span class="xl-formula num" id="xl-formula"></span>
+      </div>
+      <p class="xl-save" id="xl-save" role="status" hidden></p>
+      <div class="xl-scroll" id="xl-scroll"><div id="xl-grid"></div></div>
+      <div class="xl-tabbar">
+        <button type="button" id="xl-prev" aria-label="Previous sheet">◀</button>
+        <button type="button" id="xl-next" aria-label="Next sheet">▶</button>
+        <div class="xl-tabs" id="xl-tabs" role="tablist" aria-label="Sheets"></div>
+      </div>
+      <div class="xl-status">
+        <span class="xl-mode" id="xl-mode">Ready</span>
+        <span class="num" id="xl-count"></span>
+        <span class="xl-zoomer">
+          <button type="button" id="xl-zoom-out" aria-label="Zoom out">−</button>
+          <span class="num" id="xl-zoom">100%</span>
+          <button type="button" id="xl-zoom-in" aria-label="Zoom in">+</button>
+        </span>
+      </div>
+    </div>
+
+    <dialog class="nat-dialog" id="xl-ask" aria-labelledby="xl-ask-title">
+      <h2 class="nat-h2" id="xl-ask-title">Finish this sheet?</h2>
+      <p id="xl-ask-text"></p>
+      <div class="nat-actions">
+        <button type="button" class="btn btn-outline" id="xl-ask-no">Keep working</button>
+        <button type="button" class="btn btn-primary" id="xl-ask-yes">Finish</button>
+      </div>
+    </dialog>
+    <dialog class="nat-dialog" id="nat-replace" aria-labelledby="nat-replace-title">
+      <h2 class="nat-h2" id="nat-replace-title">Start a new sheet?</h2>
+      <p>Your unfinished sheet will be deleted.</p>
+      <div class="nat-actions">
+        <button type="button" class="btn btn-outline" id="nat-replace-no">Go back</button>
+        <button type="button" class="btn btn-primary" id="nat-replace-yes">Start new</button>
+      </div>
+    </dialog>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="/js/nationalPracticePage.js"></script>
+  </body>
+</html>
