@@ -43,6 +43,7 @@ Friendly competition. There are several boards so that different children can sh
 | `leaderboard_group_size` | Size of the group, used for bands |
 
 ## Good to know
+- The switch `leaderboard` in [Feature switches](../owner/feature-switches.md) closes this page for students and staff.
 - Staff can hide one student from all boards. They still appear in live duels.
 - Teachers and heads appear only on the Streak board, with a label.
 - The formulas are in [Leaderboards and points](../basics/11-leaderboards-and-points.md).

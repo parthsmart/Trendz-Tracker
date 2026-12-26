@@ -36,6 +36,7 @@ The regular test set by the teacher. It shows tests that are open now, coming up
 | `weekly_test_practice_standing` | Where a practice run would have stood |
 
 ## Good to know
+- When the switch `weekly_tests` is off ([Feature switches](../owner/feature-switches.md)), this page and its reminders are hidden and no section can be started. A section already open can still be handed in. Staff keep their page.
 - Test times are in India time.
 - Test results do not count towards daily to-dos.
 - If the internet really failed during a section, a teacher can reset that try on their [Weekly tests](../teacher/weekly-tests.md) page.

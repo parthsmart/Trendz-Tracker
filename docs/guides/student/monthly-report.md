@@ -25,6 +25,7 @@ One page about one month that a parent can read, print or get on WhatsApp.
 | `pages/report.html` | Only a redirect, kept for old links |
 
 ## Good to know
+- The switch `monthly_report` in [Feature switches](../owner/feature-switches.md) closes this page for students and staff.
 - The current month is still filling up, so its numbers change every day.
 - Excused absences are left out of the attendance percentage.
 

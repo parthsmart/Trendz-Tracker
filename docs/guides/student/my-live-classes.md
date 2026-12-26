@@ -22,6 +22,7 @@ The meeting link is not in the list. The server gives it only when you press Joi
 | `api/live-class.js`, `api/_liveClass.js` | Join and status |
 
 ## Good to know
+- The owner can turn live classes off, or on for picked students and centres only: switch `live_classes` in [Feature switches](../owner/feature-switches.md). When it is off, the page says "coming soon" and its links and home card are gone.
 - If a class is missing, check its audience on the teacher's [Live classes](../teacher/live-classes.md) page first.
 - All times are India time.
 

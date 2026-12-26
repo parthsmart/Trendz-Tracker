@@ -31,6 +31,7 @@ Set a piece of work with a due date, for the whole class or for some students, a
 | `homework_auto_credit` | Finds matching practice |
 
 ## Good to know
+- The switch `homework` in [Feature switches](../owner/feature-switches.md) hides homework from students and this page from staff, and stops new homework. What was set is kept.
 - Switch: `homework_auto` (default in the code: only the owner). While it is off, tell students to start from the homework card.
 - "All students" means all students assigned to you.
 

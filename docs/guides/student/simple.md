@@ -31,6 +31,7 @@ Gentle practice for beginners: small sums that need no abacus formula, multiplic
 | `simple_practice_log`, `simple_practice_delete` | Add or remove your own entry |
 
 ## Good to know
+- The switch `simple_practice` in [Feature switches](../owner/feature-switches.md) hides this page. Saved scores are kept.
 - The table also holds [National Competition](national.md) scores under their own keys. This page shows only its own.
 - Simple practice does count as practice for the "has this student been active?" check, though not for XP.
 - To add an activity, change both `js/simplePractice.js` and the allowed list in the database function, which needs a migration.

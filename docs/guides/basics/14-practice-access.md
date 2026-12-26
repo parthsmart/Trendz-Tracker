@@ -23,7 +23,7 @@ Compare the two possible mistakes. If someone forgets a rule, a child sees too m
 | | Who it is for | Set by |
 |---|---|---|
 | **Practice access** | A level or a student | Teachers, owners |
-| **Feature switch** | Everybody at once | Owner |
+| **Feature switch** | Everybody at once, or picked students and centres (Beta) | Owner |
 | **Teacher permission** | One teacher | Heads, owners |
 
 ## A common surprise

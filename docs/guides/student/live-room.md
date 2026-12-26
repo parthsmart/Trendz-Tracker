@@ -23,6 +23,7 @@ The class itself, inside our site, with nothing else on the screen.
 | `api/_liveClass.js` | Checks and gets the pass |
 
 ## Good to know
+- When the switch `live_classes` is off for a person ([Feature switches](../owner/feature-switches.md)), the server refuses to let them join, also from an old link.
 - The browser will ask to use the microphone and camera. If the person said no, it must be changed in the browser's own settings.
 - Zoom classes do not use this room.
 - If the room is empty or shows an error, check whether the provider is working before looking at our code.
