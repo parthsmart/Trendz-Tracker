@@ -1028,3 +1028,11 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Why not a new table**: the activity checks (auto-pause, practice pulse) and the backup already read this one.
 - **Trade-off**: marked in the browser, so no XP and no leaderboard.
 - **Not chosen**: copying the printed sheets. Their counts differ from the breakup, and the repository is public.
+
+### ADR-051: Daily tasks for ticked levels or students, and own tasks for the top levels (migration 81)
+- **Date**: 2026-12-26
+- **Context**: Parth asked that the admin can tick specific levels or students for a daily task, so tasks fit ability, and that Master, Grandmaster and Graduate students choose their own to-dos next to what teachers give.
+- **Choice (levels)**: a `levels` column on `daily_tasks`, answered by `is_daily_task_recipient()`. Every reader of tasks (plan, streak, read rule, practice access) already asks that function. Levels stay levels, so new students of a level get the task. Only owners and directors save levels, because a teacher may give tasks only to assigned students.
+- **Choice (own tasks)**: a separate table, `student_own_tasks`. Own tasks never count for the streak and their links carry no task ID, so they cannot open a mode that practice access closes. No free text: the title comes from the activity. At most 10 open.
+- **Not chosen**: own tasks as rows in `daily_tasks`. They would enter the streak rule and the staff list.
+- **Fixed on the way**: an owner's edit of a teacher's task gave it to all students.

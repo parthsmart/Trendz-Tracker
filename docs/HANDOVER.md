@@ -9,6 +9,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-26 (Daily tasks by level or student, own tasks)
+
+#### Summary
+- Daily To-Do form: "Who gets this task?" with a tickbox menu of levels and students (`js/audiencePicker.js`). Owners and directors tick whole levels, students or both. Teachers tick only their own students.
+- Graduate, Master and Grandmaster students add their own tasks in My Day (`js/ownTasks.js`). They never touch the streak. Switch `own_tasks`, on for everyone.
+- Migration `81_task_audience_own_tasks.sql` (rollback in `supabase/rollbacks/`). **Apply before releasing the website**: the page and `api/_dailyTasks.js` read the new `levels` column. It edits one line of the live `flash_start()` in place and stops if that line is not there.
+- Fixed: an owner's edit of a teacher's task gave it to all students.
+- Tests: see `docs/TESTING.md`. Guides: `teacher/todos.md`, `student/student.md`, `basics/09-streaks-todos-shields.md`. ADR-051.
+
 ### Session: 2026-12-26 (National Competition practice)
 
 #### Summary

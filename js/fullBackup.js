@@ -20,7 +20,7 @@ import { buildXlsx, readXlsx, XLSX_MAX_ROWS, XLSX_MAX_SHEET_NAME } from './xlsx.
 export const FULL_BACKUP_FORMAT_VERSION = 1;
 
 /** Latest migration file in supabase/migrations (kept in sync by tests/fullBackup.test.js). */
-export const FULL_BACKUP_SCHEMA_VERSION = '80_national_practice';
+export const FULL_BACKUP_SCHEMA_VERSION = '81_task_audience_own_tasks';
 
 export const FULL_BACKUP_PAGE_SIZE = 1000;
 
@@ -145,6 +145,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'student_activity_state',
   'student_blocks',
   'student_messages',
+  'student_own_tasks',
   'student_practice_access',
   'student_preferences',
   'student_badges',
