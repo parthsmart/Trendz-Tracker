@@ -17,7 +17,7 @@ BEGIN;
 
 INSERT INTO public.feature_flags (key, label, group_name, description, state, sort_order) VALUES
   ('national_practice', 'National Competition practice', 'Practice',
-   'Competition papers for every level in an Excel-style sheet. Blank answers are not counted as wrong.', 'owner_only', 56)
+   'Competition papers for every level, laid out like the printed paper, 4 minutes each. Blank answers are not counted as wrong.', 'owner_only', 56)
 ON CONFLICT (key) DO UPDATE
   SET label = EXCLUDED.label, group_name = EXCLUDED.group_name,
       description = EXCLUDED.description, sort_order = EXCLUDED.sort_order;
@@ -104,8 +104,8 @@ BEGIN
   IF p_correct IS NULL OR p_correct < 0 OR p_correct > p_answered THEN
     RAISE EXCEPTION 'Correct must be between 0 and the number of answers.';
   END IF;
-  IF p_time_seconds IS NULL OR p_time_seconds < 0 OR p_time_seconds > 14400 THEN
-    RAISE EXCEPTION 'Time must be between 0 seconds and 4 hours.';
+  IF p_time_seconds IS NULL OR p_time_seconds < 0 OR p_time_seconds > 240 THEN
+    RAISE EXCEPTION 'Time must be between 0 and 4 minutes.';
   END IF;
   IF (SELECT count(*) FROM public.simple_practice_results
        WHERE student_id = v_uid AND created_at > now() - interval '1 hour') >= 120 THEN

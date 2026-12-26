@@ -1023,7 +1023,7 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 
 ### ADR-050: National Competition practice reuses the Simple scores table (migration 80)
 - **Date**: 2026-12-26
-- **Context**: Parth asked for a practice mode with the National Competition papers of every level, an Excel look, and no "skipped is wrong" rule.
+- **Context**: Parth asked for a practice mode with the National Competition papers of every level, the look of the printed paper, 4 minutes per paper, and no "skipped is wrong" rule.
 - **Choice**: Questions are made in the browser from the set number. Scores go into `simple_practice_results` with `nat_*` keys, `set_no` and `skipped`, through their own function. `total` holds answered questions, so no report can turn a blank into a mistake.
 - **Why not a new table**: the activity checks (auto-pause, practice pulse) and the backup already read this one.
 - **Trade-off**: marked in the browser, so no XP and no leaderboard.

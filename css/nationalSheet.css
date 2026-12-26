@@ -1,4 +1,4 @@
-/* National Competition practice (pages/national.html): the chooser and the Excel-style sheet. */
+/* National Competition practice (pages/national.html): the chooser and the printed paper. */
 
 /* ------------------------------------------------------------------ chooser */
 .nat-wrap { max-width: 860px; padding-bottom: var(--space-10); }
@@ -7,7 +7,6 @@
 .nat-card { margin-top: var(--space-4); padding: var(--space-5); }
 .nat-h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
 .nat-field { margin-bottom: var(--space-6); }
-.nat-resume:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 
 .nat-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .nat-papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-3); }
@@ -39,123 +38,121 @@
 .nat-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .nat-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
 
-/* ---------------------------------------------------------------- the sheet
-   A spreadsheet stays white in the dark theme too, like the printed paper. */
-body.xl-open { overflow: hidden; }
+/* ---------------------------------------------------------------- the paper
+   White paper on a desk, black ink, blue pen for answers, red pen for marks.
+   It stays white in the dark theme too. */
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/kalam-700-latin.woff2') format('woff2'); }
 
-.xl {
-  --xl-green: #217346;
-  --xl-line: #d4d4d4;
-  --xl-head: #e9ecef;
-  --xl-no: #f8cba0;
+body.np-open { overflow: hidden; }
+/* The owner's "Preview" chip must not cover the questions. */
+body.np-open #tt-feature-preview-chip { display: none; }
+
+.np {
+  --ink: #111;
+  --np-no: #f8cba0;
+  --pen: #1a3fa8;
+  --red: #c4161c;
+  --hand: 'Kalam', 'Segoe Print', cursive;
   position: fixed;
   inset: 0;
   z-index: 150;
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  background: #fff;
-  color: #1f1f1f;
+  background: #d9d6cf;
+  color: var(--ink);
   color-scheme: light;
-  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
 }
-.xl[hidden] { display: none; }
-.xl button { font: inherit; cursor: pointer; }
-.xl button:focus-visible { outline: 2px solid #0b57d0; outline-offset: -2px; }
+.np[hidden] { display: none; }
 
-.xl-bar { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 10px; background: var(--xl-green); color: #fff; }
-.xl-logo { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 3px; background: #fff; color: var(--xl-green); font-weight: 800; }
-.xl-name { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-.xl-clock { min-width: 52px; font-size: 18px; font-weight: 700; text-align: right; }
-.xl-clock.is-low { padding: 0 6px; border-radius: 3px; background: #fff; color: #b3261e; }
-.xl-finish { min-height: 36px; padding: 0 16px; border: 0; border-radius: 3px; background: #fff; color: #185c37; font-weight: 700 !important; }
-.xl-finish[hidden] { display: none; }
-.xl-close { width: 44px; height: 40px; border: 0; background: transparent; color: #fff; font-size: 17px !important; }
+.np-bar { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 14px; background: #fff; border-bottom: 1px solid #b9b5ab; }
+.np-clock { min-width: 62px; font-size: 24px; font-weight: 800; }
+.np-clock.is-low { color: var(--red); }
+.np-name { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.np-count { color: #444; font-size: 15px; white-space: nowrap; }
+.np-close { width: 44px; height: 44px; border: 0; background: transparent; color: #333; font-size: 18px; cursor: pointer; }
 
-.xl-formula-row { display: flex; align-items: stretch; height: 30px; border-bottom: 1px solid var(--xl-line); background: #f3f3f3; font-size: 15px; line-height: 29px; }
-.xl-ref { flex: none; width: 60px; border-right: 1px solid var(--xl-line); background: #fff; text-align: center; }
-.xl-fx { flex: none; width: 34px; color: #666; font-family: Georgia, serif; font-style: italic; text-align: center; }
-.xl-formula { flex: 1; min-width: 0; overflow-x: auto; padding: 0 8px; border-left: 1px solid var(--xl-line); background: #fff; white-space: pre; }
+.np-jump { display: flex; gap: 6px; overflow-x: auto; padding: 6px 14px; background: #fff; border-bottom: 1px solid #b9b5ab; scrollbar-width: thin; }
+.np-jump[hidden] { display: none; }
+.np-jump button { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid #999; border-radius: 6px; background: #fff; color: #222; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.np button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 1px; }
 
-.xl-save { padding: 6px 12px; border-bottom: 1px solid var(--xl-line); background: #e2f0e8; color: #174d2f; font-size: 14px; }
-.xl-save button { min-height: 32px; margin-left: 8px; padding: 0 12px; border: 1px solid var(--xl-green); border-radius: 3px; background: #fff; color: #174d2f; }
+.np-save { padding: 6px 14px; background: #fff; border-bottom: 1px solid #b9b5ab; font-size: 14px; }
+.np-save button { min-height: 36px; margin-left: 8px; padding: 0 12px; border: 1px solid #555; border-radius: 6px; background: #fff; color: #111; cursor: pointer; }
 
-.xl-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; overscroll-behavior: contain; }
+.np-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 14px 60vh; }
+.np-paper { max-width: 1240px; margin: 0 auto; padding: 34px 30px 44px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18); font-family: 'Times New Roman', Tinos, 'Liberation Serif', Times, serif; font-size: 18px; line-height: 1.2; }
+.np-paper.is-grey { --np-no: #cfcfcf; }
+.np-paper.cols-10 { max-width: 860px; }
 
-/* The grid */
-.xl-table { --z: var(--xl-zoom, 1); border-collapse: separate; border-spacing: 0; font-size: calc(17px * var(--z)); }
-.xl-table.is-grey { --xl-no: #cfcfcf; }
-.xl-table th,
-.xl-table td { height: calc(28px * var(--z)); padding: 0 calc(6px * var(--z)); border-right: 1px solid var(--xl-line); border-bottom: 1px solid var(--xl-line); white-space: nowrap; }
-.xl-colhead,
-.xl-rowhead,
-.xl-corner { background: var(--xl-head); color: #444; font-size: calc(13px * var(--z)); font-weight: 400; text-align: center; }
-.xl-colhead,
-.xl-corner { position: sticky; top: 0; z-index: 2; }
-.xl-rowhead,
-.xl-corner { position: sticky; left: 0; z-index: 1; min-width: calc(32px * var(--z)); }
-.xl-corner { z-index: 3; }
-.xl-table th.is-active { background: #cde5d6; color: #0e5c2f; font-weight: 700; }
-.xl-title { font-weight: 700; text-align: center; }
-.xl-meta { font-weight: 700; }
-.xl-right { text-align: right; }
-.xl-table .xl-no { min-width: calc(40px * var(--z)); border-right-color: #555; border-bottom-color: #555; background: var(--xl-no); font-weight: 700; text-align: center; }
-.xl-num { text-align: center; font-variant-numeric: tabular-nums; }
-.is-sum .xl-num,
-.is-sum .xl-no { min-width: calc(72px * var(--z)); }
-.xl-q { min-width: calc(66px * var(--z)); font-variant-numeric: tabular-nums; }
-.xl-table .xl-gap { height: calc(14px * var(--z)); }
+.np-head { border: 1px solid var(--ink); text-align: center; }
+.np-paper p { color: inherit; }
+.np-meta b,
+.np-result td:first-child { white-space: nowrap; }
+.np-title { padding: 6px; border-bottom: 1px solid var(--ink); font-weight: 700; }
+.np-meta { display: grid; grid-template-columns: repeat(4, 1fr); }
+.np-meta p { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 4px 8px; }
+.np-meta p + p { border-left: 1px solid var(--ink); }
+.np-marks { min-width: 48px; color: var(--red); font-family: var(--hand); font-size: 28px; line-height: 1; }
 
-.xl-table .xl-ans { position: relative; min-width: calc(72px * var(--z)); padding: 0; border-right-color: #555; border-bottom-color: #555; }
-.is-sum .xl-ans { height: calc(34px * var(--z)); box-shadow: inset 0 1px #555; }
-.is-list td { height: calc(34px * var(--z)); }
-.is-list.w4 .xl-ans { min-width: calc(62px * var(--z)); }
-.xl-table .xl-rem { min-width: calc(44px * var(--z)) !important; }
-.xl-ans input { display: block; width: 100%; min-width: 0; height: 100%; min-height: calc(33px * var(--z)); padding: 0 4px; border: 0; border-radius: 0; background: transparent; color: #0b3d91; font: inherit; font-size: max(16px, calc(17px * var(--z))); font-weight: 700; text-align: center; }
-.xl-ans input::placeholder { color: #767676; font-weight: 400; }
-.xl-ans { width: calc(72px * var(--z)); }
-.xl-ans input { position: absolute; inset: 0; }
-.xl-rem { width: calc(44px * var(--z)); }
+.np-result { padding: 14px 0 0; }
+.np-result p { margin-bottom: 8px; }
+.np-result table { border-collapse: collapse; }
+.np-result th,
+.np-result td { padding: 3px 14px; border: 1px solid var(--ink); text-align: center; }
+.np-result th { background: var(--np-no); }
 
-/* Excel's green selection box with its little handle */
-.xl-ans:focus-within { z-index: 1; outline: 2px solid var(--xl-green); outline-offset: -1px; }
-.xl-ans:focus-within::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 7px; height: 7px; border: 1px solid #fff; background: var(--xl-green); }
-.xl-ans input:focus { outline: none; }
+.np-block { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; scroll-margin-top: 10px; }
+.np-block + .np-list { margin-top: 0; }
+.np-list + .np-list { border-top: 0; }
+.np-head + .np-list,
+.np-result + .np-list { margin-top: 14px; }
 
-/* After marking */
-.is-correct { background: #c6efce; color: #006100; }
-.is-wrong { background: #ffc7ce; color: #9c0006; }
-.is-blank { background: #f2f2f2; }
-.is-correct input { color: #006100; }
-.is-wrong input { color: #9c0006; text-decoration: line-through; }
-.is-wrong:not(.xl-rem) input { padding-bottom: calc(14px * var(--z)); }
-.xl-fix { position: absolute; right: 0; bottom: 0; left: 0; color: #006100; font-size: calc(13px * var(--z)); font-weight: 700; line-height: 1.1; text-align: center; pointer-events: none; }
+.np-sums th,
+.np-sums td { border: 1px solid var(--ink); text-align: center; }
+.np-sums th { height: 30px; background: var(--np-no); }
+.np-digits td { height: 29px; border-top: 0; border-bottom: 0; }
+.np-answers td { position: relative; height: 38px; }
 
-.is-result td { min-width: calc(78px * var(--z)); }
-.xl-val { font-weight: 700; text-align: center; }
-.xl-big { font-size: calc(24px * var(--z)); color: #185c37; }
+.np-list th { width: 38px; height: 36px; border: 1px solid var(--ink); background: var(--np-no); font-size: 16px; text-align: center; }
+.np-list td { position: relative; border: 1px solid var(--ink); }
+.np-line { display: flex; align-items: center; gap: 6px; height: 100%; padding-left: 10px; white-space: nowrap; }
+.np-tail { min-width: 48px; padding-right: 6px; }
+.np-r { color: #555; font-size: 15px; }
+.np-line input[data-part='r'] { flex: 0 0 34px; }
 
-/* Sheet tabs and status bar */
-.xl-tabbar { display: flex; align-items: stretch; border-top: 1px solid var(--xl-line); background: #f3f3f3; }
-.xl-tabbar > button { flex: none; width: 40px; height: 40px; border: 0; background: transparent; color: #555; font-size: 12px; }
-.xl-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
-.xl-tabs button { flex: none; min-width: 74px; height: 40px; padding: 0 14px; border: 0; border-right: 1px solid var(--xl-line); background: transparent; color: #444; font-size: 15px; }
-.xl-tabs button[aria-selected='true'] { background: #fff; color: #185c37; box-shadow: inset 0 -3px var(--xl-green); font-weight: 700; }
-.xl-status { display: flex; align-items: center; gap: 14px; padding: 0 6px 0 12px; padding-bottom: env(safe-area-inset-bottom); background: var(--xl-green); color: #fff; font-size: 14px; }
-.xl-zoomer { display: flex; align-items: center; margin-left: auto; white-space: nowrap; }
-.xl-zoomer button { width: 40px; height: 32px; border: 0; background: transparent; color: #fff; font-size: 18px; }
+/* Writing on the paper with a blue pen */
+.np-paper input { flex: 1; width: 100%; min-width: 0; height: 36px; padding: 2px 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--pen); caret-color: var(--pen); font-family: var(--hand); font-size: 21px; font-weight: 700; line-height: 1; }
+.np-sums input { display: block; text-align: center; }
+.np-paper input:focus { outline: 2px solid var(--pen); outline-offset: -3px; background: #fff9d6; box-shadow: none; }
 
-/* Empty cells around the paper */
-.xl-table td.xl-x { min-width: calc(72px * var(--z)); }
+/* The teacher's red pen */
+.np-pen { position: absolute; right: 4px; bottom: 0; color: var(--red); font-family: var(--hand); font-size: 18px; font-weight: 700; line-height: 1.1; pointer-events: none; }
+.np-sums .np-pen { right: 1px; font-size: 15px; }
+.np-sums .is-wrong { height: 58px; }
+.np-sums .is-wrong input { height: 34px; margin-bottom: 20px; }
+.np-sums .np-fix { right: 0; left: 0; text-align: center; }
+.np-list .is-correct .np-line { padding-right: 18px; }
+.np-list .is-wrong .np-line { padding-right: 74px; }
+.is-wrong input { text-decoration: line-through; }
 
-@media (max-width: 900px) {
-  .xl-table .xl-x { display: none; }
+@media (max-width: 699px) {
+  .np-bar { gap: 8px; padding-left: 10px; }
+  .np-name { font-size: 13px; white-space: normal; line-height: 1.2; }
+  .np-count { font-size: 13px; }
+  .np-jump { padding: 6px 10px; }
+  .np-scroll { padding: 8px 6px 60vh; }
+  .np-paper { padding: 10px 3px 24px; font-size: 17px; }
+  .np-meta { grid-template-columns: 1fr 1fr; }
+  .np-meta p:nth-child(3) { border-left: 0; }
+  .np-meta p:nth-child(n + 3) { border-top: 1px solid var(--ink); }
+  .np-list th { width: 25px; height: 42px; font-size: 13px; }
+  .np-line { gap: 2px; padding-left: 3px; font-size: 15px; }
+  .np-list .is-wrong .np-line { height: 34px; margin-bottom: 20px; padding-right: 0; }
+  .np-line input[data-part='r'] { flex-basis: 24px; }
+  .np-paper input { padding: 2px 1px 0; font-size: 18px; }
+  .np-tail { min-width: 38px; padding-right: 2px; }
+  .np-r { font-size: 11px; }
+  .np-result th,
+  .np-result td { padding: 3px 7px; }
 }
-
-@media (max-width: 600px) {
-  .xl-name { font-size: 13px; }
-  .xl-mode { display: none; }
-}
-
-/* The owner's "Preview" chip must not cover the cells. */
-body.xl-open #tt-feature-preview-chip { display: none; }

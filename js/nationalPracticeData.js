@@ -5,26 +5,19 @@
  * plus set_no and skipped, and are written only by the national_practice_log RPC
  * (migration 80). `total` is the number of ANSWERED questions, so a blank can never
  * count as wrong. In demo mode the scores live in localStorage.
- *
- * The unfinished sheet (draft) stays on this device only.
  */
-import { NATIONAL_KEYS, getNationalPaper, parseNationalKey } from './nationalPractice.js';
+import { NATIONAL_KEYS, parseNationalKey } from './nationalPractice.js';
 
 export const DEMO_NATIONAL_STORAGE_KEY = 'trendz_demo_national_practice_v1';
-const DRAFT_PREFIX = 'trendz_national_draft_v1_';
 const HISTORY_LIMIT = 200;
 
-function readJson(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || 'null');
-  } catch {
-    return null;
-  }
-}
-
 function demoRows() {
-  const rows = readJson(DEMO_NATIONAL_STORAGE_KEY);
-  return Array.isArray(rows) ? rows : [];
+  try {
+    const rows = JSON.parse(localStorage.getItem(DEMO_NATIONAL_STORAGE_KEY) || '[]');
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Newest first. */
@@ -82,27 +75,4 @@ export function bestNationalBySet(rows) {
     }
   }
   return best;
-}
-
-/* ------------------------------------------------------------ unfinished sheet */
-
-export function readDraft(studentId) {
-  const d = readJson(DRAFT_PREFIX + studentId);
-  return d && getNationalPaper(d.code, d.no) && d.answers && typeof d.answers === 'object' ? d : null;
-}
-
-export function writeDraft(studentId, draft) {
-  try {
-    localStorage.setItem(DRAFT_PREFIX + studentId, JSON.stringify(draft));
-  } catch {
-    // private mode: the round still works, it just cannot be continued later
-  }
-}
-
-export function clearDraft(studentId) {
-  try {
-    localStorage.removeItem(DRAFT_PREFIX + studentId);
-  } catch {
-    // ignore
-  }
 }

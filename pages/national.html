@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>National Competition - Trendz Tracker</title>
-    <meta name="description" content="National Competition practice papers for every abacus level, in an Excel-style sheet." />
+    <meta name="description" content="National Competition practice papers for every abacus level, laid out like the printed paper." />
 
     <!-- Design tokens & unified styles -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -67,12 +67,7 @@
           <p class="nat-dim" id="nat-loading">Loading…</p>
 
           <div id="nat-main" hidden>
-            <section class="card nat-card nat-resume" id="nat-resume" hidden>
-              <p id="nat-resume-text"></p>
-              <button type="button" class="btn btn-primary" id="nat-continue">Continue</button>
-            </section>
-
-            <section class="card nat-card" aria-label="Choose a sheet">
+            <section class="card nat-card" aria-label="Choose a paper">
               <div class="nat-field" id="nat-level-field" hidden>
                 <h2 class="nat-h2">Level</h2>
                 <div class="nat-seg" id="nat-levels"></div>
@@ -85,16 +80,12 @@
                 <h2 class="nat-h2">Set</h2>
                 <div class="nat-sets" id="nat-sets"></div>
               </div>
-              <div class="nat-field">
-                <h2 class="nat-h2">Time</h2>
-                <div class="nat-seg" id="nat-limits"></div>
-              </div>
-              <p class="nat-dim">Leave a question blank if you want to skip it. Only wrong answers count as wrong.</p>
-              <button type="button" class="btn btn-primary nat-go" id="nat-start">Open the sheet</button>
+              <p class="nat-dim">You get 4 minutes. Skip any question you like: a blank is not counted as wrong.</p>
+              <button type="button" class="btn btn-primary nat-go" id="nat-start">Start, 4 minutes</button>
             </section>
 
             <section class="card nat-card" aria-labelledby="nat-history-title">
-              <h2 class="nat-h2" id="nat-history-title">Your sheets</h2>
+              <h2 class="nat-h2" id="nat-history-title">Your papers</h2>
               <div class="nat-history" id="nat-history"></div>
             </section>
           </div>
@@ -102,52 +93,34 @@
       </main>
     </div>
 
-    <!-- The sheet: a full-screen window that looks like Excel -->
-    <div class="xl" id="xl" role="dialog" aria-modal="true" aria-labelledby="xl-name" hidden>
-      <div class="xl-bar">
-        <span class="xl-logo" aria-hidden="true">X</span>
-        <span class="xl-name" id="xl-name"></span>
-        <span class="xl-clock num" id="xl-clock" role="timer">0:00</span>
-        <button type="button" class="xl-finish" id="xl-finish">Finish</button>
-        <button type="button" class="xl-close" id="xl-close" aria-label="Close the sheet">✕</button>
+    <!-- The paper: full screen, all questions on one page -->
+    <div class="np" id="np" role="dialog" aria-modal="true" aria-labelledby="np-name" hidden>
+      <div class="np-bar">
+        <span class="np-clock num" id="np-clock" role="timer">4:00</span>
+        <span class="np-name" id="np-name"></span>
+        <span class="np-count num" id="np-count"></span>
+        <button type="button" class="btn btn-primary" id="np-finish">Finish</button>
+        <button type="button" class="np-close" id="np-close" aria-label="Close the paper">✕</button>
       </div>
-      <div class="xl-formula-row">
-        <span class="xl-ref num" id="xl-ref">A1</span>
-        <span class="xl-fx" aria-hidden="true">fx</span>
-        <span class="xl-formula num" id="xl-formula"></span>
-      </div>
-      <p class="xl-save" id="xl-save" role="status" hidden></p>
-      <div class="xl-scroll" id="xl-scroll"><div id="xl-grid"></div></div>
-      <div class="xl-tabbar">
-        <button type="button" id="xl-prev" aria-label="Previous sheet">◀</button>
-        <button type="button" id="xl-next" aria-label="Next sheet">▶</button>
-        <div class="xl-tabs" id="xl-tabs" role="tablist" aria-label="Sheets"></div>
-      </div>
-      <div class="xl-status">
-        <span class="xl-mode" id="xl-mode">Ready</span>
-        <span class="num" id="xl-count"></span>
-        <span class="xl-zoomer">
-          <button type="button" id="xl-zoom-out" aria-label="Zoom out">−</button>
-          <span class="num" id="xl-zoom">100%</span>
-          <button type="button" id="xl-zoom-in" aria-label="Zoom in">+</button>
-        </span>
-      </div>
+      <div class="np-jump" id="np-jump" role="group" aria-label="Go to"></div>
+      <p class="np-save" id="np-save" role="status" hidden></p>
+      <div class="np-scroll" id="np-scroll"><div id="np-page"></div></div>
     </div>
 
-    <dialog class="nat-dialog" id="xl-ask" aria-labelledby="xl-ask-title">
-      <h2 class="nat-h2" id="xl-ask-title">Finish this sheet?</h2>
-      <p id="xl-ask-text"></p>
+    <dialog class="nat-dialog" id="np-ask" aria-labelledby="np-ask-title">
+      <h2 class="nat-h2" id="np-ask-title">Finish this paper?</h2>
+      <p id="np-ask-text"></p>
       <div class="nat-actions">
-        <button type="button" class="btn btn-outline" id="xl-ask-no">Keep working</button>
-        <button type="button" class="btn btn-primary" id="xl-ask-yes">Finish</button>
+        <button type="button" class="btn btn-outline" id="np-ask-no">Keep working</button>
+        <button type="button" class="btn btn-primary" id="np-ask-yes">Finish</button>
       </div>
     </dialog>
-    <dialog class="nat-dialog" id="nat-replace" aria-labelledby="nat-replace-title">
-      <h2 class="nat-h2" id="nat-replace-title">Start a new sheet?</h2>
-      <p>Your unfinished sheet will be deleted.</p>
+    <dialog class="nat-dialog" id="np-leave" aria-labelledby="np-leave-title">
+      <h2 class="nat-h2" id="np-leave-title">Leave this paper?</h2>
+      <p>Your answers will not be marked or saved.</p>
       <div class="nat-actions">
-        <button type="button" class="btn btn-outline" id="nat-replace-no">Go back</button>
-        <button type="button" class="btn btn-primary" id="nat-replace-yes">Start new</button>
+        <button type="button" class="btn btn-outline" id="np-leave-no">Keep working</button>
+        <button type="button" class="btn btn-primary" id="np-leave-yes">Leave</button>
       </div>
     </dialog>
     <div id="toast-container" class="toast-container" aria-live="polite"></div>

@@ -18,8 +18,8 @@ import { generateSimpleQuestion } from './flashSimple.js';
 
 export const NATIONAL_SET_COUNT = 14;
 
-/** Questions on one page of a paper. Every count in the breakup is a multiple of 20. */
-export const NATIONAL_PAGE_SIZE = 40;
+/** Every paper of every set takes 4 minutes (Parth, 2026-12-26). */
+export const NATIONAL_SECONDS = 240;
 
 const TYPES = {
   // Plus and minus. minus = chance that a row after the first is a minus row.

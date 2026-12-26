@@ -12,7 +12,7 @@
 ### Session: 2026-12-26 (National Competition practice)
 
 #### Summary
-- New page `pages/national.html` (Practice > National Competition): three papers per level with the counts of the institute's 2026 question breakup, sets 1 to 14, in a full-screen sheet that looks like Excel. Graduate and above use the Level 6 papers, KA-2 and KA-3 the Bud papers.
+- New page `pages/national.html` (Practice > National Competition): three papers per level with the counts of the institute's 2026 question breakup, sets 1 to 14, on one long page that looks like the printed paper, 4 minutes per paper (`NATIONAL_SECONDS`). Graduate and above use the Level 6 papers, KA-2 and KA-3 the Bud papers.
 - Blank answers are never counted as wrong. Division asks for quotient and remainder (both chosen by Parth).
 - Migration `80_national_practice.sql` (rollback in `supabase/rollbacks/`): `national_practice_log`, two columns on `simple_practice_results`, switch `national_practice` ("Only me" at first). Apply it before releasing the website: the Simple page works without it, but the new page cannot save.
 - Marked in the browser, so no XP, like Simple. Counts for the auto-pause activity check, not for the streak.

@@ -9,7 +9,7 @@ import { PGlite } from '@electric-sql/pglite';
 import {
   NATIONAL_KEYS,
   NATIONAL_LEVELS,
-  NATIONAL_PAGE_SIZE,
+  NATIONAL_SECONDS,
   NATIONAL_SET_COUNT,
   buildNationalPaper,
   formatNationalAnswer,
@@ -20,7 +20,7 @@ import {
   nationalLevelFor,
   parseNationalKey,
 } from '../js/nationalPractice.js';
-import { pageCount, resultSheetHtml, sheetPageHtml } from '../js/nationalSheet.js';
+import { LIST_ROWS, paperHtml, sectionStarts, sheetLayout } from '../js/nationalSheet.js';
 import { bestNationalBySet } from '../js/nationalPracticeData.js';
 import { SIMPLE_ACTIVITY_KEYS } from '../js/simplePractice.js';
 import { STUDENT_LEVELS } from '../shared/levels.js';
@@ -116,37 +116,45 @@ describe('marking', () => {
   });
 });
 
-describe('sheet', () => {
-  it('shows every question exactly once over the pages', () => {
-    eachPaper((l, p) => {
-      const qs = buildNationalPaper(l.code, p.no, 1);
-      const heading = { paper: `Paper-${p.no}`, title: p.title, level: l.label, set: 1 };
-      const seen = [];
-      for (let page = 1; page <= pageCount(qs); page += 1) {
-        const html = sheetPageHtml(qs, page, { answers: {}, heading });
-        seen.push(...[...html.matchAll(/data-no="(\d+)" data-part="a"/g)].map((m) => Number(m[1])));
-        assert.ok(!/is-(correct|wrong|blank)/.test(html), 'nothing is marked during the round');
-      }
-      assert.deepEqual(seen.sort((a, b) => a - b), qs.map((q) => q.no));
-    });
+describe('paper on screen', () => {
+  const WIDTHS = [375, 820, 1366];
+  const heading = { level: 'Level 4', set: 1 };
+
+  it('has every question exactly once on one page, at every screen width', () => {
+    for (const width of WIDTHS) {
+      eachPaper((l, p) => {
+        const qs = buildNationalPaper(l.code, p.no, 1);
+        const html = paperHtml(p, qs, { answers: {}, layout: sheetLayout(width), heading });
+        const seen = [...html.matchAll(/data-no="(\d+)" data-part="a"/g)].map((m) => Number(m[1]));
+        assert.deepEqual(seen.sort((a, b) => a - b), qs.map((q) => q.no));
+        assert.ok(!/is-(correct|wrong|blank)|np-pen/.test(html), 'nothing is marked while the clock runs');
+      });
+    }
   });
 
-  it('prints one section type per answer block, so rows line up', () => {
-    eachPaper((l, p) => {
-      if (p.no === 1) for (const s of p.sections) assert.equal(s.count % 10, 0);
-      assert.equal(p.total % (NATIONAL_PAGE_SIZE / 2), 0);
-    });
+  it('has whole rows: every section fills the columns of every layout', () => {
+    for (const { perLine, groups } of WIDTHS.map(sheetLayout)) {
+      eachPaper((l, p) => {
+        for (const s of p.sections) assert.equal(s.count % (p.no === 1 ? perLine : LIST_ROWS), 0);
+        assert.ok(groups * LIST_ROWS <= 40);
+      });
+    }
   });
 
-  it('marks the cells after finishing and shows the right answer under a wrong one', () => {
+  it('is marked with a red pen: ticks, the right answer next to a wrong one, nothing on a blank', () => {
+    const paper = getNationalPaper('l4', 3);
     const qs = buildNationalPaper('l4', 3, 1);
     const answers = { 1: { a: String(qs[0].answer), r: String(qs[0].remainder) }, 2: { a: '9999' } };
-    const r = markNationalPaper(qs, answers);
-    const html = sheetPageHtml(qs, 1, { answers, marks: r.marks, heading: { paper: '', title: '', level: '', set: 1 } });
-    assert.match(html, /is-correct/);
-    assert.ok(html.includes(`<small class="xl-fix">${formatNationalAnswer(qs[1])}</small>`));
-    assert.match(html, /1 \/ 40/);
-    assert.match(resultSheetHtml(getNationalPaper('l4', 3), r, { level: 'Level 4', set: 1, time: '1:00' }), /Left blank \(not counted as wrong\)/);
+    const result = markNationalPaper(qs, answers);
+    const html = paperHtml(paper, qs, { answers, layout: sheetLayout(1366), heading, marks: result.marks, result, time: '4:00' });
+    assert.equal(html.match(/✓/g).length, 1);
+    assert.ok(html.includes(`✗ ${formatNationalAnswer(qs[1])}</span>`));
+    assert.equal(html.match(/✗/g).length, 1);
+    assert.match(html, /<b>198<\/b> left blank \(not counted as wrong\)/);
+  });
+
+  it('can jump to each kind of question', () => {
+    assert.deepEqual(sectionStarts(getNationalPaper('l4', 3)), [{ label: '2D ÷ 1D', no: 1 }, { label: '3D ÷ 1D', no: 101 }]);
   });
 
   it('keeps the best score of each set', () => {
@@ -223,7 +231,7 @@ describe('migration 80', () => {
     await assert.rejects(log(STU, 'nat_l6_3', 2, 111, 110, 10), /Correct must be/);
     await assert.rejects(log(STU, 'nat_l6_3', 15, 1, 110, 10), /Set must be/);
     await assert.rejects(log(STU, 'table_2', 1, 1, 110, 10), /Unknown/);
-    await assert.rejects(log(STU, 'nat_l6_3', 2, 1, 110, 10, 20000), /Time must be/);
+    await assert.rejects(log(STU, 'nat_l6_3', 2, 1, 110, 10, NATIONAL_SECONDS + 1), /Time must be/);
   });
 
   it('still accepts every Simple key, and no half-filled competition row', async () => {
