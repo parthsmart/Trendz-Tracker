@@ -58,6 +58,7 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'progress', label: 'Progress', group: 'Practice', default: 'everyone', paths: ['/pages/progress.html'] },
   { key: 'staff_practice', label: 'Staff practice', group: 'Practice', default: 'everyone', paths: [] },
   { key: 'national_practice', label: 'National Competition practice', group: 'Practice', default: 'owner_only', paths: ['/pages/national.html'] },
+  { key: 'own_tasks', label: 'Own daily tasks (top levels)', group: 'Practice', default: 'everyone', paths: [] },
   { key: 'sound_music', label: 'Sound and music', group: 'Comfort', default: 'everyone', paths: [] },
   { key: 'friendly_bands_young_levels', label: 'Friendly leaderboard bands (KA)', group: 'Comfort', default: 'everyone', paths: [] },
   { key: 'dash_live_duels', label: 'Live duels card', group: 'Home blocks', default: 'everyone', paths: [] },

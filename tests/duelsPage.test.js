@@ -202,7 +202,7 @@ describe('page and navigation', () => {
     for (const id of ['play', 'challenge', 'your-turn', 'waiting', 'results', 'dl-people', 'dl-send', 'dl-turn']) {
       assert.ok(html.includes(`id="${id}"`), id);
     }
-    for (const f of ['live_duels', 'ghost_race', 'battle_royale', 'tournaments', 'leagues']) {
+    for (const f of ['live_duels', 'ghost_race', 'battle_royale', 'tournaments']) {
       assert.ok(html.includes(`data-feature="${f}"`), f);
     }
     assert.ok(!/My duels/i.test(html));
@@ -211,7 +211,8 @@ describe('page and navigation', () => {
     assert.match(html, /<details class="card dl-section dl-fold" id="results">/);
   });
 
-  it('the Arena page sends duels to the Duels page', () => {
+  it('the Arena page sends old #duels links to the Duels page', () => {
+    assert.ok(read('js/arena.js').includes("'#duels': '/pages/duels.html'"));
     assert.ok(read('pages/arena.html').includes('href="/pages/duels.html"'));
   });
 

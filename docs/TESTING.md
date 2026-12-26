@@ -1655,5 +1655,5 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 - By hand: open the student home page with the browser's network panel: one `student_home_bundle` request and no repeats of the functions it contains.
 
 - Page speed (2026-12-23): `tests/fastRowRules.test.js` (same rows for admin, teachers and students before and after migration 77; one role check per query), `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, `tests/rpcCache.test.js`.
-
+- Daily tasks by level or student, own tasks (2026-12-26): `tests/taskAudienceOwnTasks.test.js` (migration 81 on PGlite with the real plan function, practice API check, rollback), `tests/audiencePicker.test.js`, `tests/ownTasks.test.js`. Demo mode: ADMIN01 on `/pages/todos.html`; for own tasks give a demo student the level Master on the Students page first.
 - Beta switches (2026-12-26): `tests/betaSwitches.test.js` (who is in a beta, who may change it, rollback, live class API refusal, hidden links). By hand: put Live classes on Beta for one student, then sign in as that student and as another.

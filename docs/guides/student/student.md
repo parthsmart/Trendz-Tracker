@@ -15,6 +15,14 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 4. Practice tiles are drawn once at the start, then again when your [practice access](../basics/14-practice-access.md) is known, so a mode your teacher closed disappears.
 5. Special cards appear only at the right moment: a nudge when you have not practised for some days, and, if their switches are on, a calm night layout (10 pm to 5 am) and a "for parents" card on Sunday evening.
 
+## My own tasks (Graduate, Master and Grandmaster)
+These students also see **+ Add my own task** in My Day. They choose a type, an activity and how many times a day.
+- The task comes back every day until they press **Remove**. They can have up to 10.
+- It is marked "My own" and ticks by itself when matching practice is saved that day.
+- It is extra: the teacher's tasks stay, and own tasks **do not affect the streak**. Otherwise one easy own task could make a streak day.
+- Only activities that are open in the student's [practice access](../basics/14-practice-access.md) are offered.
+- The switch is `own_tasks` (starts on for everyone).
+
 ## Why it works this way
 - **The database works out the streak and the to-do ticks.** If the browser did it, changing the phone's date could repair a broken streak.
 - **One question instead of thirty** saves many trips to the database, which matters most on a slow phone line and when many students arrive together.
@@ -27,6 +35,7 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 | `js/homeBundle.js` | Asks the one big question and hands out the parts |
 | `js/dashboardData.js` | Prepares the main data |
 | `js/studentHome.js` | My Day, tiles, Coming up |
+| `js/ownTasks.js` | The student's own tasks: the form, adding and removing |
 | `js/dashboardComponents.js` | Streak and to-do cards |
 | `js/xpRewards.js`, `js/homeGamify.js` | XP card, daily challenge, stars |
 | `js/liveDuelHome.js`, `js/arenaHome.js`, `js/myClassCard.js` | Duels, league, class cards |
@@ -37,6 +46,7 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 |---|---|
 | `student_home_bundle` | Most of the answers below in one go |
 | `streak_for`, `todo_for` | Streak, today's tasks |
+| `my_own_tasks`, `add_own_task`, `remove_own_task` | The student's own tasks (table `student_own_tasks`) |
 | `results_with_target` (view) | Recent results with the target for each |
 | `my_xp_summary`, `daily_challenge_board`, `star_of_month`, `arena_summary` | Game cards |
 | `my_live_duels`, `live_duel_online_players` | Who can be challenged now |

@@ -165,10 +165,17 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
   - `sort_order`: `INTEGER NOT NULL DEFAULT 0`
   - `active`: `BOOLEAN NOT NULL DEFAULT true`
   - `created_at`: `TIMESTAMPTZ NOT NULL DEFAULT now()`
+  - `levels`: `TEXT[] NULL` (migration 81): the levels ticked for the task, only with `target_scope = 'targeted'`. A student gets a targeted task when named in `daily_task_recipients` or when their current level is in `levels` (`is_daily_task_recipient()`).
 - **Who Reads**: Every authenticated user.
 - **Who Writes**: Administrators only (`is_admin() = true`).
 - **Expected Size**: Small, $\approx 50\text{--}200$ active tasks ($\approx 40\text{ KB}$).
 - **Trade-off**: Nullable `level` enables both institute-wide announcements and level-specific homework assignments.
+
+---
+
+### 6b. Table: `student_own_tasks` (migration 81)
+- Tasks that Graduate, Master and Grandmaster students choose for themselves: `section`, `category_id` or `activity_key`, Flash settings, `required_count`, `removed_at` (removing only hides).
+- RLS: students read their own rows, owners and directors read all. Written only through `add_own_task()` and `remove_own_task()`; `my_own_tasks()` gives today's counts. Not part of `daily_todo_log` or the streak.
 
 ---
 

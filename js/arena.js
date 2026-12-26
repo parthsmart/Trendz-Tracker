@@ -1,9 +1,10 @@
 /**
  * Trendz Tracker - Arena page (js/arena.js)
  *
- * Tabs: League (weekly groups of up to 20; the top of each group moves up), Duels
- * (same seeded 1-minute round for two classmates), Class vs class (average XP per
- * student) and Rewards (spend XP on small prizes collected at the centre).
+ * Tabs: League (weekly groups of up to 20; the top of each group moves up), Class vs
+ * class (average XP per student) and Rewards (small prizes collected at the centre).
+ * Students get Rewards on the Store page only; the tab here is for staff, and for
+ * students while the Store is switched off.
  * Students play; teachers and admins can look at every league; admins run the shop.
  * Every number comes from the database.
  * pages/store.html reuses this file with only its own panel; duels have js/duels.js.
@@ -16,6 +17,7 @@ import { ensureXpStyles, escapeXpHtml as esc } from './xpRewards.js';
 import { ensureAvatarStyles, signAvatarUrls } from './avatars.js';
 import { celebrate, celebrateOnce } from './motion.js';
 import { cue } from './feedback.js';
+import { isHrefHiddenForStudent } from '../shared/featureFlags.js';
 import {
   buildClassVsClassHtml,
   buildLeagueHtml,
@@ -25,7 +27,7 @@ import {
 } from './arenaView.js';
 
 const $ = (id) => document.getElementById(id);
-const ALL_TABS = ['league', 'duels', 'classes', 'rewards'];
+const ALL_TABS = ['league', 'classes', 'rewards'];
 // The Arena page holds every panel; Store (store.html) holds one.
 let TABS = ALL_TABS;
 const state = { viewer: null, isStudent: false, isAdmin: false, loaded: new Set(), period: 'week', staffTier: 1, adminData: null };
@@ -63,7 +65,7 @@ function showTab(tab, { push = true } = {}) {
 }
 
 function loadTab(name) {
-  const loaders = { league: loadLeague, duels: loadDuels, classes: loadClasses, rewards: loadRewards };
+  const loaders = { league: loadLeague, classes: loadClasses, rewards: loadRewards };
   loaders[name]?.().catch((err) => console.warn(`Could not load ${name}:`, err));
 }
 
@@ -90,11 +92,6 @@ async function loadLeague() {
       .join('');
   }
 }
-
-/* -------------------------------------------------------------- Duels */
-
-// Duels live on pages/duels.html (js/duels.js); the Arena tab only links there.
-async function loadDuels() {}
 
 /* ----------------------------------------------------- Class vs class */
 
@@ -244,6 +241,19 @@ async function initArenaPage() {
   ensureAvatarStyles(document);
   TABS = ALL_TABS.filter((t) => $(`panel-${t}`));
   if (!TABS.length) return;
+  const isArena = TABS.length > 1; // Store has one panel
+  const storeOpen = state.isStudent && !isHrefHiddenForStudent('/pages/store.html');
+  // Old links: duels and (for students) rewards have their own pages.
+  const movedTo = () => ({ '#duels': '/pages/duels.html', '#rewards': storeOpen ? '/pages/store.html' : null })[window.location.hash];
+  if (isArena) {
+    if (movedTo()) return window.location.replace(movedTo());
+    if (storeOpen) {
+      TABS = TABS.filter((t) => t !== 'rewards');
+      $('tab-rewards').hidden = true;
+    }
+    // Teachers and owners have no Duels button in their menu, so this is their way in.
+    if (['teacher', 'admin'].includes(viewer.role)) $('ar-staff-duels').hidden = false;
+  }
 
   for (const t of TABS) $(`tab-${t}`)?.addEventListener('click', () => showTab(t));
   $('ar-staff-tiers')?.addEventListener('click', (e) => {
@@ -254,7 +264,12 @@ async function initArenaPage() {
   });
   setupPeriodButtons();
   setupRewardActions();
-  if (TABS.length > 1) window.addEventListener('hashchange', () => showTab(window.location.hash.slice(1), { push: false }));
+  if (isArena) {
+    window.addEventListener('hashchange', () => {
+      if (movedTo()) window.location.replace(movedTo());
+      else showTab(window.location.hash.slice(1), { push: false });
+    });
+  }
   showTab(window.location.hash.slice(1), { push: false });
 }
 

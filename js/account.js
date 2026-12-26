@@ -399,14 +399,9 @@ function renderStaffAccount(p) {
     status.classList.toggle('is-off', !active);
   }
 
+  // Staff reach every page from the menu; the link here is only for students.
   const links = document.getElementById('account-hero-links');
-  if (links) {
-    links.innerHTML = isCentre
-      ? '<a href="/pages/centre.html" class="btn btn-outline btn-sm">🏠 Centre home</a><a href="/pages/centre.html#students" class="btn btn-outline btn-sm">👥 Students</a>'
-      : isAdmin
-      ? '<a href="/pages/admin.html" class="btn btn-outline btn-sm">🏠 Overview</a><a href="/pages/settings.html" class="btn btn-outline btn-sm">⚙️ Settings</a>'
-      : '<a href="/pages/teacher.html" class="btn btn-outline btn-sm">🏠 Overview</a><a href="/pages/live-classes.html" class="btn btn-outline btn-sm">🎥 Live classes</a>';
-  }
+  if (links) links.hidden = true;
 
   setText('account-details-sub', isAdmin ? 'Your sign-in profile' : 'Ask an admin to change these');
   setText('account-detail-name', name);

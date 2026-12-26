@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Arena - Trendz Tracker</title>
-    <meta name="description" content="Weekly leagues, duels, class vs class and rewards on Trendz Tracker." />
+    <meta name="description" content="Weekly leagues, class vs class and rewards on Trendz Tracker." />
 
     <!-- Design tokens & unified styles -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -61,11 +61,10 @@
           <div id="config-banner-placeholder"></div>
           <header class="ar-hero">
             <h1>Arena</h1>
-            <p class="ar-dim">Weekly leagues, class vs class and rewards you can collect at the centre. <a href="/pages/duels.html">Duels ›</a></p>
+            <p class="ar-dim" id="ar-staff-duels" hidden><a href="/pages/duels.html">See student duels ›</a></p>
           </header>
           <nav class="ar-tabs" role="tablist" aria-label="Arena sections">
             <button type="button" role="tab" class="ar-tab" data-tab="league" id="tab-league" aria-controls="panel-league">🏅 League</button>
-            <button type="button" role="tab" class="ar-tab" data-tab="duels" id="tab-duels" aria-controls="panel-duels">⚔️ Duels</button>
             <button type="button" role="tab" class="ar-tab" data-tab="classes" id="tab-classes" aria-controls="panel-classes">🏫 Class vs class</button>
             <button type="button" role="tab" class="ar-tab" data-tab="rewards" id="tab-rewards" aria-controls="panel-rewards">🎁 Rewards</button>
           </nav>
@@ -73,14 +72,6 @@
           <section class="card ar-panel" role="tabpanel" id="panel-league" aria-labelledby="tab-league" hidden>
             <div class="ar-staff-tiers" id="ar-staff-tiers" hidden></div>
             <div id="ar-league"><p class="ar-dim">Loading…</p></div>
-          </section>
-
-          <section class="card ar-panel" role="tabpanel" id="panel-duels" aria-labelledby="tab-duels" hidden>
-            <div class="dl-empty-state">
-              <span aria-hidden="true">⚔️</span>
-              <p><b>Duels have their own page.</b> Challenge classmates and friends, play the duels waiting for you and see your results there.</p>
-            </div>
-            <a class="btn btn-primary btn-sm" href="/pages/duels.html">Open Duels ›</a>
           </section>
 
           <section class="card ar-panel" role="tabpanel" id="panel-classes" aria-labelledby="tab-classes" hidden>

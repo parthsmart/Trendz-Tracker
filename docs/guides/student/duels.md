@@ -5,6 +5,9 @@
 ## What it is for
 Challenge a classmate even if they are not online. You play now, they play later, and the site compares.
 
+## What you see
+"Play now" has the live games: live duel, ghost race, battle royale and tournaments. It is hidden when all four are switched off. Below it you challenge someone, see whose turn it is and read your results.
+
 ## How it works
 1. Choose a person, a practice and a length: 1, 2 or 3 minutes.
 2. If they are online, they can be invited to a [live duel](live-duel.md). If not, a play-later duel is created.

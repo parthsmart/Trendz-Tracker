@@ -146,6 +146,7 @@ export const FULL_BACKUP_KNOWN_TABLES = Object.freeze([
   'student_activity_state',
   'student_blocks',
   'student_messages',
+  'student_own_tasks',
   'student_practice_access',
   'student_preferences',
   'student_badges',
