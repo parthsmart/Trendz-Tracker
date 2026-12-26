@@ -1163,15 +1163,15 @@ This document contains step-by-step test scenarios to verify security boundaries
      - Verify the rule row displays: `"Accuracy at least 90%, at least 40 questions per minute in timed rounds, time at most 2:00 in fixed sets"`.
   3. Log in as Student (`STU101` / `student123`) and open **Basics → Practice online** (`/pages/basics-practice.html`).
   4. On the **Setup** card:
-     - Verify the 5 time mode buttons appear (`30 seconds`, `1 minute` [default], `2 minutes`, `5 minutes`, `Unlimited (stopwatch)`) and are remembered per category in `localStorage`.
-     - Verify the student's target benchmark and personal best for the selected category and mode (`Timed` vs `Unlimited`) are displayed.
+     - Verify the 4 time mode buttons appear (`30 seconds`, `1 minute` [default], `2 minutes`, `5 minutes`) and there is no `Unlimited (stopwatch)` button (removed 2026-12-26).
+     - Verify the student's target benchmark and personal best for the selected category in timed rounds are displayed.
   5. Select **30 seconds** and click **Start Practice**:
      - Verify the countdown clock (`00:30` down to `00:00`) and shrinking progress bar appear at the top along with `"Answered n"`.
      - Answer several questions (`Enter`), skip one (`Space` or `Skip`), and either let the timer reach `00:00` (auto-submits reached questions, excluding the on-screen question) or click **Finish** early and confirm.
   6. On the **Results** card:
      - Verify `Correct / Attempted`, `Accuracy`, `Time used`, `Correct per minute` (1 decimal place), `Attempted per minute` (1 decimal place), the score colour tag (`"n wrong"`), the authoritative target badge (`🎯 Target met` or `⚠️ Below target` from `results_with_target`), `"New personal best"` when beaten, `"This round was saved to your scores."`, the wrong-first review table with **Show all**, and the **Same mode again** / **Change mode** buttons.
   7. Open `/pages/basics.html`, `/pages/student.html`, `/pages/student-detail.html`, and `/pages/review.html`:
-     - Verify rows saved from timed/unlimited practice show the **`Timed`** or **`Unlimited`** chip next to **`Recorded by the site`** and display their speed as `attempted / min`.
+     - Verify rows saved from timed practice show the **`Timed`** chip (old stopwatch rounds keep **`Unlimited`**) next to **`Recorded by the site`** and display their speed as `attempted / min`.
 
 ---
 
