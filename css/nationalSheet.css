@@ -154,5 +154,5 @@ body.np-open #tt-feature-preview-chip { display: none; }
   .np-tail { min-width: 38px; padding-right: 2px; }
   .np-r { font-size: 11px; }
   .np-result th,
-  .np-result td { padding: 3px 7px; }
+  .np-result td { padding: 3px 5px; font-size: 14px; }
 }
