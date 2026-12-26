@@ -38,6 +38,7 @@ Plan, start and look back at online classes.
 | `live_class_recordings` (table) | Recordings |
 
 ## Good to know
+- The switch `live_classes` in [Feature switches](../owner/feature-switches.md) closes this page, the students' pages and joining. A class already under way is not ended, but nobody new can join. In a beta, staff of a picked student's centre can use this page too.
 - This page checks your role with its own code, not the usual guard, so a change to the guard must be checked here too.
 - What students see: [My live classes](../student/my-live-classes.md).
 

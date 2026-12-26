@@ -16,6 +16,7 @@ import { getUserCached } from './_authCache.js';
 import { randomBytes } from 'node:crypto';
 import { normalizeProfileRole } from '../js/roles.js';
 import { getAdminClient, getCallerClient } from './_supabaseAdmin.js';
+import { FEATURE_OFF_MESSAGE, featureAllowedFor } from './_featureFlags.js';
 import { hasSupabaseAdminConfig } from './_configHelper.js';
 import { getTeacherWebinarEmail, normalizeCohostEmail } from './_teacherWebinarEmail.js';
 
@@ -430,6 +431,9 @@ export async function handleLiveClassRequest(req, res, options = {}) {
 
   try {
     const caller = await authenticateCaller(supabase, req);
+    if (!(await featureAllowedFor(supabase, 'live_classes', caller.id))) {
+      return res.status(403).json({ error: FEATURE_OFF_MESSAGE, code: 'feature_off', feature: 'live_classes' });
+    }
     const body = req.body || {};
     const action = body.action || 'get_class_details';
 

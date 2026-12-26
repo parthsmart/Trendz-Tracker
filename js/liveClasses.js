@@ -10,6 +10,7 @@
 
 import { getSupabase } from './supabaseClient.js';
 import { normalizeProfileRole } from './roles.js';
+import { applyFeatureSwitches } from './featureFlags.js';
 import { setupHeaderNavigation } from './headerNav.js';
 import { openModal, closeModal } from './modal.js';
 import { setupModalListeners } from './modal.js';
@@ -557,6 +558,7 @@ export async function initLiveClassesPage() {
       return;
     }
     setupHeaderNavigation(demoProfile);
+    if (!(await applyFeatureSwitches(demoProfile))) return;
     const list = document.querySelector('#view-classes-tab .card-body, #view-classes-tab');
     const loading = [...document.querySelectorAll('#view-classes-tab *')].find((el) => el.children.length === 0 && /Loading live classes/i.test(el.textContent));
     if (loading) loading.textContent = 'Live classes need the live database. They are not available in demo mode.';
@@ -593,6 +595,8 @@ export async function initLiveClassesPage() {
   }
 
   setupHeaderNavigation(profile);
+  // This page has its own sign-in check, so it asks for the feature switches itself.
+  if (!(await applyFeatureSwitches(profile))) return;
   setupModalListeners();
 
   // Setup tab navigation

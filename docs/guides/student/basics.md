@@ -32,6 +32,7 @@ Basics are short speed drills of one kind of sum, for example 1 digit with 4 row
 | `categories`, `basics_thresholds` (tables) | List of drills and the targets for each level |
 
 ## Good to know
+- The switch `basics` in [Feature switches](../owner/feature-switches.md) hides this page. Links from a task, homework or a student's record still open it, so set work can be done.
 - Once a teacher has verified or corrected a score, it is locked and the student cannot change it.
 - Colours: green is all correct, orange is 1 to 10 wrong, cyan is more than 10 wrong. The words are there so that nobody has to rely on colour.
 

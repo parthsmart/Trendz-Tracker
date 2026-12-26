@@ -30,7 +30,7 @@ When you press Delete on a student, the row stays and gets a mark: deleted on th
 | `student_activation_log` | Students switched on or off, and auto-pause turned off or on |
 | `role_audit` | Roles, centres, fees |
 | `teacher_audit_log` | Teachers' permissions and students |
-| `feature_flag_audit` | Switches |
+| `feature_flag_audit` | Switches, and that the people in a beta changed |
 | `fair_play_audit` | Fair play decisions |
 
 They are written by the database, not by the page, so no page can forget to do it.

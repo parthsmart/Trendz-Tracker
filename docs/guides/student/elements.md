@@ -22,6 +22,7 @@ The drill list is in code, not in the database, because each drill needs its own
 | `js/elementsCard.js`, `js/drillStats.js` | Past results |
 
 ## Good to know
+- The switch `elements` in [Feature switches](../owner/feature-switches.md) hides this page. Links from a task, homework or a student's record still open it, so set work can be done.
 - To add a drill, change `js/drillCatalog.js` **and** the maker in `api/_drills.js`. Tests compare the two.
 - Some older comments in the code mention fewer drills than there are now. Trust the catalogue file.
 

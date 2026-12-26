@@ -146,6 +146,8 @@ export function clearProfileCache(
   if (!storage) return;
   try {
     storage.removeItem(PROFILE_CACHE_KEY);
+    // Feature switches can differ per person (beta), so the next person asks again.
+    storage.removeItem('tt:feature-flags:v1');
   } catch {
     // Ignore storage errors
   }

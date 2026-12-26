@@ -6,6 +6,8 @@
  *   isFeatureVisible(key, profile)     synchronous after that
  *   data-feature="key" on any element  hidden while the feature is hidden for the viewer;
  *                                      the owner sees owner-only blocks with a "Preview" tag
+ *                                      and beta blocks with a "Beta" tag
+ * Links to a page of a hidden feature are hidden too, wherever they are.
  *
  * The switches live in public.feature_flags (owner page: /pages/feature-switches.html).
  * They are cached in sessionStorage. For a minute they are used as they are; after that
@@ -22,6 +24,7 @@ import {
   featureInfo,
   featureState,
   hiddenKeys,
+  isAssignedLink,
   isOwnerProfile,
   isPreviewFor,
   isVisibleFor,
@@ -32,6 +35,7 @@ import { isSupabaseConfigured } from './config.js';
 
 const CACHE_KEY = 'tt:feature-flags:v1';
 export const DEMO_KEY = 'tt:demo-feature-flags';
+const DEMO_BETA_KEY = 'tt:demo-feature-beta';
 const FRESH_MS = 60 * 1000;
 /** Older than this, the page waits for the switches again. */
 const USABLE_MS = 30 * 60 * 1000;
@@ -146,7 +150,7 @@ export function lastFeatureRows() {
   return rows;
 }
 
-/** Forget the cache (after the owner changes a switch). */
+/** Forget the cache (after the owner changes a switch, and when the person changes: a beta differs per person). */
 export function clearFeatureCache() {
   try {
     storage('sessionStorage')?.removeItem(CACHE_KEY);
@@ -176,17 +180,19 @@ const cssKey = (k) => String(k).replace(/[^a-z0-9_]/gi, '');
 /** CSS that hides hidden features and tags previews. Exported for tests. */
 export function featureCss(profile, flags = getFeatureFlags()) {
   const hidden = hiddenKeys(profile, flags).map(cssKey);
-  const preview = isOwnerProfile(profile)
-    ? Object.keys(flags).filter((k) => featureState(flags, k) === 'owner_only').map(cssKey)
-    : [];
   let css = '';
   if (hidden.length) {
     css += `${hidden.map((k) => `[data-feature~="${k}"]`).join(',')}{display:none!important}\n`;
+    const links = hidden.flatMap((k) => (featureInfo(k)?.paths || []).flatMap((p) =>
+      // Pages that stay open for set work keep their links with parameters.
+      (featureInfo(k).assigned ? [`a[href="${p}"]`] : [`a[href="${p}"]`, `a[href^="${p}?"]`])));
+    if (links.length) css += `${links.join(',')}{display:none!important}\n`;
   }
-  if (preview.length) {
-    const sel = preview.map((k) => `[data-feature~="${k}"]`);
+  for (const [state, tag] of isOwnerProfile(profile) ? [['owner_only', 'Preview'], ['beta', 'Beta']] : []) {
+    const sel = Object.keys(flags).filter((k) => featureState(flags, k) === state).map((k) => `[data-feature~="${cssKey(k)}"]`);
+    if (!sel.length) continue;
     css += `${sel.join(',')}{position:relative;outline:2px dashed #f59e0b;outline-offset:2px}\n`;
-    css += `${sel.map((s) => `${s}::after`).join(',')}{content:"Preview";position:absolute;top:-9px;right:8px;z-index:3;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;font:700 10px/1.5 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none}\n`;
+    css += `${sel.map((s) => `${s}::after`).join(',')}{content:"${tag}";position:absolute;top:-9px;right:8px;z-index:3;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;font:700 10px/1.5 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none}\n`;
   }
   return css;
 }
@@ -235,8 +241,9 @@ function showPreviewChip(key, doc) {
   const chip = doc.createElement('a');
   chip.id = 'tt-feature-preview-chip';
   chip.href = '/pages/feature-switches.html';
-  chip.title = 'Only you can see this. Change it in Feature switches.';
-  chip.textContent = `Preview · ${featureInfo(key)?.label || key} · owner only`;
+  const beta = featureState(getFeatureFlags(), key) === 'beta';
+  chip.title = `${beta ? 'Only you and the people you picked' : 'Only you'} can see this. Change it in Feature switches.`;
+  chip.textContent = `${beta ? 'Beta' : 'Preview'} · ${featureInfo(key)?.label || key} · ${beta ? 'picked people only' : 'owner only'}`;
   chip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9000;padding:6px 14px;border-radius:999px;background:#f59e0b;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.18)';
   doc.body.appendChild(chip);
 }
@@ -245,9 +252,9 @@ function showPreviewChip(key, doc) {
  * Checks the current page's feature. Returns true when the page may run. When the
  * feature is hidden, the page content is replaced by "Coming soon" and false is returned.
  */
-export function gateCurrentPage(profile, { pathname = globalThis.location?.pathname, doc = globalThis.document } = {}) {
+export function gateCurrentPage(profile, { pathname = globalThis.location?.pathname, search = globalThis.location?.search, doc = globalThis.document } = {}) {
   const key = featureForPath(pathname);
-  if (!key) return true;
+  if (!key || isAssignedLink(key, search)) return true;
   if (isFeatureVisible(key, profile)) {
     if (isFeaturePreview(key, profile)) showPreviewChip(key, doc);
     return true;
@@ -316,6 +323,50 @@ export async function setFeatureState(key, state) {
   if (!supabase) throw new Error('The database is not connected.');
   const { data, error } = await supabase.rpc('feature_flag_set', { p_key: key, p_state: state });
   if (error) throw new Error(error.message || 'Could not save the switch.');
+  clearFeatureCache();
+  return data;
+}
+
+/**
+ * Who is picked for each beta: { key: [{ kind: 'centre' | 'student', id, name, detail }] }.
+ * Returns null when the database does not know betas yet (migration 82).
+ */
+export async function loadBetaPicks() {
+  let list;
+  if (!isSupabaseConfigured()) {
+    try {
+      list = JSON.parse(storage('localStorage')?.getItem(DEMO_BETA_KEY) || '[]');
+    } catch {
+      list = [];
+    }
+  } else {
+    const { getSupabase } = await import('./supabaseClient.js');
+    const supabase = await getSupabase();
+    const { data, error } = (await supabase?.rpc('feature_beta_list')) || { error: true };
+    if (error) return null;
+    list = data || [];
+  }
+  const out = {};
+  for (const { key, ...pick } of list) (out[key] ||= []).push(pick);
+  return out;
+}
+
+/** Replaces who is in the beta of `key` and puts the switch on Beta. */
+export async function setFeatureBeta(key, picks) {
+  if (!isSupabaseConfigured()) {
+    const all = await loadBetaPicks();
+    all[key] = picks;
+    storage('localStorage')?.setItem(DEMO_BETA_KEY, JSON.stringify(
+      Object.entries(all).flatMap(([k, list]) => list.map((p) => ({ key: k, ...p })))
+    ));
+    return setFeatureState(key, 'beta');
+  }
+  const { getSupabase } = await import('./supabaseClient.js');
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('The database is not connected.');
+  const ids = (kind) => picks.filter((p) => p.kind === kind).map((p) => p.id);
+  const { data, error } = await supabase.rpc('feature_beta_set', { p_key: key, p_students: ids('student'), p_centres: ids('centre') });
+  if (error) throw new Error(error.message || 'Could not save the beta.');
   clearFeatureCache();
   return data;
 }

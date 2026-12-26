@@ -69,7 +69,8 @@
           <div class="section-header-row" style="margin-bottom: var(--space-5);">
             <h1 style="margin: 0 0 var(--space-2) 0;">Feature switches</h1>
             <p style="font-size: var(--text-sm); margin: 0; color: var(--text-muted); max-width: 680px;">
-              Pull any page or block that is not ready. <b>Everyone</b> shows it as normal, <b>Only me</b> keeps it for you
+              Pull any page or block that is not ready. <b>Everyone</b> shows it as normal, <b>Beta</b>
+              shows it only to the students and centres you pick, <b>Only me</b> keeps it for you
               with a Preview tag, and <b>Off</b> hides it from everybody. Changes save straight away and reach students within a minute.
             </p>
           </div>
@@ -83,6 +84,37 @@
           </section>
         </div>
       </main>
+    </div>
+
+    <!-- Beta: who tries a feature (js/betaPicker.js) -->
+    <div id="modal-beta" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="beta-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h3 id="beta-title" class="modal-title">Who tries this?</h3>
+            <p class="modal-subtitle">Everybody else sees it as switched off. You always see it.</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-beta" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="beta-error" class="alert alert-error" role="alert" hidden></div>
+          <div class="form-group" role="group" aria-labelledby="beta-centres-h">
+            <span class="form-label" id="beta-centres-h">Centres (all their students and staff)</span>
+            <div id="beta-centres" class="beta-list"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="beta-search">Students</label>
+            <input type="search" id="beta-search" class="form-input" placeholder="Find a student by name or ID" autocomplete="off" />
+            <div id="beta-hits" class="beta-list" aria-live="polite"></div>
+            <div id="beta-chosen" class="beta-chosen" aria-label="Picked students"></div>
+            <p class="form-hint">Teachers and heads of a picked student's centre get it too, so they can help.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="modal-beta">Cancel</button>
+          <button type="button" class="btn btn-primary" id="beta-save">Start beta</button>
+        </div>
+      </div>
     </div>
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>

@@ -30,6 +30,7 @@ The library: links, PDFs, guides and recorded video lessons.
 | `save_resource_atomic` | Saves both parts together |
 
 ## Good to know
+- The switch `resources` in [Feature switches](../owner/feature-switches.md) closes this page for students and staff. Files are kept.
 - If a student sees "access denied" on a file, change the sharing setting in Google Drive. Our site cannot change it.
 - `/api/lectures` is not a file of its own. `vercel.json` points it to the live-class file. The reason is in [How the site fits together](../basics/01-how-the-site-fits-together.md).
 
