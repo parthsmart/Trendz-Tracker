@@ -4,6 +4,9 @@
  * The owner sets each key to one of:
  *   'everyone'   shown to everybody who could see it before
  *   'owner_only' shown only to the owner, with a "Preview" tag
+ *   'beta'       shown to the owner (with a "Beta" tag) and to the students and centres
+ *                the owner picked. Only the owner's browser ever sees this word: for
+ *                everyone else the database answers 'everyone' or 'off' (migration 82)
  *   'off'        hidden from everybody
  *
  * The database (public.feature_flags, migration NN_feature_flags.sql) holds the live
@@ -12,13 +15,21 @@
  * docs/feature-flags.md.
  */
 
-export const FEATURE_STATES = Object.freeze(['everyone', 'owner_only', 'off']);
+export const FEATURE_STATES = Object.freeze(['everyone', 'owner_only', 'beta', 'off']);
 
 /**
  * key: same as the database row. paths: pages that show "Coming soon" when the
  * feature is hidden. Blocks inside pages use data-feature="key" in their markup.
+ * assigned: true keeps the pages open for a link from a task, homework, duel or student
+ * record (see ASSIGNED_PARAMS), so work a teacher has set can still be done.
  */
 export const FEATURE_REGISTRY = Object.freeze([
+  { key: 'live_classes', label: 'Live classes', group: 'Classes', default: 'everyone', paths: ['/pages/my-live-classes.html', '/pages/live-room.html', '/pages/live-classes.html'] },
+  { key: 'homework', label: 'Homework', group: 'Classes', default: 'everyone', paths: ['/pages/homework.html'] },
+  { key: 'weekly_tests', label: 'Weekly tests', group: 'Classes', default: 'everyone', paths: ['/pages/weekly-test.html'] },
+  { key: 'resources', label: 'Resources', group: 'Classes', default: 'everyone', paths: ['/pages/resources.html'] },
+  { key: 'leaderboard', label: 'Leaderboard', group: 'Results', default: 'everyone', paths: ['/pages/leaderboard.html'] },
+  { key: 'monthly_report', label: 'Monthly report', group: 'Results', default: 'everyone', paths: ['/pages/monthly-report.html'] },
   { key: 'live_duels', label: 'Live duels', group: 'Play', default: 'everyone', paths: ['/pages/live-duel.html'] },
   { key: 'ghost_race', label: 'Ghost race', group: 'Play', default: 'everyone', paths: [] },
   { key: 'battle_royale', label: 'Battle royale', group: 'Play', default: 'everyone', paths: [] },
@@ -35,6 +46,11 @@ export const FEATURE_REGISTRY = Object.freeze([
   { key: 'achievement_alerts', label: 'Achievement alerts for staff', group: 'Social', default: 'owner_only', paths: [] },
   { key: 'journey_map', label: 'Journey and mascot', group: 'World', default: 'everyone', paths: ['/pages/journey.html'] },
   { key: 'seasons', label: 'Seasons', group: 'World', default: 'everyone', paths: [] },
+  { key: 'basics', label: 'Basics', group: 'Practice', default: 'everyone', paths: ['/pages/basics.html'], assigned: true },
+  { key: 'flash_anzan', label: 'Flash Anzan', group: 'Practice', default: 'everyone', paths: ['/pages/flash.html'], assigned: true },
+  { key: 'elements', label: 'Elements', group: 'Practice', default: 'everyone', paths: ['/pages/elements.html', '/pages/element-drill.html'], assigned: true },
+  { key: 'simple_practice', label: 'Simple', group: 'Practice', default: 'everyone', paths: ['/pages/simple.html'] },
+  { key: 'jr_mcwc', label: 'Jr.MCWC', group: 'Practice', default: 'everyone', paths: ['/pages/round-scores.html'], assigned: true },
   { key: 'memoriad', label: 'Memoriad', group: 'Practice', default: 'everyone', paths: ['/pages/memoriad.html', '/pages/memoriad-play.html'] },
   { key: 'excel_main_round', label: 'Excel-style Jr.MCWC', group: 'Practice', default: 'everyone', paths: [] },
   { key: 'oral_rounds', label: 'Calling rounds', group: 'Practice', default: 'everyone', paths: ['/pages/oral-rounds.html'] },
@@ -65,6 +81,19 @@ export const FEATURE_REGISTRY = Object.freeze([
 ]);
 
 const BY_KEY = new Map(FEATURE_REGISTRY.map((f) => [f.key, f]));
+
+/** Switches that act on all students at once in the database, so they cannot be in beta. */
+export const NO_BETA_KEYS = Object.freeze(['auto_pause_idle']);
+
+/** Query parameters of links that come from a task, homework, duel or student record. */
+const ASSIGNED_PARAMS = ['homework_id', 'todo_task_id', 'task', 'student_id', 'resultId', 'roundId'];
+
+/** Does this link open work a teacher has set, on a page that stays open for it? */
+export function isAssignedLink(key, search) {
+  if (!featureInfo(key)?.assigned || !search) return false;
+  const params = new URLSearchParams(search);
+  return ASSIGNED_PARAMS.some((p) => params.get(p));
+}
 
 export function featureInfo(key) {
   return BY_KEY.get(key) || null;
@@ -115,13 +144,13 @@ export function featureState(flags, key) {
 export function isVisibleFor(key, profile, flags) {
   const state = featureState(flags, key);
   if (state === 'everyone') return true;
-  if (state === 'owner_only') return isOwnerProfile(profile);
+  if (state === 'owner_only' || state === 'beta') return isOwnerProfile(profile);
   return false;
 }
 
-/** True when the owner sees this only because it is owner_only (show "Preview"). */
+/** True when the owner sees this and most people do not (show "Preview" or "Beta"). */
 export function isPreviewFor(key, profile, flags) {
-  return featureState(flags, key) === 'owner_only' && isOwnerProfile(profile);
+  return ['owner_only', 'beta'].includes(featureState(flags, key)) && isOwnerProfile(profile);
 }
 
 function cleanPath(pathname) {

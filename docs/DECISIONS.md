@@ -1028,3 +1028,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Why not a new table**: the activity checks (auto-pause, practice pulse) and the backup already read this one.
 - **Trade-off**: marked in the browser, so no XP and no leaderboard.
 - **Not chosen**: copying the printed sheets. Their counts differ from the breakup, and the repository is public.
+
+### ADR-051: Beta is a fourth switch position, answered per person by the database (migration 82)
+- **Date**: 2026-12-26
+- **Context**: Parth could not turn live classes off, and asked for a beta option to give a feature to particular students or centres.
+- **Choice**: `feature_flags.state = 'beta'` plus a list in `feature_beta`. The database tells non-owners only 'everyone' or 'off', so every existing check keeps working and no student learns who was picked.
+- **Staff**: a picked student also brings in the teachers and heads of their centre, because live classes and homework need staff.
+- **Not chosen**: a separate beta page (two places to look for one feature), and hiding pages in the browser only (joining a class would still work from an old link).

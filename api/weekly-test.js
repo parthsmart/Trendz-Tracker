@@ -20,6 +20,7 @@
  * - Never logs answers, expected answers, or tokens.
  */
 
+import { FEATURE_OFF_MESSAGE, featureAllowedFor } from './_featureFlags.js';
 import { getDrillServerClient, verifyStudentCaller } from './_supabaseAdmin.js';
 import {
   DRILLS,
@@ -1627,6 +1628,11 @@ export default async function handler(req, res) {
 
   const body = await readJsonBody(req);
   const action = typeof body?.action === 'string' ? body.action.trim().toLowerCase() : '';
+
+  // Starting only: a test that is already open can still be handed in.
+  if (['start', 'practice_begin', 'practice_start'].includes(action) && !(await featureAllowedFor(adminSupabase, 'weekly_tests', student.id))) {
+    return sendJson(res, 403, { error: FEATURE_OFF_MESSAGE, code: 'feature_off', feature: 'weekly_tests' });
+  }
 
   if (action === 'start') {
     const result = await handleStartWeeklyTestSection({

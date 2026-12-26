@@ -2,19 +2,33 @@
 
 The owner can pull any student-facing page or block without a code change, from
 **Feature switches** (`/pages/feature-switches.html`, owner only, in the admin rail).
-Each switch has three states:
+Each switch has four states:
 
 | State | Who sees it |
 |---|---|
 | `everyone` | everybody who could see it before |
+| `beta` | the owner (with a **Beta** tag) and the picked students and centres (`feature_beta`, migration 82) |
 | `owner_only` | only the owner, with an orange **Preview** tag |
 | `off` | nobody; pages show "Coming soon" and the server refuses its writes |
+
+`feature_flags_list()` tells only the owner that a switch is in beta. Everybody else gets
+`everyone` or `off`, worked out for them, so code that checks `state = 'everyone'` in the
+browser needs no change. SQL must use `feature_allowed()` / `feature_allowed_for()`, never
+read `feature_flags.state` itself: that would miss a beta. `auto_pause_idle` does read the
+state, so it is the one switch without a beta (`NO_BETA_KEYS`).
+
+`assigned: true` in the registry keeps a practice page open for links from a task,
+homework or student record (`isAssignedLink`).
+
+A page that does not use `requireAuth()` must call `applyFeatureSwitches(profile)` itself,
+as `js/liveClasses.js` does.
 
 ## Where things live
 
 | Piece | File |
 |---|---|
 | Table, RPCs, audit, write guards | `supabase/migrations/NN_feature_flags.sql` |
+| Beta: picks, decisions, owner RPCs | `supabase/migrations/82_beta_switches.sql`, `js/betaPicker.js` |
 | Registry (defaults, guarded pages) and pure logic | `shared/featureFlags.js` |
 | Browser helper (`isFeatureVisible`, cache, "Coming soon") | `js/featureFlags.js` |
 | API check for `/api/drill` actions | `api/_featureFlags.js` |

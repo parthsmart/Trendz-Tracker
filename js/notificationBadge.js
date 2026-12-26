@@ -171,6 +171,10 @@ export async function fetchMyNotificationsCached({ studentId = null, forceRefres
         items = DemoDB.mockMyNotifications(studentId);
       }
 
+      // Weekly tests switched off: no reminders that lead to a closed page.
+      if (!isFeatureVisible('weekly_tests', { role: 'student' })) {
+        items = items.filter((i) => !['test_upcoming', 'test_today'].includes(i?.kind));
+      }
       writeNotificationsCache(studentId, items);
       return items;
     } finally {

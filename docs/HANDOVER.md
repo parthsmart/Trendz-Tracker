@@ -9,6 +9,16 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-26 (Switches for live classes and more; beta)
+
+#### Summary
+- Feature switches page: new position **Beta** (picked students and centres, `js/betaPicker.js`), and 11 new switches: `live_classes`, `homework`, `weekly_tests`, `resources`, `leaderboard`, `monthly_report`, `basics`, `flash_anzan`, `elements`, `simple_practice`, `jr_mcwc`. All start on Everyone, so nothing changes until the owner moves one.
+- Migration `82_beta_switches.sql` (rollback in `supabase/rollbacks/`): table `feature_beta`, `feature_beta_set`, `feature_beta_list`, `feature_in_beta`; `feature_allowed`, `feature_allowed_for`, `feature_flags_list` and `feature_flag_set` know the new state. Apply it before releasing the website; without it the page hides Beta and the new switches are missing.
+- Links to a page of a hidden feature are hidden everywhere by CSS (`featureCss`), staff menus included. This also applies to the older switches.
+- The server refuses live class calls and weekly-test starts, and the database refuses new homework, for people whose switch is off.
+- The switch cache is dropped with the profile cache, because a beta differs per person.
+- Tests: `tests/betaSwitches.test.js`. Guides: owner/feature-switches, basics/13 and one line in each page with a new switch. ADR-051.
+
 ### Session: 2026-12-26 (National Competition practice)
 
 #### Summary

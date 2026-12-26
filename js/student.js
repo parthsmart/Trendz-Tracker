@@ -94,7 +94,7 @@ async function initStudentDashboard() {
   refreshPracticeTilesWithAccess(loggedInProfile);
   setupFullPlanToggle();
 
-  loadAndRenderStudentLiveClassCard(currentStudentId);
+  if (isFeatureVisible('live_classes', loggedInProfile)) loadAndRenderStudentLiveClassCard(currentStudentId);
   renderFeeDueBanner(document.getElementById('config-banner-placeholder'), loggedInProfile)
     .catch((err) => console.warn('Could not load fee status:', err));
   renderPracticeNudge(document.getElementById('config-banner-placeholder'), loggedInProfile)
@@ -129,10 +129,13 @@ async function initStudentDashboard() {
   );
   // Weekly tests, homework and reminders are each fetched once and shared by
   // My Day and the Coming up panel (which also shows today's open weekly test).
-  const testsPromise = fetchMyWeeklyTests(currentStudentId);
+  // Switched off (weekly_tests, homework): nothing to load or show.
+  const testsPromise = isFeatureVisible('weekly_tests', loggedInProfile) ? fetchMyWeeklyTests(currentStudentId) : Promise.resolve([]);
 
   // Today's Homework (Phase 20 - Independent of Streaks); full card lives in "View full plan"
-  const homeworkPromise = loadAndRenderStudentHomework(currentStudentId, loggedInProfile.level)
+  const homeworkPromise = (isFeatureVisible('homework', loggedInProfile)
+    ? loadAndRenderStudentHomework(currentStudentId, loggedInProfile.level)
+    : Promise.resolve([]))
     .then((items) => (Array.isArray(items) ? items : []))
     .catch(() => []);
 

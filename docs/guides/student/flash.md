@@ -32,6 +32,7 @@ Numbers flash on the screen one after another. You add them in your head, usuall
 | `drill_sessions`, `activity_results` (tables) | Open round, saved result |
 
 ## Good to know
+- The switch `flash_anzan` in [Feature switches](../owner/feature-switches.md) hides this page. Links from a task, homework or a student's record still open it, so set work can be done.
 - The numbers must be sent to the browser to be shown, so this mode cannot hide its questions the way Basics hides answers. The total itself stays in the database.
 - Your last settings are remembered on that device only.
 - A Flash personal best is about speed: the fastest setting you cleared with every answer right.

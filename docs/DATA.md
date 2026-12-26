@@ -462,3 +462,6 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 
 ### Settling once a day (migration 74)
 - `settle_runs` (`kind`, `settled_on`): the last day awards and leagues were settled. RLS on, no direct access; written by `settle_once_a_day()`.
+
+### Beta switches (migration 82)
+- `feature_beta` (`key`, one of `student_id` / `centre_id`, `added_by`, `added_at`): who is picked for each switch's beta. RLS on, no direct access; the owner uses `feature_beta_set()` and `feature_beta_list()`.

@@ -30,6 +30,7 @@ Everything that needs the student's attention in one list: tests coming, announc
 | `student_messages` (table) | Notes from staff |
 
 ## Good to know
+- Test reminders are left out while the switch `weekly_tests` is off for the student.
 - These are inside the website only. The site does not send push messages to the phone.
 - A student can read and dismiss a note, but cannot change or answer it.
 

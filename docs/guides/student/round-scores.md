@@ -43,6 +43,7 @@ Rounds side by side, like the paper sheet the institute has always used. It can 
 | `start_round` | Opens a round with the right number |
 
 ## Good to know
+- The switch `jr_mcwc` in [Feature switches](../owner/feature-switches.md) hides this page. A link to one score or round still opens it, but a daily Jr.MCWC task does not.
 - "Main round" is the old name. Older code and tables still say `main_round` or `jmcwc`.
 - "Old simulator" and "New simulator" are series. Only the current series accepts new rounds.
 - Online papers earn double XP because of their length.

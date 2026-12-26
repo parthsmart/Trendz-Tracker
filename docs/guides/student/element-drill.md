@@ -31,6 +31,7 @@ A full worksheet on one screen against the clock. All questions are visible, as 
 | `activity_results` | The saved result |
 
 ## Good to know
+- The switch `elements` in [Feature switches](../owner/feature-switches.md) hides this page too, except from a task or homework.
 - If every box is empty, nothing is saved.
 - Homework, to-do tasks and weekly tests open this same page with extra details in the link.
 
