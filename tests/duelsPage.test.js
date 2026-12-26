@@ -190,8 +190,8 @@ describe('links into the Duels page', () => {
     assert.deepEqual(duelNotificationItems(null), []);
   });
 
-  it('the league card links to the right section; the live duel card adds no second Duels link', () => {
-    assert.ok(!read('js/liveDuelHome.js').includes('/pages/duels.html'));
+  it('the dashboard card points offline friends at the challenge section', () => {
+    assert.ok(read('js/liveDuelHome.js').includes('/pages/duels.html#challenge'));
     assert.ok(read('js/arenaView.js').includes("/pages/duels.html#${duels ? 'your-turn' : 'challenge'}"));
   });
 });

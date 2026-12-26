@@ -5,7 +5,7 @@
 ## What it is for
 Two students race the same sums at the same moment for 60 seconds, each seeing the other's bar move. The page also holds the ghost race, battle royale and tournaments.
 
-"Back to Duels" at the top returns to [Duels](duels.md), where play-later challenges are. The home page has one Live Duels card that opens this page.
+"Back to Duels" at the top returns to [Duels](duels.md), where play-later challenges are.
 
 ## How it works
 1. **Finding someone.** You press Find an opponent, or challenge a person in the online list. The search looks for the closest rating and slowly accepts a wider gap. After about 10 seconds with nobody, you race a **ghost**, a replay of an earlier run.

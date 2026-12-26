@@ -1,8 +1,8 @@
 /**
  * Trendz Tracker - Teacher / admin Home header (js/staffHome.js)
  *
- * Fills the greeting in the .sf-hero header and hides blocks and links a teacher
- * has no permission for (they carry data-perm="can_..."). The linked pages keep
+ * Fills the greeting in the .sf-hero header and hides quick-action tiles a teacher
+ * has no permission for (tiles carry data-perm="can_..."). The linked pages keep
  * their own requireAuth checks; this only avoids showing dead ends.
  */
 
@@ -31,8 +31,20 @@ export function renderStaffHome(profile) {
   document.querySelectorAll('[data-staff-first-name]').forEach((el) => { el.textContent = staffFirstName(profile.full_name); });
 
   const perms = profile.role === 'teacher' ? profile.permissions || null : null;
-  document.querySelectorAll('.main-content [data-perm]').forEach((el) => {
+  // Any other block or button that needs a teacher permission (data-perm outside the tiles).
+  document.querySelectorAll('.main-content [data-perm]:not(.sf-tile)').forEach((el) => {
     const perm = el.getAttribute('data-perm');
     if (perms && perms[perm] === false) el.hidden = true;
+  });
+  document.querySelectorAll('.sf-quick').forEach((quick) => {
+    let shown = 0;
+    quick.querySelectorAll('.sf-tile').forEach((tile) => {
+      const perm = tile.getAttribute('data-perm');
+      const roles = (tile.getAttribute('data-roles') || '').split(',').filter(Boolean);
+      const hidden = (perm && perms && perms[perm] === false) || (roles.length && !roles.includes(profile.role));
+      tile.hidden = Boolean(hidden);
+      if (!hidden) shown += 1;
+    });
+    quick.hidden = shown === 0;
   });
 }

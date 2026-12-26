@@ -52,7 +52,6 @@ Both can see the centre and manage students and teachers. Only the **head** (and
 
 ## Good to know
 - Sign-in IDs are not mailboxes. A head must type a real email in Settings to get the weekly report.
-- Owners and directors looking at a centre see links to Fair play and Community at the bottom of the Home tab. Heads do not, because their menu has both.
 - Heads also use [Fair play](../teacher/fair-play.md), [Community](../teacher/community.md) and [Fee payments](../owner/fee-payments.md) for their centre.
 - Active students with no practice for 3 to 6 days are listed on the Home tab, so you can call before they are paused.
 - **Auto-pause for one student:** on the Students tab, open a student's **Manage** menu and choose **Turn auto-pause off** (the same item then says **Turn auto-pause on**). It shows only while the owner's switch `auto_pause_idle` is on, and not for Graduate, Master and Grandmaster students, who are never paused. The Status column shows the same labels as [Students](../teacher/students.md): "Pauses tonight", "3 days left", "Paused: no practice", "Never paused (level)" and "Auto-pause off".

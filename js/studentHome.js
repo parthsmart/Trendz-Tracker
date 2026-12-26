@@ -92,12 +92,14 @@ function allowedNavItems(profile) {
 /* --------------------------------------------------------------------------
  * Practice & More tiles
  * ------------------------------------------------------------------------ */
-// Weekly Test, Leaderboard and Report are in the menu on every screen, so they have no tile here.
 const TILES = [
   { id: 'progress', label: 'Progress', icon: '📈', href: '/pages/progress.html' },
   { id: 'journey', label: 'Journey', icon: '🏝️', href: '/pages/journey.html' },
   // One Practice tile for every practice mode; the Practice page lists them (js/practiceHub.js)
   { id: 'practice', label: 'Practice', icon: '✏️', href: '/pages/practice.html', practice: true },
+  { id: 'student-weekly-test', label: 'Weekly Test', icon: '📝' },
+  { id: 'student-leaderboard', label: 'Leaderboard', icon: '🏆' },
+  { id: 'student-monthly-report', label: 'Report', icon: '📊' },
   { id: 'resources', label: 'Resources', icon: '📚', href: '/pages/resources.html' },
 ];
 

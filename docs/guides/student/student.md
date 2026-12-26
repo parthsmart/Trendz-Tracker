@@ -6,19 +6,18 @@
 It answers one question for a child: "What should I do today?" Everything else on it (XP, streak, duels, stars) exists to make coming back tomorrow feel worth it.
 
 ## What you see
-Streak and shields, today's to-do tasks and homework side by side (My Day), four tiles (Progress, Journey, Practice, Resources), coming up (tests, homework dates, live classes), my XP, the daily challenge, live duels, the league, the class card and stars of the month. Many of these blocks have their own feature switch, so not every student sees the same page.
+Streak and shields, today's to-do tasks and homework side by side (My Day), practice tiles, coming up (tests, homework dates, live classes), my XP, the daily challenge, live duels, the league, the class card and stars of the month. Many of these blocks have their own feature switch, so not every student sees the same page.
 
 ## How it works
 1. `js/guard.js` checks who you are. The page then uses **your own** ID from the sign-in. It never reads a student ID from the address bar, so changing the link cannot show another child.
 2. `js/homeBundle.js` asks the database **one question** that brings the answers for almost every card: streak, to-do list, recent results, XP, league, coming up and more. Before, the page asked about 30 separate questions.
 3. Each card takes its part from that answer. If one part is missing, that card asks for itself, so the rest of the page still works. If the database is too busy for the big question, the page waits a moment and tries once more. Only then do the cards ask for themselves, a few at a time, so that a busy database is not made busier.
-4. The tiles are drawn once at the start, then again when your [practice access](../basics/14-practice-access.md) is known, so the Practice tile disappears if your teacher closed every mode.
+4. Practice tiles are drawn once at the start, then again when your [practice access](../basics/14-practice-access.md) is known, so a mode your teacher closed disappears.
 5. Special cards appear only at the right moment: a nudge when you have not practised for some days, and, if their switches are on, a calm night layout (10 pm to 5 am) and a "for parents" card on Sunday evening.
 
 ## Why it works this way
 - **The database works out the streak and the to-do ticks.** If the browser did it, changing the phone's date could repair a broken streak.
 - **One question instead of thirty** saves many trips to the database, which matters most on a slow phone line and when many students arrive together.
-- **The tiles do not repeat the menu.** Weekly Test, Leaderboard and Report are in the menu on every screen, so they have no tile here. Practice keeps its tile because that page also lists Rush, Abacus and the weak-spot drill, which are not in the menu.
 - **Each card can still ask for itself,** so one broken part never empties the page.
 
 ## The code
