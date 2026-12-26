@@ -308,7 +308,7 @@ export async function fetchTodoLeaderboardTasks(
     if (supabase) {
       const { data, error } = await supabase
         .from('daily_tasks')
-        .select('id, title, section, category_id, activity_key, flash_digits, flash_count, flash_speed_ms, flash_mode, level, required_count, sort_order, active')
+        .select('id, title, section, category_id, activity_key, flash_digits, flash_count, flash_speed_ms, flash_mode, level, levels, required_count, sort_order, active')
         .eq('active', true)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: true });
@@ -334,6 +334,7 @@ export async function fetchTodoLeaderboardTasks(
   }
 
   const filtered = rawTasks.filter(t => {
+    if (Array.isArray(t.levels) && t.levels.length) return !isAdmin || t.levels.includes(targetLevel);
     const tLevel = typeof t.level === 'string' ? t.level.trim() : '';
     return !tLevel || tLevel.toLowerCase() === targetLevel.toLowerCase();
   });

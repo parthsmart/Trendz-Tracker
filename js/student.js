@@ -28,6 +28,7 @@ import {
 import { loadAndRenderStudentHomework } from './studentHomeworkView.js';
 import { fetchMyNotificationsCached } from './notificationBadge.js';
 import { formatTimeIST } from './liveClasses.js';
+import { setupOwnTasks } from './ownTasks.js';
 import { renderXpProgressCard } from './xpRewards.js';
 import { renderDailyChallengeCard, renderStarsCard } from './homeGamify.js';
 import { renderLeaguePill } from './arenaHome.js';
@@ -162,14 +163,30 @@ async function initStudentDashboard() {
 
     // Today's Plan: full list (inside "View full plan") + My Day split view
     renderTodoList(data.todos, 'todo-list-container', false, data.categories);
-    homeworkPromise.then((homework) => {
+    let own = null;
+    const paintMyDay = async () => {
+      const homework = await homeworkPromise;
       renderMyDay({
         todos: data.todos,
         categories: data.categories,
         homework,
+        own: own?.list(),
         onOpenFullPlan: (hwId) => setFullPlanOpen(true, hwId),
+        onRemoveOwn: (id) => own?.remove(id),
       });
-    });
+    };
+    paintMyDay();
+    // Graduate, Master and Grandmaster students also have tasks of their own.
+    (async () => {
+      own = await setupOwnTasks({
+        profile: loggedInProfile,
+        supabase: !isDemoMode() && isSupabaseConfigured() ? await getSupabase() : null,
+        DemoDB,
+        getCategories: () => data.categories,
+        onChange: paintMyDay,
+      });
+      if (own) await paintMyDay();
+    })().catch((err) => console.warn('Could not load own tasks:', err));
 
     // Compact Streak & Shield Card
     renderStreakCard(data.streak, data.todos);

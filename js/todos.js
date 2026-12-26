@@ -27,13 +27,68 @@ import {
   buildModalLiveSummary,
   setMoreOptionsOpen,
 } from './formPattern.js';
-import { fillLevelSelect } from '../shared/levels.js';
+import { audienceOfTask, audienceText, createAudiencePicker, isEmptyAudience } from './audiencePicker.js';
 
 let currentProfile = null;
 let allCategories = [];
 let allTodos = [];
-let teacherAssignedStudents = [];
+let allStudents = []; // everyone the signed-in person may give a task to
+let picker = null;
 let titleFilledByFlashButton = false;
+
+const isTeacher = () => currentProfile?.role === 'teacher';
+
+/** 'all' or 'some'. Teachers always name students, so they have no choice to make. */
+function audienceMode() {
+  return !isTeacher() && document.getElementById('todo-audience-all')?.checked ? 'all' : 'some';
+}
+
+function showAudienceMode() {
+  document.getElementById('todo-audience-picker').hidden = audienceMode() === 'all';
+}
+
+function setAudience({ all = false, levels = [], studentIds = [] }) {
+  document.getElementById(all ? 'todo-audience-all' : 'todo-audience-some').checked = true;
+  // A student who left this teacher cannot be saved again, so they are not kept ticked.
+  const known = new Set(allStudents.map((s) => s.id));
+  picker.set({ levels, studentIds: isTeacher() ? studentIds.filter((id) => known.has(id)) : studentIds }, allStudents);
+  showAudienceMode();
+}
+
+const STUDENT_PAGE = 1000;
+
+/** Teachers: their assigned students. Owners and directors: every student. */
+async function loadStudents() {
+  if (!isSupabaseConfigured()) {
+    allStudents = DemoDB.getStudents().filter((s) => s.role === 'student');
+    return;
+  }
+  const supabase = await getSupabase();
+  let assignedIds = null;
+  if (isTeacher()) {
+    const { data, error } = await supabase
+      .from('teacher_student_assignments')
+      .select('student_id')
+      .eq('teacher_id', currentProfile.id);
+    if (error) throw error;
+    assignedIds = (data || []).map((a) => a.student_id);
+    if (assignedIds.length === 0) return;
+  }
+  const rows = [];
+  for (let from = 0; ; from += STUDENT_PAGE) {
+    let query = supabase
+      .from('profiles')
+      .select('id, full_name, student_code, level, active')
+      .eq('role', 'student')
+      .is('deleted_at', null);
+    if (assignedIds) query = query.in('id', assignedIds);
+    const { data, error } = await query.order('student_code').order('id').range(from, from + STUDENT_PAGE - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if ((data || []).length < STUDENT_PAGE) break;
+  }
+  allStudents = rows;
+}
 
 async function loadCategories() {
   try {
@@ -80,7 +135,7 @@ async function loadTodos() {
       if (supabase) {
         const { data, error } = await supabase
           .from('daily_tasks')
-          .select('*')
+          .select('*, daily_task_recipients(student_id)')
           .order('sort_order', { ascending: true });
 
         if (error) {
@@ -139,7 +194,7 @@ function clearFormErrors() {
     'error-todo-title',
     'error-todo-section',
     'error-todo-required-count',
-    'error-todo-level',
+    'error-todo-audience',
     'error-todo-flash-digits',
     'error-todo-flash-count',
     'error-todo-flash-speed',
@@ -170,7 +225,7 @@ function showFormErrors(errors) {
     title: 'error-todo-title',
     section: 'error-todo-section',
     required_count: 'error-todo-required-count',
-    level: 'error-todo-level',
+    audience: 'error-todo-audience',
     flash_digits: 'error-todo-flash-digits',
     flash_count: 'error-todo-flash-count',
     flash_speed_ms: 'error-todo-flash-speed',
@@ -187,7 +242,6 @@ function showFormErrors(errors) {
   });
 
   if (
-    safeErrors.level ||
     safeErrors.flash_digits ||
     safeErrors.flash_count ||
     safeErrors.flash_speed_ms ||
@@ -303,7 +357,7 @@ function updateTodoLiveSummary() {
 
   const section = document.getElementById('todo-section')?.value || 'basics';
   const reqCount = document.getElementById('todo-required-count')?.value || '1';
-  const level = document.getElementById('todo-level')?.value || '';
+  const audience = audienceMode() === 'all' ? 'all students' : audienceText(picker.get()) || 'nobody ticked yet';
   const active = document.getElementById('todo-active')?.checked !== false;
 
   let targetSummary = '';
@@ -320,7 +374,7 @@ function updateTodoLiveSummary() {
   summaryEl.textContent = buildModalLiveSummary('todo', {
     section,
     required_count: reqCount,
-    level,
+    level: audience,
     active,
     targetSummary,
   });
@@ -436,9 +490,10 @@ function renderTodosTable() {
         targetInfo.isAny || targetInfo.unavailable
           ? `<span style="color: var(--text-muted);">${escapeHtml(targetInfo.text)}</span>`
           : escapeHtml(targetInfo.text);
-      const levelDisplay = todo.level
-        ? escapeHtml(todo.level)
-        : '<span style="color: var(--text-dim);">All levels</span>';
+      const audience = audienceOfTask(todo);
+      const audienceDisplay = audience.all
+        ? '<span style="color: var(--text-dim);">All students</span>'
+        : escapeHtml(audienceText(audience) || 'Nobody yet');
       const reqCount = Number(todo.required_count) || 1;
       const isFirst = idx === 0;
       const isLast = idx === tasks.length - 1;
@@ -459,7 +514,7 @@ function renderTodosTable() {
           </td>
           <td>${targetDisplay}${todo.duration_seconds ? ` <span class="badge" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); font-size: 10px; margin-left: 4px;">⏱ ${escapeHtml(todo.duration_seconds)}s</span>` : ''}</td>
           <td class="num">${reqCount}</td>
-          <td>${levelDisplay}</td>
+          <td>${audienceDisplay}</td>
           <td>
             <span class="badge badge-neutral">
               ${todo.active !== false ? 'Active' : 'Inactive'}
@@ -532,52 +587,7 @@ function openEditModal(todoId) {
   document.getElementById('todo-title').value = todo.title || '';
   document.getElementById('todo-section').value = todo.section || 'basics';
 
-  const recGroup = document.getElementById('todo-recipients-group');
-  const recList = document.getElementById('todo-recipients-list');
-  if (recGroup && recList) {
-    if (currentProfile?.role === 'teacher') {
-      recGroup.style.display = 'block';
-      let currentRecipients = new Set();
-      if (isSupabaseConfigured()) {
-        getSupabase().then((supabase) => {
-          supabase
-            .from('daily_task_recipients')
-            .select('student_id')
-            .eq('task_id', todo.id)
-            .then(({ data }) => {
-              (data || []).forEach((r) => currentRecipients.add(r.student_id));
-              recList.innerHTML = teacherAssignedStudents.length === 0
-                ? '<div class="form-hint" style="padding: 4px;">No assigned students found.</div>'
-                : teacherAssignedStudents
-                    .map((s) => {
-                      const checked = currentRecipients.has(s.id);
-                      return `
-                        <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 0.9rem;">
-                          <input type="checkbox" value="${s.id}" ${checked ? 'checked' : ''} />
-                          <span>${escapeHtml(s.full_name || 'Student')} (${escapeHtml(s.student_code || '')})</span>
-                        </label>
-                      `;
-                    })
-                    .join('');
-            })
-            .catch((err) => console.warn('Could not load task recipients:', err));
-        });
-      }
-      recList.innerHTML = teacherAssignedStudents.length === 0
-        ? '<div class="form-hint" style="padding: 4px;">No assigned students found.</div>'
-        : teacherAssignedStudents
-            .map((s) => `
-              <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 0.9rem;">
-                <input type="checkbox" value="${s.id}" />
-                <span>${escapeHtml(s.full_name || 'Student')} (${escapeHtml(s.student_code || '')})</span>
-              </label>
-            `)
-            .join('');
-    } else {
-      recGroup.style.display = 'none';
-      recList.innerHTML = '';
-    }
-  }
+  setAudience(audienceOfTask(todo));
 
   const saveAddAnotherBtn = document.getElementById('btn-save-add-another-todo');
   if (saveAddAnotherBtn) saveAddAnotherBtn.style.display = 'none';
@@ -601,7 +611,6 @@ function openEditModal(todoId) {
     reqCountEl.value =
       Number.isInteger(loadedCount) && loadedCount >= 1 ? String(loadedCount) : '1';
   }
-  document.getElementById('todo-level').value = todo.level || '';
   const durInput = document.getElementById('todo-duration-seconds');
   if (durInput) durInput.value = todo.duration_seconds || '';
   document.getElementById('todo-active').checked = todo.active !== false;
@@ -609,7 +618,6 @@ function openEditModal(todoId) {
   const hasOptionalValue = shouldOpenMoreOptions(
     [
       currentTarget,
-      todo.level,
       todo.duration_seconds,
       todo.flash_digits,
       todo.flash_count,
@@ -638,26 +646,10 @@ function openAddModal() {
   if (durInput) durInput.value = '';
   document.getElementById('todo-active').checked = true;
 
-  const recGroup = document.getElementById('todo-recipients-group');
-  const recList = document.getElementById('todo-recipients-list');
-  if (recGroup && recList) {
-    if (currentProfile?.role === 'teacher') {
-      recGroup.style.display = 'block';
-      recList.innerHTML = teacherAssignedStudents.length === 0
-        ? '<div class="form-hint" style="padding: 4px;">No assigned students found.</div>'
-        : teacherAssignedStudents
-            .map((s) => `
-              <label style="display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 0.9rem;">
-                <input type="checkbox" value="${s.id}" checked />
-                <span>${escapeHtml(s.full_name || 'Student')} (${escapeHtml(s.student_code || '')})</span>
-              </label>
-            `)
-            .join('');
-    } else {
-      recGroup.style.display = 'none';
-      recList.innerHTML = '';
-    }
-  }
+  // A teacher's new task starts with all their students ticked, as before.
+  setAudience(
+    isTeacher() ? { all: false, levels: [], studentIds: allStudents.map((st) => st.id) } : { all: true }
+  );
 
   const saveAddAnotherBtn = document.getElementById('btn-save-add-another-todo');
   if (saveAddAnotherBtn) saveAddAnotherBtn.style.display = 'inline-flex';
@@ -688,7 +680,6 @@ async function submitTodoForm(keepOpenForAnother = false) {
   const rawFlashMode = document.getElementById('todo-flash-mode')?.value ?? '';
   const rawDuration = document.getElementById('todo-duration-seconds')?.value ?? '';
   const rawRequiredCount = document.getElementById('todo-required-count')?.value ?? '1';
-  const rawLevel = document.getElementById('todo-level').value;
   const rawActive = document.getElementById('todo-active').checked;
 
   const normalized = normalizeTaskInput(
@@ -703,11 +694,20 @@ async function submitTodoForm(keepOpenForAnother = false) {
       flash_mode: rawFlashMode,
       duration_seconds: rawDuration,
       required_count: rawRequiredCount,
-      level: rawLevel,
       active: rawActive,
     },
     rawSection
   );
+
+  const toAll = audienceMode() === 'all';
+  const audience = toAll ? { levels: [], studentIds: [] } : picker.get();
+  if (!toAll && isEmptyAudience(audience)) {
+    showFormErrors({
+      ...normalized.errors,
+      audience: isTeacher() ? 'Tick at least one student.' : 'Tick at least one level or student, or choose All students.',
+    });
+    return;
+  }
 
   if (normalized.errors) {
     showFormErrors(normalized.errors);
@@ -724,7 +724,6 @@ async function submitTodoForm(keepOpenForAnother = false) {
     flash_speed_ms,
     flash_mode,
     duration_seconds,
-    level,
     required_count,
     active,
   } = normalized.value;
@@ -739,22 +738,11 @@ async function submitTodoForm(keepOpenForAnother = false) {
     flash_speed_ms,
     flash_mode,
     duration_seconds,
-    level,
+    level: null,
+    levels: audience.levels,
     required_count,
     active,
   };
-
-  let selectedRecipients = null;
-  if (currentProfile?.role === 'teacher') {
-    const checkedBoxes = Array.from(
-      document.querySelectorAll('#todo-recipients-list input[type="checkbox"]:checked')
-    );
-    selectedRecipients = checkedBoxes.map((cb) => cb.value);
-    if (selectedRecipients.length === 0) {
-      showFormErrors({ form: 'Please select at least one student recipient for this task.' });
-      return;
-    }
-  }
 
   const saveBtn = document.getElementById('btn-save-todo');
   const addAnotherBtn = document.getElementById('btn-save-add-another-todo');
@@ -777,7 +765,7 @@ async function submitTodoForm(keepOpenForAnother = false) {
         const { error } = await supabase.rpc('save_daily_task_atomic', {
           p_task_id: id || null,
           p_task: finalPayload,
-          p_recipients: currentProfile?.role === 'teacher' ? (selectedRecipients || []) : null,
+          p_recipients: audience.studentIds,
         });
         if (error) throw error;
 
@@ -793,11 +781,16 @@ async function submitTodoForm(keepOpenForAnother = false) {
     }
 
     // Demo Mode fallback
+    const demoPayload = {
+      ...taskPayload,
+      target_scope: toAll ? 'all' : 'targeted',
+      daily_task_recipients: audience.studentIds.map((student_id) => ({ student_id })),
+    };
     if (id) {
-      DemoDB.updateTodo(id, taskPayload);
+      DemoDB.updateTodo(id, demoPayload);
       showToast('success', 'Task updated (Demo Mode)');
     } else {
-      DemoDB.addTodo(taskPayload);
+      DemoDB.addTodo(demoPayload);
       showToast('success', 'Task added (Demo Mode)');
     }
     await loadTodos();
@@ -912,7 +905,6 @@ function escapeHtml(str) {
 }
 
 async function initTodosPage() {
-  fillLevelSelect(document.getElementById('todo-level'), { blankLabel: 'All levels' });
   const profile = await requireAuth(['teacher', 'admin']);
   if (!profile) return;
   currentProfile = profile;
@@ -934,27 +926,25 @@ async function initTodosPage() {
     setupAdminNav(profile);
   }
 
-  if (profile.role === 'teacher' && isSupabaseConfigured()) {
-    try {
-      const supabase = await getSupabase();
-      const { data: assignments } = await supabase
-        .from('teacher_student_assignments')
-        .select('student_id')
-        .eq('teacher_id', profile.id);
-      const assignedIds = (assignments || []).map((a) => a.student_id);
-      if (assignedIds.length > 0) {
-        const { data: students } = await supabase
-          .from('profiles')
-          .select('id, full_name, student_code')
-          .in('id', assignedIds)
-          .eq('role', 'student')
-          .eq('active', true)
-          .order('student_code');
-        teacherAssignedStudents = students || [];
-      }
-    } catch (err) {
-      console.warn('Could not load teacher assigned students for tasks:', err);
-    }
+  document.getElementById('todo-audience-choice').hidden = isTeacher();
+  document.getElementById('todo-audience-hint').textContent = isTeacher()
+    ? 'Tick your students. A level ticks all your students in it.'
+    : 'Tick a whole level, or open it and tick students. A student who joins a ticked level later gets the task too.';
+  picker = createAudiencePicker(document.getElementById('todo-audience-list'), {
+    wholeLevels: !isTeacher(),
+    onChange: updateTodoLiveSummary,
+  });
+  document.querySelectorAll('input[name="todo-audience"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      showAudienceMode();
+      updateTodoLiveSummary();
+    });
+  });
+  try {
+    await loadStudents();
+  } catch (err) {
+    console.warn('Could not load students for tasks:', err);
+    showToast('error', 'Could not load the student list. Please reload the page.');
   }
 
   document.getElementById('btn-open-add-todo')?.addEventListener('click', openAddModal);

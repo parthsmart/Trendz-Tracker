@@ -4,7 +4,7 @@
  * Validates daily task assignments for practice endpoints (Basics, Elements, Memoriad, Flash):
  * - Confirms task exists, is active, and matches the requested section and category/drill
  * - Enforces targeting: targeted student recipient check (using composite PK (task_id, student_id))
- *   or level eligibility
+ *   or level eligibility (one level, or the ticked `levels` of a targeted task)
  * - Rejects forged, inactive, mismatched, or unassigned tasks with authoritative HTTP status codes (400, 403, 404, 500)
  * - Returns null cleanly when no task ID is supplied (free practice mode)
  */
@@ -77,7 +77,7 @@ export async function resolveAndValidateDailyTask(
     // 2. Fetch the task
     const { data: task, error: dbErr } = await adminSupabase
       .from('daily_tasks')
-      .select('id, title, section, category_id, activity_key, duration_seconds, level, target_scope, active, flash_digits, flash_count, flash_speed_ms, flash_mode, centre_id')
+      .select('id, title, section, category_id, activity_key, duration_seconds, level, target_scope, active, flash_digits, flash_count, flash_speed_ms, flash_mode, centre_id, levels')
       .eq('id', cleanId)
       .maybeSingle();
 
@@ -145,6 +145,11 @@ export async function resolveAndValidateDailyTask(
     }
 
     // 5. Targeting Enforcement
+    // Same rule as is_daily_task_recipient() (migration 81): a ticked level, or a named student.
+    const levelTicked = Array.isArray(task.levels) && Boolean(student.level) && task.levels.includes(student.level);
+    if (task.target_scope === 'targeted' && levelTicked) {
+      return { ok: true, task };
+    }
     if (task.target_scope === 'targeted') {
       // NOTE: daily_task_recipients has composite PK (task_id, student_id) and NO 'id' column!
       const { data: rec, error: recErr } = await adminSupabase

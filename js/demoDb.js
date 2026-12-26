@@ -1336,11 +1336,15 @@ export const DemoDB = {
    * Mock RPC todo_for(p_student) returning fixed static sample tasks:
    * 4 of 7 completed today.
    */
-  async mockTodoFor(_studentId) {
+  async mockTodoFor(studentId) {
     initDemoStorage();
     const todos = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY_TODOS) || '[]');
+    const level = this.getStudents().find((s) => s.id === studentId)?.level || null;
+    const isMine = (t) => (t.target_scope === 'targeted'
+      ? (t.levels || []).includes(level) || (t.daily_task_recipients || []).some((r) => r.student_id === studentId)
+      : !t.level || t.level === level);
     // Return sample status: first 4 done, rest pending
-    return todos.filter(t => t.active).map((t, idx) => {
+    return todos.filter(t => t.active && isMine(t)).map((t, idx) => {
       const reqCount = Number(t.required_count) || 1;
       const isDone = idx < 4;
       return {
@@ -1448,6 +1452,9 @@ export const DemoDB = {
     flash_mode = null,
     duration_seconds = null,
     level,
+    levels = null,
+    target_scope = 'all',
+    daily_task_recipients = [],
     required_count = 1,
     active = true
   }) {
@@ -1465,6 +1472,9 @@ export const DemoDB = {
       flash_mode: section === 'flash' ? (flash_mode ?? null) : null,
       duration_seconds: duration_seconds ? Number(duration_seconds) : null,
       level: level ? level.trim() : null,
+      levels,
+      target_scope,
+      daily_task_recipients,
       required_count: Number(required_count) || 1,
       sort_order: todos.length + 1,
       active: Boolean(active),

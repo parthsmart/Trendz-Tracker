@@ -15,6 +15,7 @@ import { getRoleNavItems } from './navConfig.js';
 import { PRACTICE_MODE_IDS } from './practiceHub.js';
 import { isHrefHiddenForStudent } from '../shared/featureFlags.js';
 import { escapeHtml } from './dashboardComponents.js';
+import { toMyDayTask } from './ownTasks.js';
 import { taskLink, isTaskActivityAvailable, flashSummary } from './todoForm.js';
 import { progressText } from './todoProgress.js';
 import { isBasicsOnlineAvailable } from './practiceStats.js';
@@ -148,6 +149,16 @@ function todoEntries(todos = [], categories = []) {
   });
 }
 
+/** The student's own tasks (top levels, js/ownTasks.js), after the teacher's. */
+function ownEntries(own = [], categories = []) {
+  return todoEntries(own.map((t) => ({ ...toMyDayTask(t, categories), own_id: t.id })), categories).map((e) => ({
+    ...e,
+    kind: 'own',
+    key: `own-${e.task.own_id}`,
+    label: `My own · ${e.label}`,
+  }));
+}
+
 function homeworkEntries(items = [], today = todayISTYmd()) {
   return activeHomework(items, today).map((h) => {
     let when = 'Homework';
@@ -234,31 +245,32 @@ function detailHtml(entry, isNext) {
   }
 
   const t = entry.task;
-  const flash = entry.sec === 'flash' ? flashSummary(t) : '';
+  const isOwn = entry.kind === 'own';
+  const flash = entry.sec === 'flash' && !isOwn ? flashSummary(t) : '';
   const kick = entry.done
     ? `<span class="kick done">Done</span>`
     : `<span class="kick">${isNext ? 'Up next' : 'To do'}</span>`;
   return `${kick}
-    <h3>${escapeHtml(entry.title)} · ${escapeHtml(entry.label)}</h3>
-    <p>${escapeHtml(SECTION_HINTS[entry.sec] || '')}</p>
+    <h3>${escapeHtml(entry.title)} · ${escapeHtml(isOwn ? SECTION_LABELS[entry.sec] : entry.label)}</h3>
+    <p>${isOwn ? 'You chose this task. Any matching practice today counts.' : escapeHtml(SECTION_HINTS[entry.sec] || '')}</p>
     <div class="md-facts">
       <span>Progress <b class="num">${escapeHtml(progressText(t.done_count, t.required_count))}</b></span>
       ${flash ? `<span><b>${escapeHtml(flash)}</b></span>` : ''}
-      <span>Counts toward <b>streak</b></span>
+      <span>${isOwn ? 'Does not affect <b>streak</b>' : 'Counts toward <b>streak</b>'}</span>
     </div>
-    <div class="md-acts">${todoActionsHtml(entry)}</div>`;
+    <div class="md-acts">${todoActionsHtml(entry)}${isOwn ? '<button type="button" class="btn btn-ghost" data-remove-own>Remove</button>' : ''}</div>`;
 }
 
 /**
  * Renders the My Day split view.
- * @param {{ todos: Array, categories: Array, homework: Array, onOpenFullPlan?: (hwId?: string) => void }} opts
+ * @param {{ todos: Array, categories: Array, homework: Array, own?: Array, onOpenFullPlan?: (hwId?: string) => void, onRemoveOwn?: (id: string) => void }} opts
  */
-export function renderMyDay({ todos = [], categories = [], homework = [], onOpenFullPlan } = {}) {
+export function renderMyDay({ todos = [], categories = [], homework = [], own = [], onOpenFullPlan, onRemoveOwn } = {}) {
   const listEl = document.getElementById('myday-list');
   const detailEl = document.getElementById('myday-detail');
   if (!listEl || !detailEl) return;
 
-  const entries = [...todoEntries(todos, categories), ...homeworkEntries(homework)];
+  const entries = [...todoEntries(todos, categories), ...ownEntries(own, categories), ...homeworkEntries(homework)];
   const doneCount = entries.filter((e) => e.done).length;
   const pct = entries.length ? Math.round((doneCount / entries.length) * 100) : 0;
   const nextIdx = entries.findIndex((e) => !e.done && !e.pending);
@@ -304,6 +316,10 @@ export function renderMyDay({ todos = [], categories = [], homework = [], onOpen
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     body.innerHTML = detailHtml(entries[idx], idx === nextIdx);
+    body.querySelector('[data-remove-own]')?.addEventListener('click', (ev) => {
+      ev.currentTarget.disabled = true;
+      onRemoveOwn?.(entries[idx].task.own_id);
+    });
     body.querySelector('[data-open-full-plan]')?.addEventListener('click', (ev) => {
       if (typeof onOpenFullPlan === 'function') onOpenFullPlan(ev.currentTarget.getAttribute('data-open-full-plan'));
     });

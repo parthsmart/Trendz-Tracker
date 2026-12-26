@@ -107,7 +107,7 @@
                     <th>Type</th>
                     <th>Assigned Target</th>
                     <th>Per Day</th>
-                    <th>Level</th>
+                    <th>Who gets it</th>
                     <th>Status</th>
                     <th style="text-align: right;">Actions</th>
                   </tr>
@@ -194,6 +194,20 @@
                   <div id="error-todo-required-count" class="form-error" style="display: none;"></div>
                 </div>
               </div>
+
+              <!-- Who gets it: all students, or ticked levels and students (js/audiencePicker.js) -->
+              <fieldset class="form-group ap-field" aria-describedby="todo-audience-hint">
+                <legend class="form-label">Who gets this task?</legend>
+                <div id="todo-audience-choice" class="ap-choice">
+                  <label><input type="radio" name="todo-audience" id="todo-audience-all" value="all" checked /> All students</label>
+                  <label><input type="radio" name="todo-audience" id="todo-audience-some" value="some" /> Choose levels or students</label>
+                </div>
+                <div id="todo-audience-picker" hidden>
+                  <p class="form-hint" id="todo-audience-hint"></p>
+                  <div id="todo-audience-list"></div>
+                </div>
+                <div id="error-todo-audience" class="form-error" role="alert" style="display: none;"></div>
+              </fieldset>
 
               <!-- Optional Fields under collapsed "More options" -->
               <details id="todo-more-options" class="form-more-options">
@@ -318,22 +332,6 @@
                     <div id="error-todo-duration-seconds" class="form-error" style="display: none;"></div>
                   </div>
 
-                  <!-- Level (optional) -->
-                  <div class="form-group">
-                    <label class="form-label" for="todo-level">Level (optional)</label>
-                    <select id="todo-level" class="form-select">
-                      <option value="">All levels</option>
-                    </select>
-                    <span class="form-hint">Leave blank to assign to all students.</span>
-                    <div id="error-todo-level" class="form-error" style="display: none;"></div>
-                  </div>
-
-                  <!-- Targeted Students (Assigned only for teachers) -->
-                  <div id="todo-recipients-group" class="form-group" style="display: none;">
-                    <label class="form-label">Assign to Students (Assigned only)</label>
-                    <div id="todo-recipients-list" class="recipients-picker" style="max-height: 140px; overflow-y: auto; border: 1px solid var(--border-color, #e2e8f0); border-radius: var(--radius-md, 8px); padding: var(--space-2, 8px); background: var(--surface-bg, #fff);"></div>
-                  </div>
-
                   <!-- Active Status -->
                   <div class="form-group" style="margin-bottom: 0;">
                     <label style="display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--text-main);">
@@ -346,7 +344,7 @@
 
               <!-- Live Summary Sentence -->
               <div id="todo-live-summary" class="form-live-summary" aria-live="polite">
-                Basics: Any basics activity, 1 round per day, all levels
+                Basics: Any basics activity, 1 round per day, all students
               </div>
             </div>
 
