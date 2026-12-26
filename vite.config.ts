@@ -115,6 +115,7 @@ export default defineConfig(({ command }) => {
           memoriadPlay: path.resolve(__dirname, 'pages/memoriad-play.html'),
           oralRounds: path.resolve(__dirname, 'pages/oral-rounds.html'),
           simple: path.resolve(__dirname, 'pages/simple.html'),
+          national: path.resolve(__dirname, 'pages/national.html'),
           rush: path.resolve(__dirname, 'pages/rush.html'),
           abacus: path.resolve(__dirname, 'pages/abacus.html'),
           skills: path.resolve(__dirname, 'pages/skills.html'),

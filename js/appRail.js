@@ -48,6 +48,7 @@ const ROLE_LAYOUTS = {
       { id: 'student-memoriad', short: 'Memoriad', icon: '🧠', group: '', in: 'practice' },
       { id: 'student-oral-rounds', short: 'Calling', icon: '🗣️', group: '', in: 'practice', label: 'Calling Rounds' },
       { id: 'student-simple', short: 'Simple', icon: '🔢', group: '', in: 'practice', label: 'Simple' },
+      { id: 'student-national', short: 'National', icon: '🏆', group: '', in: 'practice', label: 'National Competition' },
       { id: 'student-round-scores', short: 'Jr.MCWC', icon: '🎯', group: '', in: 'practice', label: 'Jr.MCWC', sheetLabel: 'Jr.MCWC' },
       { id: 'student-duels', short: 'Duels', icon: '⚔️', group: 'Play', label: 'Duels' },
       { id: 'student-arena', short: 'Arena', icon: '🏟️', group: 'Play', label: 'Arena' },
@@ -60,7 +61,7 @@ const ROLE_LAYOUTS = {
       practice: { icon: '✏️', short: 'Practice', label: 'Practice' },
     },
     tabs: [
-      { sheet: 'practice', icon: '✏️', label: 'Practice', ids: ['student-basics', 'student-flash', 'student-elements', 'student-memoriad', 'student-oral-rounds', 'student-simple', 'student-round-scores'] },
+      { sheet: 'practice', icon: '✏️', label: 'Practice', ids: ['student-basics', 'student-flash', 'student-elements', 'student-memoriad', 'student-oral-rounds', 'student-simple', 'student-national', 'student-round-scores'] },
       { id: 'student-weekly-test', icon: '📝', label: 'Tests' },
       { id: 'student-leaderboard', icon: '🏆', label: 'Ranks' },
     ],

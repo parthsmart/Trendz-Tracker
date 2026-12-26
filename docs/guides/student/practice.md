@@ -3,7 +3,7 @@
 **Address:** `/pages/practice.html` · **Who opens it:** students, and all staff for their own practice
 
 ## What it is for
-One simple page with a tile for each kind of practice: Basics, Flash Anzan, Elements, Memoriad, Calling Rounds, Simple, Rush, Abacus and Jr.MCWC.
+One simple page with a tile for each kind of practice: Basics, Flash Anzan, Elements, Memoriad, Calling Rounds, Simple, Rush, Abacus, National Competition and Jr.MCWC.
 
 ## How it works
 1. The page takes the same menu list the whole site uses (`js/navConfig.js`).

@@ -142,6 +142,14 @@ export const NAV_CONFIG = Object.freeze({
       inline: false,
       desktopPlacement: 'practice-dropdown',
     }),
+    Object.freeze({
+      id: 'student-national',
+      label: 'National Competition',
+      href: '/pages/national.html',
+      group: 'Practice',
+      inline: false,
+      desktopPlacement: 'practice-dropdown',
+    }),
 
     // Live class schedule (rail, mobile More sheet and the home card link to it)
     Object.freeze({
