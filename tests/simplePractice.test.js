@@ -246,11 +246,12 @@ describe('timed rounds', () => {
   it('offers the same round times as Basics', () => {
     assert.deepEqual(
       SIMPLE_TIME_MODES.map((m) => m.seconds),
-      [30, 60, 120, 300, null]
+      [30, 60, 120, 300]
     );
     assert.equal(SIMPLE_DEFAULT_TIME_KEY, '60');
     assert.equal(getSimpleTimeMode('300').seconds, 300);
-    assert.equal(getSimpleTimeMode('unlimited').seconds, null);
+    // The stopwatch was removed: an old saved choice falls back to 1 minute.
+    assert.equal(getSimpleTimeMode('unlimited').seconds, 60);
     assert.equal(getSimpleTimeMode('nope').key, '60');
   });
 
