@@ -60,6 +60,7 @@ No sign-in needed.
 | [Memoriad competition stage](student/memoriad-play.md) | `/pages/memoriad-play.html` |
 | [Calling Rounds](student/oral-rounds.md) | `/pages/oral-rounds.html` |
 | [Simple](student/simple.md) | `/pages/simple.html` |
+| [National Competition practice](student/national.md) | `/pages/national.html` |
 | [Rush](student/rush.md) | `/pages/rush.html` |
 | [Virtual abacus](student/abacus.md) | `/pages/abacus.html` |
 | [Fix my weak spots](student/skills.md) | `/pages/skills.html` |
