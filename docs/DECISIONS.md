@@ -1021,9 +1021,9 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Context**: Parth asked that Master, Grandmaster and Graduate students are never paused for not practising, and that teachers or anyone above can switch the auto-pause off for one student.
 - **Choice**: the level rule lives in `auto_pause_exempt_level()` and is read from `profiles.level` at run time, so a student who moves up to Master is exempt from that night. The per-student switch is a column on `student_activity_state` set through `set_student_auto_pause()`, with the same permission check as activating a student (`can_set_student_active`). Top-level students already paused for inactivity were switched back on by the migration; staff deactivations were left alone.
 
-### ADR (2026-12-26): Basics rounds always have a timer
-- **Context**: Parth asked to remove the stopwatch option from Basics rounds and leave only the timer options.
-- **Choice**: The practice page offers 30 seconds, 1, 2 and 5 minutes. This replaces the "Unlimited (stopwatch)" part of ADR-043.
+### ADR (2026-12-26): Basics and Simple rounds always have a timer
+- **Context**: Parth asked to remove the stopwatch option from Basics rounds and leave only the timer options, then chose the same for the Simple page.
+- **Choice**: The Basics and Simple pages offer 30 seconds, 1, 2 and 5 minutes. This replaces the "Unlimited (stopwatch)" part of ADR-043.
 - **Kept**: scores already saved as `unlimited`, their label in history and their personal bests. `/api/drill` still accepts the old mode, so a page opened before the release can start and finish its round.
 
 ### ADR-050: National Competition practice reuses the Simple scores table (migration 80)
