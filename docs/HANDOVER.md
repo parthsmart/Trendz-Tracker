@@ -9,6 +9,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-26 (Same links no longer repeated)
+
+#### Summary
+- Owner's ask: things like Duels came up too many times. Rule now: a page does not advertise a page that is already in the menu, unless the link carries something new (a count, "your turn", an unfinished test).
+- **The home pages are the exception.** The owner wants the student, teacher, centre and owner homes kept exactly as they are, tiles and links included. Ask before changing them.
+- Students: Arena lost its intro line, Duels link, Duels tab and Rewards tab (prizes are on the Store page; the tab returns for students only while the Store is switched off). `#duels` and `#rewards` links redirect. Duels lost its Arena tile, Store its Arena link, and Account its Monthly report and Leaderboard buttons.
+- Staff: the button row on staff Account and the doubled Tasks link on Homework are gone. Teachers and owners reach duels through a small link on the Arena page (hidden for students).
+- Tests: "Arena, Duels and Store do not advertise one another" in `tests/appRail.test.js`. No migration.
+
 ### Session: 2026-12-26 (Basics and Simple rounds: stopwatch removed)
 
 #### Summary
