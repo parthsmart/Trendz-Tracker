@@ -295,6 +295,8 @@ async function initDuelsPage() {
   st.viewer = viewer;
   ensureXpStyles(document);
   ensureAvatarStyles(document);
+  // Every game switched off: no empty "Play now" card.
+  if (!['live_duels', 'ghost_race', 'battle_royale', 'tournaments'].some((k) => isFeatureVisible(k, viewer))) $('play').hidden = true;
   if (viewer.role !== 'student') {
     $('dl-student').hidden = true;
     $('dl-staff').hidden = false;

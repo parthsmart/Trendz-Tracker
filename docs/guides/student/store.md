@@ -35,6 +35,7 @@ Somewhere to use what you earned. It has two sides: **prizes and class perks** g
 | `student_coin_ledger` (table) | Every coin in and out |
 
 ## Good to know
+- This is the only place where students see prizes. The Arena shows them to students only while the Store is switched off.
 - Switches: `avatar_store`, `store_extras`, `collectible_cards` (everyone) and `class_perks` (only the owner), as set in the code.
 - Older prizes may be priced in XP and use a separate "XP to spend" balance.
 - Prices live in the database. `shared/avatarCatalogue.js` is a copy for demo mode, and a test fails if the two differ.
