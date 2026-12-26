@@ -207,6 +207,20 @@ test('Duels has its own page script; Store reuses the Arena script with only its
   assert.ok(vite.includes("pages/duels.html") && vite.includes("pages/store.html"));
 });
 
+test('Arena, Duels and Store do not advertise one another', () => {
+  const main = (file) => read(file).split('<main')[1];
+  const count = (html, href) => html.split(`href="${href}`).length - 1;
+
+  // Each has its own menu button. The home pages keep their tiles (owner's choice).
+  const arena = main('pages/arena.html');
+  assert.ok(!arena.includes('data-tab="duels"') && !arena.includes('Weekly leagues, class vs class'));
+  assert.match(arena, /id="ar-staff-duels" hidden><a href="\/pages\/duels\.html"/);
+  assert.equal(count(arena, '/pages/duels.html'), 1, 'only the hidden staff link');
+  assert.equal(count(main('pages/duels.html'), '/pages/arena.html'), 0);
+  assert.equal(count(main('pages/store.html'), '/pages/arena.html'), 0);
+  assert.equal(count(main('pages/live-duel.html'), '/pages/duels.html'), 1, 'one way back to Duels');
+});
+
 test('teacher rail puts the six daily pages first and the rest under More', () => {
   const { layout } = resolveRailItems({ role: 'teacher', permissions: {} }, '/pages/teacher.html');
   const main = layout.rail.filter((r) => !r.group).map((r) => r.id);
