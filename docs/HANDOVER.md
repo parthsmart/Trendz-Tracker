@@ -19,6 +19,14 @@
 - The switch cache is dropped with the profile cache, because a beta differs per person.
 - Tests: `tests/betaSwitches.test.js`. Guides: owner/feature-switches, basics/13 and one line in each page with a new switch. ADR-051.
 
+### Session: 2026-12-26 (Basics and Simple rounds: stopwatch removed)
+
+#### Summary
+- `pages/basics-practice.html`, `js/basicsPractice.js`, `BASICS_TIME_MODES` in `js/practiceStats.js`: the "Unlimited (stopwatch)" choice is gone. The choices are 30 seconds, 1, 2 and 5 minutes.
+- Old stopwatch scores are kept and still labelled "Unlimited" in history. `/api/drill` still accepts the old mode for pages that were open before the release.
+- The Simple page (`js/simplePracticePage.js`, `SIMPLE_TIME_MODES` in `js/simplePractice.js`) has the same four choices. A saved stopwatch choice falls back to 1 minute.
+- Guides: `docs/guides/student/basics-practice.md`, `docs/guides/student/simple.md`. Tests: `tests/practiceStats.test.js`, `tests/simplePractice.test.js`. No migration.
+
 ### Session: 2026-12-26 (National Competition practice)
 
 #### Summary

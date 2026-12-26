@@ -7,13 +7,14 @@ Gentle practice for beginners: small sums that need no abacus formula, multiplic
 
 ## How it works
 1. You choose an activity, for example 1 digit 4 rows, a times table, or a mix.
-2. The browser makes the questions and checks them.
+2. You choose a time: 30 seconds, 1, 2 or 5 minutes. The browser makes the questions and marks them when the round ends.
 3. The score is saved with the database function `simple_practice_log`.
 4. You can also write down practice done away from the screen, up to 7 days back.
 
 ## Why it works this way
 - **No-formula sums** never need the abacus "friend" formulas, so a new child can succeed from day one.
 - **Division uses the times tables backwards,** so every answer is a whole number.
+- **Every online round has a timer,** the same choices as [Basics](basics-practice.md). The owner removed the stopwatch from both on 2026-12-26. Old scores are kept.
 - **It gives no XP,** because the browser does the marking. A score that a child could edit should not lift them on a board.
 
 ## The code

@@ -4,15 +4,13 @@
  * Powers /pages/basics-practice.html?cat=<category_id> (Phase 10g):
  * - Protected by requireAuth(PRACTICE_PAGE_ROLES): students, owners, teachers and heads.
  * - Setup screen: category name, single choice of time ("30 seconds", "1 minute",
- *   "2 minutes", "5 minutes", "Unlimited (stopwatch)"), student's target benchmark
- *   from `basics_thresholds`, and Personal Best for this category and chosen mode
- *   (`timed` vs `unlimited`) from `js/practiceStats.js`.
+ *   "2 minutes", "5 minutes"), student's target benchmark from `basics_thresholds`,
+ *   and Personal Best in timed rounds of this category from `js/practiceStats.js`.
  * - Active player screen: one question at a time (`createDrillPlayer` with
  *   `revisitSkipped: false`), numeric answer box (`autofocus`, Enter submits),
  *   Skip button (counts as wrong, moves on), no Back button.
- * - Top bar: for timed modes, remaining time counting down from a fixed end time
- *   (`performance.now()`, refreshed every 250 ms) with a progress bar; for unlimited,
- *   a stopwatch counting up. Always shows "Answered n" (never shows correct count
+ * - Top bar: remaining time counting down from a fixed end time
+ *   (`performance.now()`, refreshed every 250 ms) with a progress bar. Always shows "Answered n" (never shows correct count
  *   during play) and a "Finish" button with confirmation.
  * - When time reaches zero, the round stops immediately and submits what has been
  *   answered (the question on screen at that moment is not counted).
@@ -67,15 +65,13 @@ let activePracticeRunId = null;
 let activeSectionId = '';
 let activeTestTitle = 'Weekly Test';
 let selectedCategory = null;
-let selectedMode = 'timed'; // 'timed' | 'unlimited'
-let selectedSeconds = 60; // 30 | 60 | 120 | 300 | null
+let selectedSeconds = 60; // 30 | 60 | 120 | 300, or the length of an assigned task
 let categoryResults = [];
 let effectiveTarget = null;
 
 // Active session & player state
 let activeSessionId = null;
 let activePlayer = null;
-let activeMode = 'timed';
 let activeSeconds = 60;
 let timerStartMs = 0;
 let countdownEndMs = 0;
@@ -318,22 +314,20 @@ async function loadSetupData(categoryIdParam) {
 }
 
 /**
- * Renders the 5 time mode buttons ("30 seconds", "1 minute", "2 minutes", "5 minutes", "Unlimited (stopwatch)").
+ * Renders the time mode buttons ("30 seconds", "1 minute", "2 minutes", "5 minutes").
  */
 function renderTimeModeButtons() {
   const groupEl = document.getElementById('time-mode-group');
   if (!groupEl) return;
 
   groupEl.innerHTML = BASICS_TIME_MODES.map((item) => {
-    const isSelected =
-      item.mode === selectedMode &&
-      (item.mode === 'unlimited' || Number(item.seconds) === Number(selectedSeconds));
+    const isSelected = Number(item.seconds) === Number(selectedSeconds);
     return `
       <button
         type="button"
         class="btn ${isSelected ? 'btn-primary' : 'btn-outline'} btn-time-mode"
         data-mode="${item.mode}"
-        data-seconds="${item.seconds ?? ''}"
+        data-seconds="${item.seconds}"
         aria-pressed="${isSelected ? 'true' : 'false'}"
       >
         ${escapeHtml(item.label)}
@@ -343,15 +337,7 @@ function renderTimeModeButtons() {
 
   groupEl.querySelectorAll('.btn-time-mode').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const modeVal = btn.getAttribute('data-mode');
-      const secAttr = btn.getAttribute('data-seconds');
-      if (modeVal === 'unlimited') {
-        selectedMode = 'unlimited';
-        selectedSeconds = null;
-      } else {
-        selectedMode = 'timed';
-        selectedSeconds = Number(secAttr) || 60;
-      }
+      selectedSeconds = Number(btn.getAttribute('data-seconds')) || 60;
       renderSetupSummary();
     });
   });
@@ -411,7 +397,7 @@ function renderSetupSummary() {
   const bestTextEl = document.getElementById('setup-best-text');
 
   if (bestModeLabelEl) {
-    bestModeLabelEl.textContent = selectedMode === 'unlimited' ? 'Unlimited' : 'Timed';
+    bestModeLabelEl.textContent = 'Timed';
   }
 
   if (targetTextEl) {
@@ -420,29 +406,18 @@ function renderSetupSummary() {
   }
 
   if (bestTextEl && selectedCategory) {
-    const best = bestForMode(categoryResults, selectedCategory.id, selectedMode);
+    const best = bestForMode(categoryResults, selectedCategory.id, 'timed');
     if (best) {
       const cpm = Number(best.correct_per_minute || 0).toFixed(1);
-      if (selectedMode === 'unlimited') {
-        bestTextEl.textContent = `${cpm} correct / min (${best.correct}/${best.total}, ${best.accuracy}%)`;
-      } else {
-        bestTextEl.textContent = `${best.correct} correct (${best.accuracy}%, ${cpm} / min)`;
-      }
+      bestTextEl.textContent = `${best.correct} correct (${best.accuracy}%, ${cpm} / min)`;
     } else {
-      bestTextEl.textContent =
-        selectedMode === 'unlimited'
-          ? 'No unlimited round recorded yet'
-          : 'No timed round recorded yet';
+      bestTextEl.textContent = 'No timed round recorded yet';
     }
   }
 
   // Update active button state in time mode selector
   document.querySelectorAll('.btn-time-mode').forEach((btn) => {
-    const m = btn.getAttribute('data-mode');
-    const s = btn.getAttribute('data-seconds');
-    const isSelected =
-      m === selectedMode &&
-      (m === 'unlimited' || Number(s) === Number(selectedSeconds));
+    const isSelected = Number(btn.getAttribute('data-seconds')) === Number(selectedSeconds);
     if (isSelected) {
       btn.className = 'btn btn-primary btn-time-mode';
       btn.setAttribute('aria-pressed', 'true');
@@ -514,10 +489,9 @@ function showScreen(screenId) {
 }
 
 /**
- * Starts the 250 ms timer for either:
- * - 'timed': countdown from `countdownEndMs = performance.now() + activeSeconds * 1000`
- *   with progress bar, auto-stopping immediately at 00:00.
- * - 'unlimited': stopwatch counting up from `timerStartMs = performance.now()`.
+ * Starts the 250 ms timer: countdown from
+ * `countdownEndMs = performance.now() + activeSeconds * 1000` with progress bar,
+ * auto-stopping immediately at 00:00.
  */
 function startRoundTimer() {
   stopRoundTimer();
@@ -528,42 +502,28 @@ function startRoundTimer() {
   const trackEl = document.getElementById('player-progress-bar-track');
   const fillEl = document.getElementById('player-progress-bar-fill');
 
-  if (activeMode === 'timed' && Number(activeSeconds) > 0) {
-    countdownEndMs = nowPerf + Number(activeSeconds) * 1000;
-    if (stopwatchEl) stopwatchEl.textContent = formatSecondsToMMSS(Number(activeSeconds));
-    if (trackEl) trackEl.style.display = 'block';
-    if (fillEl) fillEl.style.width = '100%';
+  countdownEndMs = nowPerf + Number(activeSeconds) * 1000;
+  if (stopwatchEl) stopwatchEl.textContent = formatSecondsToMMSS(Number(activeSeconds));
+  if (trackEl) trackEl.style.display = 'block';
+  if (fillEl) fillEl.style.width = '100%';
 
-    roundTimerId = window.setInterval(() => {
-      if (roundEnded) return;
-      const tick = computeRemainingSeconds(
-        countdownEndMs,
-        performance.now(),
-        Number(activeSeconds)
-      );
-      if (stopwatchEl) {
-        stopwatchEl.textContent = formatSecondsToMMSS(tick.remainingSeconds);
-      }
-      if (fillEl) {
-        fillEl.style.width = `${tick.progressPercent.toFixed(1)}%`;
-      }
-      if (tick.expired) {
-        handleTimeUpAutoFinish();
-      }
-    }, 250);
-  } else {
-    countdownEndMs = 0;
-    if (stopwatchEl) stopwatchEl.textContent = '0:00';
-    if (trackEl) trackEl.style.display = 'none';
-
-    roundTimerId = window.setInterval(() => {
-      if (roundEnded) return;
-      const elapsedSec = Math.max(0, Math.floor((performance.now() - timerStartMs) / 1000));
-      if (stopwatchEl) {
-        stopwatchEl.textContent = formatSecondsToMMSS(elapsedSec);
-      }
-    }, 250);
-  }
+  roundTimerId = window.setInterval(() => {
+    if (roundEnded) return;
+    const tick = computeRemainingSeconds(
+      countdownEndMs,
+      performance.now(),
+      Number(activeSeconds)
+    );
+    if (stopwatchEl) {
+      stopwatchEl.textContent = formatSecondsToMMSS(tick.remainingSeconds);
+    }
+    if (fillEl) {
+      fillEl.style.width = `${tick.progressPercent.toFixed(1)}%`;
+    }
+    if (tick.expired) {
+      handleTimeUpAutoFinish();
+    }
+  }, 250);
 }
 
 function stopRoundTimer() {
@@ -594,16 +554,12 @@ function handleTimeUpAutoFinish() {
     return;
   }
 
-  const recordedDuration = activeMode === 'timed'
-    ? Number(activeSeconds)
-    : Math.max(1, Math.round((solvingEndPerfMs - (solvingStartPerfMs || timerStartMs)) / 1000));
-
-  submitCompletedPracticeSet(reachedAnswers, recordedDuration);
+  submitCompletedPracticeSet(reachedAnswers, Number(activeSeconds));
 }
 
 /**
  * Triggered when the student clicks the "Finish" button in the top bar.
- * Asks for confirmation (timed: ends early; unlimited: ends the round).
+ * Asks for confirmation before ending the round early.
  */
 function handleManualFinishClick() {
   if (roundEnded || !activePlayer || isSubmitting) return;
@@ -642,10 +598,7 @@ function handleManualFinishClick() {
 
   const candidateEndMs = performance.now();
 
-  const promptMsg =
-    activeMode === 'timed'
-      ? `End this timed round early and submit the ${reachedCount} ${reachedCount === 1 ? 'question' : 'questions'} you have answered?`
-      : `Finish this round and submit the ${reachedCount} ${reachedCount === 1 ? 'question' : 'questions'} you have answered?`;
+  const promptMsg = `End this timed round early and submit the ${reachedCount} ${reachedCount === 1 ? 'question' : 'questions'} you have answered?`;
 
   if (!window.confirm(promptMsg)) {
     const inputEl = document.getElementById('player-answer-input');
@@ -659,9 +612,10 @@ function handleManualFinishClick() {
 
   const reachedAnswers = activePlayer.finish();
   if (reachedAnswers !== null) {
-    const recordedDuration = activeMode === 'timed'
-      ? Math.min(Number(activeSeconds), Math.max(1, Math.round((solvingEndPerfMs - (solvingStartPerfMs || timerStartMs)) / 1000)))
-      : Math.max(1, Math.round((solvingEndPerfMs - (solvingStartPerfMs || timerStartMs)) / 1000));
+    const recordedDuration = Math.min(
+      Number(activeSeconds),
+      Math.max(1, Math.round((solvingEndPerfMs - (solvingStartPerfMs || timerStartMs)) / 1000))
+    );
     submitCompletedPracticeSet(reachedAnswers, recordedDuration);
   }
 }
@@ -704,7 +658,7 @@ function renderCurrentPlayerQuestion() {
     badgeEl.textContent = selectedCategory.name;
   }
   if (modeChipEl) {
-    modeChipEl.textContent = activeMode === 'unlimited' ? 'Unlimited' : 'Timed';
+    modeChipEl.textContent = 'Timed';
   }
 
   const q = state.currentQuestion;
@@ -776,8 +730,8 @@ async function startPracticeSession() {
           action: 'start',
           kind: 'basics',
           category_id: selectedCategory.id,
-          mode: selectedMode,
-          seconds: selectedMode === 'timed' ? selectedSeconds : null,
+          mode: 'timed',
+          seconds: selectedSeconds,
           todo_task_id: isChallengeMode || duelId ? undefined : todoTaskId || undefined,
           ...(hwIdFromUrl && !isChallengeMode && !duelId ? { homework_id: hwIdFromUrl } : {}),
           ...(isChallengeMode ? { challenge: true } : {}),
@@ -793,7 +747,7 @@ async function startPracticeSession() {
     } else if (isDemoMode()) {
       payload = DemoDB.mockBasicsDrillStart(
         selectedCategory.id,
-        selectedMode,
+        'timed',
         selectedSeconds
       );
     } else {
@@ -801,14 +755,12 @@ async function startPracticeSession() {
     }
 
     activeSessionId = payload.session_id;
-    activeMode = payload.mode === 'unlimited' ? 'unlimited' : 'timed';
     const returnedSeconds =
       payload.duration_seconds ??
       payload.time_limit_seconds ??
       payload.seconds ??
       payload.settings?.duration_seconds;
-    activeSeconds =
-      activeMode === 'timed' ? Number(returnedSeconds ?? selectedSeconds ?? 60) : null;
+    activeSeconds = Number(returnedSeconds ?? selectedSeconds) || 60;
     selectedSeconds = activeSeconds;
 
     if (isTodoMode) {
@@ -828,11 +780,11 @@ async function startPracticeSession() {
       effectiveTarget = payload.target;
     }
 
-    // Snapshot previous personal best for this category + mode before saving the new round
+    // Snapshot previous personal best for this category before saving the new round
     previousBestBeforeSubmit = bestForMode(
       categoryResults,
       selectedCategory.id,
-      activeMode
+      'timed'
     );
 
     roundEnded = false;
@@ -845,7 +797,7 @@ async function startPracticeSession() {
 
     answerClock.reset();
     activePlayer = createDrillPlayer(payload.questions || [], {
-      mode: activeMode,
+      mode: 'timed',
       revisitSkipped: false,
     });
     showScreen('screen-player');
@@ -949,7 +901,7 @@ async function submitCompletedPracticeSet(answersArray, recordedDuration = null)
           action: 'submit',
           session_id: activeSessionId,
           answers: answersArray,
-          duration_seconds: recordedDuration !== null ? recordedDuration : (activeMode === 'timed' ? Number(activeSeconds) : Math.max(1, Math.round((performance.now() - (solvingStartPerfMs || timerStartMs)) / 1000))),
+          duration_seconds: recordedDuration !== null ? recordedDuration : Number(activeSeconds),
         }),
       });
 
@@ -965,7 +917,7 @@ async function submitCompletedPracticeSet(answersArray, recordedDuration = null)
         answersArray,
         currentProfile?.id || 'usr-101',
         selectedCategory?.id || 'cat-bas-1',
-        activeMode,
+        'timed',
         recordedDuration
       );
     } else {
@@ -1113,7 +1065,7 @@ async function renderResultsScreen(resultData) {
   const targetChipContainer = document.getElementById('result-target-chip-container');
 
   if (modeChipEl) {
-    modeChipEl.textContent = activeMode === 'unlimited' ? 'Unlimited' : 'Timed';
+    modeChipEl.textContent = 'Timed';
   }
 
   if (scoreEl) scoreEl.textContent = `${correct} / ${attempted}`;
@@ -1142,13 +1094,13 @@ async function renderResultsScreen(resultData) {
     attempted,
     time_seconds: usedSeconds,
     used_seconds: usedSeconds,
-    practice_mode: activeMode,
+    practice_mode: 'timed',
   };
   const isNewPersonalBest =
     !isTestMode &&
     attempted > 0 &&
     (!previousBestBeforeSubmit ||
-      compareModeResults(candidateRow, previousBestBeforeSubmit, activeMode) < 0);
+      compareModeResults(candidateRow, previousBestBeforeSubmit, 'timed') < 0);
 
   if (pbBannerEl) {
     pbBannerEl.style.display = isNewPersonalBest ? 'block' : 'none';
@@ -1355,21 +1307,17 @@ async function initBasicsPracticePage() {
     if (assignedTask && assignedTask.duration_seconds > 0) {
       selectedSeconds = assignedTask.duration_seconds;
       activeSeconds = assignedTask.duration_seconds;
-      selectedMode = 'timed';
-      activeMode = 'timed';
     }
   }
 
   if (urlParams.get('challenge') === '1' && !todoParam) {
     isChallengeMode = true;
-    selectedMode = 'timed';
     selectedSeconds = 60;
   }
 
   const duelParam = urlParams.get('duel');
   if (duelParam && !todoParam && !isChallengeMode && /^[0-9a-f-]{36}$/i.test(duelParam)) {
     duelId = duelParam;
-    selectedMode = 'timed';
     selectedSeconds = 60;
   }
 
@@ -1527,7 +1475,6 @@ async function startWeeklyTestBasicsSection() {
 
     activeSessionId = payload.session_id;
     activeTestTitle = payload.title || 'Weekly Test';
-    activeMode = 'timed';
     activeSeconds = Number(payload.seconds || 60);
     selectedCategory = {
       id: payload.category_id || activeSectionId,
