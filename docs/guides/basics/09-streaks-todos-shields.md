@@ -8,6 +8,8 @@ The number of days in a row that count.
 - **You have no tasks today:** any saved practice counts.
 - **Staff:** any practice counts. They have no tasks.
 
+"Your tasks" are the tasks for all students, for your level, or for you by name. [How tasks are given](../teacher/todos.md).
+
 So a child who did 50 rounds but skipped one task has **not** kept the streak. This is the question parents and students ask most. It is on purpose: the streak rewards doing what the teacher asked.
 
 ## Shields
@@ -28,12 +30,13 @@ Until midnight, an unfinished today does not break anything. It is only not coun
 When a day is over, a nightly job writes down for each student how many tasks there were and whether all were done. If you change the tasks tomorrow, yesterday stays as it was. The job is part of the nightly backup run, so if that run fails for some days, streaks are one of the first things to check.
 
 ## What does not count
+- The tasks that Graduate, Master and Grandmaster students add [for themselves](../student/student.md). The practice they do for them is saved as usual, but a day needs the teacher's tasks. With no teacher's tasks, that practice counts like any other.
 - [Homework](../teacher/homework.md), which never touches the streak.
 - Calling Rounds and the abacus, because nothing is saved.
 - Reading resources or watching lectures.
 
 ## Where in the code
-Database functions `streak_for`, `streak_day_counts` (latest version in `supabase/migrations/70_staff_practice.sql`) and `streak_calc` (latest version in `supabase/migrations/74_fast_reads.sql`), `todo_for`, and the table `daily_todo_log`. The reasons are in ADR-013.
+Database functions `streak_for`, `streak_day_counts` (latest version in `supabase/migrations/70_staff_practice.sql`) and `streak_calc` (latest version in `supabase/migrations/74_fast_reads.sql`), `todo_for`, `is_daily_task_recipient` (latest version in `supabase/migrations/81_task_audience_own_tasks.sql`), and the table `daily_todo_log`. The reasons are in ADR-013.
 
 ---
 [All guides](../README.md)
