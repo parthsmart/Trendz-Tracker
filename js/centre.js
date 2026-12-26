@@ -225,6 +225,7 @@ function renderHeader() {
     banner.textContent = `Viewing ${c.name} as ${roleName(state.myRole)}. Changes are recorded under your name.`;
     banner.style.display = 'block';
     $('centre-back-network').style.display = '';
+    $('centre-network-links').style.display = '';
   } else {
     banner.style.display = 'none';
   }

@@ -145,8 +145,12 @@ test('student dashboard has one Practice tile in place of the practice mode tile
   for (const gone of ["'student-basics'", "'student-flash'", "'student-memoriad'", "'student-round-scores'"]) {
     assert.ok(!home.includes(gone), `${gone} tile should be gone from the dashboard`);
   }
-  for (const kept of ['/pages/progress.html', '/pages/journey.html', "'student-weekly-test'", "'student-leaderboard'", "'student-monthly-report'", '/pages/resources.html']) {
+  for (const kept of ['/pages/progress.html', '/pages/journey.html', '/pages/resources.html']) {
     assert.ok(home.includes(kept), `${kept} tile should stay on the dashboard`);
+  }
+  // These are in the menu on every screen, so the dashboard does not repeat them.
+  for (const gone of ["'student-weekly-test'", "'student-leaderboard'", "'student-monthly-report'"]) {
+    assert.ok(!home.includes(gone), `${gone} tile should be gone from the dashboard`);
   }
   assert.ok(read('pages/student.html').includes('Practice &amp; More'));
 });
@@ -205,6 +209,32 @@ test('Duels has its own page script; Store reuses the Arena script with only its
   assert.ok(store.includes('src="/js/arena.js"'));
   const vite = read('vite.config.ts');
   assert.ok(vite.includes("pages/duels.html") && vite.includes("pages/store.html"));
+});
+
+test('pages do not repeat links that the menu already has', async () => {
+  const main = (file) => read(file).split('<main')[1];
+  const count = (html, href) => html.split(`href="${href}`).length - 1;
+
+  // Arena, Duels and Store each have a menu button: they do not advertise one another.
+  const arena = main('pages/arena.html');
+  assert.ok(!arena.includes('data-tab="duels"') && !arena.includes('Weekly leagues, class vs class'));
+  assert.match(arena, /id="ar-staff-duels" hidden><a href="\/pages\/duels\.html"/);
+  assert.equal(count(arena, '/pages/duels.html'), 1, 'only the hidden staff link');
+  assert.equal(count(main('pages/duels.html'), '/pages/arena.html'), 0);
+  assert.equal(count(main('pages/store.html'), '/pages/arena.html'), 0);
+  assert.equal(count(main('pages/live-duel.html'), '/pages/duels.html'), 1, 'one way back to Duels');
+  const { buildLiveDuelHomeHtml } = await import('../js/liveDuelHome.js');
+  assert.ok(!buildLiveDuelHomeHtml({ online: [] }).includes('/pages/duels.html'));
+
+  // Staff homes: no shortcut tiles for pages in the menu.
+  for (const file of ['pages/admin.html', 'pages/teacher.html']) assert.ok(!main(file).includes('sf-tile'), file);
+  assert.equal(count(main('pages/teacher.html'), '/pages/weekly-tests.html'), 1);
+  assert.match(main('pages/centre.html'), /id="centre-network-links"[^>]*style="display: none;"/);
+
+  // Community had only a tile on the teacher home, so it moved into the teacher menu.
+  const teacher = resolveRailItems({ role: 'teacher', permissions: {} }, '/pages/community.html');
+  assert.deepEqual(currentIds(teacher), ['teacher-community']);
+  assert.ok(teacher.layout.rail.some((r) => r.id === 'teacher-community') && teacher.layout.more.includes('teacher-community'));
 });
 
 test('teacher rail puts the six daily pages first and the rest under More', () => {

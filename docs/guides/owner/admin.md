@@ -14,6 +14,9 @@ The whole institute at a glance: how many practised today, who needs attention, 
 6. You can preview the weekly email and send it now.
 7. A warning appears when the last backup is more than two days old.
 
+
+Attendance, Review, Weekly tests, Live classes and Homework are in the menu, and Student access is in [Settings](settings.md). They are not repeated as tiles on this page.
+
 ## Why it works this way
 - **One big question, not one for each student.** Asking 30 times would be slow with 30 students and hopeless with 3,000.
 - **The database works out streaks and accuracy** so that this page, the student's page and the email agree.

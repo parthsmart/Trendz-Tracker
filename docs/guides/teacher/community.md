@@ -5,6 +5,9 @@
 ## What it is for
 The adults' side of [Friends](../student/friends.md): approve friendships, handle reports and keep the feed kind.
 
+## Where to find it
+Teachers: in the menu, under More. Heads: in the menu, under Watch. Owners and directors: open a centre from [Network](../owner/network.md); the link is on its Home tab.
+
 ## How it works
 1. **Friend requests** arrive after both children have said yes. You approve or decline.
 2. **Reports** show what was reported and the reason chosen. You can remove the item, end a friendship or close the report.

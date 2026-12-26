@@ -87,8 +87,7 @@ export function buildLiveDuelHomeHtml({ online = [], invites = [], rating = null
       </div>
     </div>
     ${pick}
-    ${invite}
-    <a class="ldh-later" href="/pages/duels.html#challenge">Friend offline? Send a challenge they can play later ›</a>`;
+    ${invite}`;
 }
 
 async function sendChallenge(opponentId) {

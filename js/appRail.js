@@ -115,6 +115,7 @@ const ROLE_LAYOUTS = {
       { id: 'teacher-monthly-report', short: 'Reports', icon: '📊', group: 'More' },
       { id: 'teacher-announcements', short: 'News', icon: '📣', group: 'More' },
       { id: 'teacher-resources', short: 'Resources', icon: '📁', group: 'More' },
+      { id: 'teacher-community', short: 'Community', icon: '🛡️', group: 'More' },
       { id: 'teacher-practice', href: '/pages/practice.html', label: 'My practice', short: 'Practice', icon: '✏️', group: 'More', feature: 'staff_practice' },
     ],
     // First three that the teacher has permission for are used.
@@ -127,7 +128,7 @@ const ROLE_LAYOUTS = {
     ],
     more: [
       'teacher-weekly-tests', 'teacher-homework', 'teacher-todos', 'teacher-live-classes', 'teacher-review', 'teacher-attendance',
-      'teacher-monthly-report', 'teacher-announcements', 'teacher-resources', 'teacher-practice', 'teacher-account',
+      'teacher-monthly-report', 'teacher-announcements', 'teacher-resources', 'teacher-community', 'teacher-practice', 'teacher-account',
     ],
   },
 };

@@ -11,7 +11,10 @@ It tells a teacher in half a minute who needs them today: who has not practised,
 3. Live classes that you teach are shown with a Start button.
 4. If switched on, achievement alerts show new badges and level-ups, and you can send a cheer.
 
+5. The number cards at the top open Review and Weekly tests. Every other tool (Tasks, Homework, Announcements, Reports, Community) is in the menu, under More.
+
 ## Why it works this way
+- **No row of shortcut tiles.** They repeated the menu, so they were removed.
 - **Days 3 to 6** are early enough to win a child back. Waiting longer usually means they have left.
 - **No parents' phone numbers are stored.** WhatsApp already has them, and what we do not keep cannot leak.
 - **Assigned students only.** The rule is in the database, so the page could not show others even by mistake.

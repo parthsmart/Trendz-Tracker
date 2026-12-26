@@ -9,6 +9,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-26 (Same links no longer repeated)
+
+#### Summary
+- Owner's ask: things like Duels came up too many times. Rule now: a page does not advertise a page that is already in the menu, unless the link carries something new (a count, "your turn", an unfinished test).
+- Students: Arena lost its intro line, Duels link, Duels tab and Rewards tab (prizes are on the Store page; the tab returns for students only while the Store is switched off). `#duels` and `#rewards` links redirect. Duels lost its Arena tile, Store its Arena link, the home Live Duels card its second duel link, the home tiles Weekly Test, Leaderboard and Report, and Account its Monthly report and Leaderboard buttons.
+- Staff: the shortcut tiles on the admin and teacher homes are gone, with "Open Review" and "Manage tests" on the teacher home, the button row on staff Account, and the doubled Tasks link on Homework. Centre heads no longer see links their menu has; owners and directors still do. Community moved into the teacher menu, because the tile was its only link.
+- Teachers and owners reach duels through a small link on the Arena page (hidden for students).
+- Tests: "pages do not repeat links that the menu already has" in `tests/appRail.test.js`. No migration.
+
 ### Session: 2026-12-26 (National Competition practice)
 
 #### Summary

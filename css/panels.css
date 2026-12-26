@@ -174,7 +174,6 @@ button.pn-kpi:hover, a.pn-kpi:hover { border-color: var(--color-primary); transf
 .pn-go { font-size: 22px; line-height: 1; color: var(--text-dim); }
 .pn-score { font-weight: 700; white-space: nowrap; }
 .pn-score small { font-weight: 600; color: var(--text-muted); }
-.pn-quick { margin-top: var(--space-4); }
 .pn-card-h h2 .pn-count, .pn-card-h h2 .badge { vertical-align: 2px; margin-left: 4px; }
 section[data-perm][hidden] { display: none; }
 

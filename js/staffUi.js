@@ -46,7 +46,7 @@ function decorate(root) {
 }
 
 const ICON_SLOTS = [
-  '.sf-tile .ic', '.pn-av', '.pn-link > span[aria-hidden="true"]:first-child', '.pn-alert > span[aria-hidden="true"]:first-child',
+  '.pn-av', '.pn-link > span[aria-hidden="true"]:first-child', '.pn-alert > span[aria-hidden="true"]:first-child',
   '[role="tab"] > span[aria-hidden="true"]:first-child', '[role="menuitem"] > span[aria-hidden="true"]:first-child',
   '.sf-hero .emblem b',
 ].map((s) => `${s}:not([data-ui-iconized])`).join(', ');
