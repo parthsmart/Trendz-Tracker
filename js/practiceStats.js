@@ -246,20 +246,15 @@ function formatBestRow(row) {
 }
 
 /**
- * Phase 10g — Selectable time modes for online Basics practice.
+ * Phase 10g — Selectable time modes for online Basics practice. Every round has
+ * a timer: the owner removed the unlimited stopwatch on 2026-12-26. Old scores
+ * saved with practice_mode 'unlimited' are kept and still shown.
  */
 export const BASICS_TIME_MODES = [
   { key: '30', mode: 'timed', seconds: 30, pool: 50, label: '30 seconds' },
   { key: '60', mode: 'timed', seconds: 60, pool: 100, label: '1 minute' },
   { key: '120', mode: 'timed', seconds: 120, pool: 200, label: '2 minutes' },
   { key: '300', mode: 'timed', seconds: 300, pool: 500, label: '5 minutes' },
-  {
-    key: 'unlimited',
-    mode: 'unlimited',
-    seconds: null,
-    pool: 1000,
-    label: 'Unlimited (stopwatch)',
-  },
 ];
 
 /**

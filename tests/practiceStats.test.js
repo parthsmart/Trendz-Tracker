@@ -8,9 +8,11 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import {
+  BASICS_TIME_MODES,
   bestByCategoryAndCount,
   bestResult,
   getBasicsQuestionCounts,
@@ -306,3 +308,13 @@ describe('Phase 10g — Practice Stats: Per-Minute Maths, Best per Mode (Timed v
   });
 });
 
+describe('Basics rounds always have a timer (no stopwatch choice)', () => {
+  it('offers only 30 seconds, 1, 2 and 5 minutes', () => {
+    assert.deepEqual(
+      BASICS_TIME_MODES.map((m) => [m.mode, m.seconds]),
+      [['timed', 30], ['timed', 60], ['timed', 120], ['timed', 300]]
+    );
+    const page = readFileSync(new URL('../pages/basics-practice.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(page, /data-mode="unlimited"|Unlimited \(stopwatch\)/);
+  });
+});

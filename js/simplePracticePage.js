@@ -4,8 +4,8 @@
  * /pages/simple.html: no-formula sums (1D 4R, 2D 2R, 3D 2R), tables dodging
  * (2 to 9), advanced mixed tables (2–5, 2–9) and division (the same tables
  * turned round, as "18 ÷ 2 = _" or "2 × _ = 18").
- * - Practice online: a timed round like Basics (30 s, 1, 2 or 5 minutes, or an
- *   unlimited stopwatch) with as many questions as the student can answer.
+ * - Practice online: a timed round like Basics (30 s, 1, 2 or 5 minutes)
+ *   with as many questions as the student can answer.
  *   Answers are not checked during the round; they are marked at the end and
  *   the score is saved then. When time runs out, the question on screen is not
  *   counted.
@@ -217,15 +217,10 @@ function tickClock() {
   const run = state.run;
   if (!run || run.done) return;
   const elapsed = elapsedSeconds(run);
-  if (run.seconds) {
-    const left = run.seconds - elapsed;
-    $('play-clock').textContent = clock(Math.ceil(Math.max(0, left)));
-    $('play-time-fill').style.width = `${Math.min(100, (elapsed / run.seconds) * 100)}%`;
-    if (left <= 0) finishRun();
-  } else {
-    $('play-clock').textContent = clock(elapsed);
-    if (elapsed >= SIMPLE_LIMITS.maxSeconds) finishRun();
-  }
+  const left = run.seconds - elapsed;
+  $('play-clock').textContent = clock(Math.ceil(Math.max(0, left)));
+  $('play-time-fill').style.width = `${Math.min(100, (elapsed / run.seconds) * 100)}%`;
+  if (left <= 0) finishRun();
 }
 
 function startRun() {
@@ -250,8 +245,8 @@ function startRun() {
   };
   $('play-title').textContent = `${simpleActivityLabel(activity.key)} · ${mode.label}`;
   $('play-feedback').textContent = '';
-  $('play-clock').textContent = mode.seconds ? clock(mode.seconds) : '0:00';
-  $('play-time-bar').hidden = !mode.seconds;
+  $('play-clock').textContent = clock(mode.seconds);
+  $('play-time-bar').hidden = false;
   $('play-time-fill').style.width = '0%';
   setPickerDisabled(true);
   showStage('play');
@@ -283,8 +278,7 @@ async function finishRun() {
   run.done = true;
   clearInterval(run.timer);
   practiceEnded();
-  const limit = run.seconds || SIMPLE_LIMITS.maxSeconds;
-  const seconds = Math.min(limit, Math.round(elapsedSeconds(run)));
+  const seconds = Math.min(run.seconds, Math.round(elapsedSeconds(run)));
   const marked = markSimpleRound(run.attempts.slice(0, SIMPLE_LIMITS.maxTotal));
   logSkillAnswers('simple', run.attempts.slice(0, SIMPLE_LIMITS.maxTotal).map((a) => ({
     question: a.question,

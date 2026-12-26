@@ -96,15 +96,13 @@ export const TABLE_MULTIPLIER_MAX = 10;
 
 /**
  * Online round lengths, the same choices as Basics practice. A round asks
- * questions without limit until the time runs out; 'unlimited' is a stopwatch
- * that runs until the student presses Finish (or the 4-hour limit).
+ * questions without limit until the time runs out or the student presses Finish.
  */
 export const SIMPLE_TIME_MODES = Object.freeze([
   Object.freeze({ key: '30', seconds: 30, label: '30 seconds' }),
   Object.freeze({ key: '60', seconds: 60, label: '1 minute' }),
   Object.freeze({ key: '120', seconds: 120, label: '2 minutes' }),
   Object.freeze({ key: '300', seconds: 300, label: '5 minutes' }),
-  Object.freeze({ key: 'unlimited', seconds: null, label: 'Unlimited (stopwatch)' }),
 ]);
 export const SIMPLE_DEFAULT_TIME_KEY = '60';
 
