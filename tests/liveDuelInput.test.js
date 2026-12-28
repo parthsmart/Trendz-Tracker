@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LIVE_DUEL_RESYNC_MS, answerRefusalMessage, raceInputState } from '../shared/liveDuel.js';
+import { LIVE_DUEL_RESYNC_MS, LIVE_DUEL_WRONG_WAIT_MS, answerRefusalMessage, checkLiveAnswer, liveAnswerReady, raceInputState } from '../shared/liveDuel.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const START = 1_000_000;
@@ -54,13 +54,29 @@ describe('raceInputState', () => {
 
 describe('answer refusals are shown', () => {
   it('has words for every refusal the player should see', () => {
-    for (const code of ['TOO_FAST', 'BAD_ANSWER', 'NOT_STARTED', 'NOT_FOUND', undefined, 'SOMETHING_NEW']) {
+    for (const code of ['TOO_FAST', 'WAIT', 'BAD_ANSWER', 'NOT_STARTED', 'NOT_FOUND', undefined, 'SOMETHING_NEW']) {
       assert.equal(typeof answerRefusalMessage(code), 'string', String(code));
     }
   });
 
   it('stays quiet for refusals the page fixes itself', () => {
     for (const code of ['OUT_OF_ORDER', 'TIME_UP', 'POOL_DONE']) assert.equal(answerRefusalMessage(code), null);
+  });
+});
+
+describe('answers send themselves', () => {
+  it('waits for the last digit', () => {
+    assert.equal(liveAnswerReady('4', 2), false);
+    assert.equal(liveAnswerReady('42', 2), true);
+    assert.equal(liveAnswerReady(' 1,2 ', 3), false, 'spaces and commas are not digits');
+    assert.equal(liveAnswerReady('0', 1), true);
+    assert.equal(liveAnswerReady('42', undefined), false, 'unknown length: nothing is sent');
+  });
+
+  it('keeps a wrong answer waiting for a second', () => {
+    const at = { startMs: START, endMs: END, index: 3, attempted: 3, lastWrongMs: START + 9000 };
+    assert.equal(checkLiveAnswer({ ...at, nowMs: START + 9000 + LIVE_DUEL_WRONG_WAIT_MS - 1 }).code, 'WAIT');
+    assert.equal(checkLiveAnswer({ ...at, nowMs: START + 9000 + LIVE_DUEL_WRONG_WAIT_MS }).ok, true);
   });
 });
 

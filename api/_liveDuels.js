@@ -430,7 +430,8 @@ const NO_TARGET_TEXT = Object.freeze({
 async function startTargetGhost(db, student, target, now, rematchOf = null) {
   const found = await findTargetRun(db, student, target, now);
   const timeline = found ? await runTimeline(db, found.run) : [];
-  if (!found || timeline.length < GHOST_MIN_ATTEMPTED) {
+  // Wrong tries have no row (migration 83), so 5 tries can be fewer steps to replay.
+  if (!found || !timeline.length) {
     throw Object.assign(new Error(NO_TARGET_TEXT[target]), { statusCode: 404 });
   }
   const { run, name } = found;

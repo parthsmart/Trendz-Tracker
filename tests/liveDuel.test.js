@@ -79,6 +79,8 @@ const GHOST_TARGETS_SQL = fs.readFileSync(
   path.join(ROOT, 'supabase/migrations', fs.readdirSync(path.join(ROOT, 'supabase/migrations')).find((f) => /_live_duel_ghost_targets\.sql$/.test(f))),
   'utf8',
 );
+const LIVE_TRY = fs.readFileSync(path.join(ROOT, 'supabase/migrations/83_live_duel_try.sql'), 'utf8');
+const LIVE_TRY_ROLLBACK = fs.readFileSync(path.join(ROOT, 'supabase/rollbacks/83_live_duel_try_rollback.sql'), 'utf8');
 
 /* ===================================================================== 1 */
 
@@ -716,6 +718,7 @@ describe('live duel SQL (PGlite)', () => {
     await db.exec(MATE_AVATARS);
     await db.exec(FAIR_OPEN);
     await db.exec(GHOST_TARGETS_SQL);
+    await db.exec(LIVE_TRY);
     await db.query(
       `INSERT INTO public.profiles (id, role, level, full_name) VALUES
         ($1, 'student', 'Level 2', 'Asha'), ($2, 'student', 'Level 2', 'Ben'),
@@ -729,6 +732,8 @@ describe('live duel SQL (PGlite)', () => {
     await db.exec(MATE_AVATARS);
     await db.exec(FAIR_OPEN);
     await db.exec(GHOST_TARGETS_SQL);
+    await db.exec(LIVE_TRY);
+    await db.exec(LIVE_TRY);
   });
 
   it('grades each answer, broadcasts progress and enforces order', async () => {
@@ -965,6 +970,77 @@ describe('live duel SQL (PGlite)', () => {
     assert.deepEqual(none, []);
     const staff = await as(ADMIN, async () => (await one('SELECT public.live_duel_online_players($1::uuid[]) AS l', [ids])).l);
     assert.deepEqual(staff, [], 'only students get a lobby list');
+  });
+
+  it('live_duel_try: a wrong answer keeps the question and waits a second', async () => {
+    const duel = await liveDuel();
+    const tryIt = (uid, index, value) =>
+      as(uid, async () => (await one('SELECT public.live_duel_try($1, $2, $3) AS r', [duel, index, value])).r);
+    const state = (uid) => as(uid, async () => (await one('SELECT public.live_duel_state($1) AS s', [duel])).s);
+    assert.deepEqual((await state(A)).digits, [1, 1, 1, 1, 1, 1, 1, 1, 1, 2], 'lengths, not answers');
+
+    let r = await tryIt(A, 0, '1');
+    assert.deepEqual(r, { ok: true, correct: true, my_correct: 1, my_attempted: 1, position: 1 });
+    r = await tryIt(A, 1, '9');
+    assert.deepEqual(r, { ok: true, correct: false, my_correct: 1, my_attempted: 2, position: 1 });
+    assert.equal((await tryIt(A, 1, '2')).code, 'WAIT', 'no quick guessing');
+    r = await tryIt(A, 2, '3');
+    assert.deepEqual([r.code, r.position], ['OUT_OF_ORDER', 1], 'the question cannot be skipped');
+    await db.query("UPDATE public.live_duels SET a_last_wrong_at = now() - interval '1 second' WHERE id = $1", [duel]);
+    r = await tryIt(A, 1, '2');
+    assert.deepEqual(r, { ok: true, correct: true, my_correct: 2, my_attempted: 3, position: 2 });
+    assert.equal((await state(A)).me.position, 2);
+    assert.equal((await tryIt(C, 0, '1')).code, 'NOT_FOUND', 'strangers cannot answer');
+
+    // The other player may be on the Android app, which still sends live_duel_answer.
+    assert.equal((await answer(B, duel, 0, '9')).ok, true);
+    assert.equal((await answer(B, duel, 1, '2')).ok, true);
+    assert.equal((await state(B)).me.position, 2);
+
+    const rows = (await db.query('SELECT q_index, correct FROM public.live_duel_answers WHERE duel_id = $1 AND student_id = $2 ORDER BY 1', [duel, A])).rows;
+    assert.deepEqual(rows, [{ q_index: 0, correct: true }, { q_index: 1, correct: true }]);
+    await endNow(duel);
+    const end = await state(A);
+    assert.deepEqual([end.result, end.me.correct, end.me.attempted, end.other.correct], ['won', 2, 3, 1]);
+  });
+
+  it('live_duel_try: only wrong tries still count as having played', async () => {
+    const duel = await liveDuel();
+    await as(A, () => db.query("SELECT public.live_duel_try($1, 0, '7')", [duel]));
+    await endNow(duel);
+    const s = await as(A, async () => (await one('SELECT public.live_duel_state($1) AS s', [duel])).s);
+    assert.equal(s.status, 'done');
+  });
+
+  it('live_duel_try: speed, time and roles are checked like before; digits stay hidden until the start', async () => {
+    const tryAt = async (opts, index = 0) => {
+      const id = await liveDuel(opts);
+      return [id, await as(A, async () => (await one("SELECT public.live_duel_try($1, $2, '1') AS r", [id, index])).r)];
+    };
+    const [fast, r] = await tryAt({ ago: 100 });
+    assert.equal(r.code, 'TOO_FAST');
+    assert.equal((await one('SELECT flagged FROM public.live_duels WHERE id = $1', [fast])).flagged, true);
+    const [future, early] = await tryAt({ ago: -3000 });
+    assert.equal(early.code, 'NOT_STARTED');
+    const s = await as(A, async () => (await one('SELECT public.live_duel_state($1) AS s', [future])).s);
+    assert.equal(s.digits, null);
+    assert.equal((await tryAt({ ago: 63_000 }))[1].code, 'TIME_UP');
+    await assert.rejects(as(A, () => db.query('SELECT public.live_duel_position($1, $2)', [fast, B])));
+    await db.exec('SET ROLE anon;');
+    await assert.rejects(db.query("SELECT public.live_duel_try($1, 0, '1')", [fast]));
+    await db.exec('RESET ROLE;');
+  });
+
+  it('migration 83 rolls back to the exact old live_duel_state and applies again', async () => {
+    const def = async () => (await one("SELECT pg_get_functiondef('public.live_duel_state(uuid)'::regprocedure) AS d")).d;
+    const now = await def();
+    await db.exec(LIVE_TRY_ROLLBACK);
+    const old = await def();
+    assert.doesNotMatch(old, /digits|position/);
+    await db.exec(GHOST_TARGETS_SQL);
+    assert.equal(await def(), old);
+    await db.exec(LIVE_TRY);
+    assert.equal(await def(), now);
   });
 
   it('rates by margin in SQL exactly like shared/liveDuel.js', async () => {
