@@ -9,6 +9,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-28 (Emails through Gmail)
+
+#### Summary
+- Centre weekly reports failed every Sunday since 2026-12-06: Resend refuses other recipients until a domain is verified, and the institute has no domain yet.
+- New `api/_gmail.js`: the weekly report and the fee emails go through Gmail when `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set in Vercel. Without them nothing changes (Resend).
+- A failed week is not sent again by itself: `report_log` allows one scheduled report per week and centre.
+- Tests: `tests/gmail.test.js`. Guides: basics/17, owner/fee-payments. ADR-053. No migration.
+
 ### Session: 2026-12-26 (Switches for live classes and more; beta)
 
 #### Summary

@@ -1048,3 +1048,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: `feature_flags.state = 'beta'` plus a list in `feature_beta`. The database tells non-owners only 'everyone' or 'off', so every existing check keeps working and no student learns who was picked.
 - **Staff**: a picked student also brings in the teachers and heads of their centre, because live classes and homework need staff.
 - **Not chosen**: a separate beta page (two places to look for one feature), and hiding pages in the browser only (joining a class would still work from an old link).
+
+### ADR-053: Emails go through Gmail until the institute has its own domain
+- **Date**: 2026-12-28
+- **Context**: Resend's test sender delivers only to the Resend account owner, so the Baran Centre report failed with HTTP 403 every Sunday from 2026-12-06. A verified domain is needed, and the institute has none yet.
+- **Choice** (Parth, on a card): send through a Gmail account with an app password. `api/_gmail.js` speaks SMTP over TLS with Node built-ins, so rule 6 (no new packages) holds. It is used when `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set; otherwise the Resend code runs as before.
+- **Later**: with a domain verified in Resend, set `REPORT_FROM_EMAIL` to an address on it and remove the two Gmail settings.
+- **Not chosen**: buying another domain now, or waiting. An SMTP package was not needed for one message format.
