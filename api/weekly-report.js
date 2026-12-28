@@ -7,21 +7,22 @@
  *    - Calls `weekly_report_data()` with the service role.
  *    - Inserts a `report_log` row (`kind: 'cron'`, `status: 'sending'`, `week_start` from data).
  *    - If the unique index rejects it (`23505`), returns 200 `{ skipped: true }` without sending.
- *    - Builds email via `buildWeeklyEmail(data)` and sends via Resend REST API (`POST https://api.resend.com/emails`).
+ *    - Builds email via `buildWeeklyEmail(data)` and sends it through Gmail (`api/_gmail.js`) or the Resend REST API.
  *    - Updates `report_log` (`status: 'sent'` or `'failed'`, `finished_at`, sanitized short `error`).
  *    - Returns `{ ok, status }`.
  *
  * 2. POST (Authenticated Admin action):
  *    - Requires active admin JWT (`verifyAdminCaller`).
  *    - Body `{ preview: true }`: calls `weekly_report_data()`, builds email, returns `{ subject, html, text }` without sending.
- *    - Body `{ send: true }`: inserts `report_log` (`kind: 'manual'`, `status: 'sending'`, `created_by`), sends via Resend, updates `report_log`, returns `{ ok, status }`.
+ *    - Body `{ send: true }`: inserts `report_log` (`kind: 'manual'`, `status: 'sending'`, `created_by`), sends the email, updates `report_log`, returns `{ ok, status }`.
  *
  * SECURITY INVARIANTS:
- * - Never logs or returns `RESEND_API_KEY`, `CRON_SECRET`, or `SUPABASE_SERVICE_ROLE_KEY`.
+ * - Never logs or returns `RESEND_API_KEY`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, or `SUPABASE_SERVICE_ROLE_KEY`.
  * - Never includes student data in server logs.
  */
 
 import crypto from 'node:crypto';
+import { sendViaGmail } from './_gmail.js';
 import { getEmailReportConfig, getCronSecret, hasSupabaseAdminConfig } from './_configHelper.js';
 import { buildWeeklyEmail } from './_reportEmail.js';
 import { getAdminClient, getCallerClient, verifyAdminCaller } from './_supabaseAdmin.js';
@@ -78,13 +79,15 @@ function readAuthorizationHeader(req) {
 }
 
 /**
- * Sends an email via the Resend REST API using native fetch.
+ * Sends an email through Gmail when it is set up, else via the Resend REST API.
  */
-async function sendEmailViaResend({ resendApiKey, fromEmail, toEmail, subject, html, text }) {
+async function sendReportEmail({ gmail, resendApiKey, fromEmail, toEmail, subject, html, text }) {
   const recipients = toEmail
     .split(',')
     .map((addr) => addr.trim())
     .filter(Boolean);
+
+  if (gmail) return sendViaGmail({ gmail, to: recipients, subject, html, text });
 
   const response = await fetch(RESEND_API_URL, {
     method: 'POST',
@@ -505,7 +508,7 @@ async function executeSendWorkflow({ supabase, reportData, kind, createdBy, toEm
   const baseConfig = getEmailReportConfig();
   // A centre report goes to that centre's heads instead of the network address.
   const emailConfig = toEmail ? { ...baseConfig, toEmail } : baseConfig;
-  const secrets = [emailConfig.resendApiKey];
+  const secrets = [emailConfig.resendApiKey, emailConfig.gmail?.pass || ''];
 
   const weekStart = reportData.week_start || new Date().toISOString().split('T')[0];
   const createdAtIso = new Date().toISOString();
@@ -551,10 +554,11 @@ async function executeSendWorkflow({ supabase, reportData, kind, createdBy, toEm
 
   const logId = logRow?.id || null;
 
-  // 2. Build email and send via Resend
+  // 2. Build email and send
   try {
     const email = buildWeeklyEmail(reportData);
-    await sendEmailViaResend({
+    await sendReportEmail({
+      gmail: emailConfig.gmail,
       resendApiKey: emailConfig.resendApiKey,
       fromEmail: emailConfig.fromEmail,
       toEmail: emailConfig.toEmail,

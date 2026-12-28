@@ -11,26 +11,29 @@
  *                            approving, when the student's login email is a real address.
  *
  * The email never contains an approve link: approving happens signed in on Fee payments.
- * Uses Resend (RESEND_API_KEY, already used by the weekly report). The sender is
- * FEE_FROM_EMAIL, else REPORT_FROM_EMAIL, else Resend's test sender.
+ * Uses Gmail when it is set up (api/_gmail.js), else Resend (RESEND_API_KEY); the weekly
+ * report does the same. With Resend the sender is FEE_FROM_EMAIL, else REPORT_FROM_EMAIL,
+ * else Resend's test sender.
  * Never logs or returns keys, addresses or student details.
  */
 
 import { escapeHtml } from './_reportEmail.js';
+import { getGmailConfig, sendViaGmail } from './_gmail.js';
 
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'Trendz Tracker <onboarding@resend.dev>';
 const DEFAULT_SITE = 'https://trendz-tracker.vercel.app';
 const PLACEHOLDER = /^(your[-_]|<|changeme|todo|xxx)/i;
 
-/** { apiKey, from, siteUrl } or null when no email key is set. */
+/** { gmail } or { apiKey }, with from and siteUrl; null when no email service is set up. */
 export function getFeeEmailConfig(env = process.env) {
   const apiKey = String(env.RESEND_API_KEY || '').trim();
-  if (!apiKey || PLACEHOLDER.test(apiKey)) return null;
-  const from = [env.FEE_FROM_EMAIL, env.REPORT_FROM_EMAIL].map((v) => String(v || '').trim()).find((v) => v && !PLACEHOLDER.test(v)) || DEFAULT_FROM;
+  const gmail = getGmailConfig(env);
+  if (!gmail && (!apiKey || PLACEHOLDER.test(apiKey))) return null;
+  const from = gmail?.from || [env.FEE_FROM_EMAIL, env.REPORT_FROM_EMAIL].map((v) => String(v || '').trim()).find((v) => v && !PLACEHOLDER.test(v)) || DEFAULT_FROM;
   let siteUrl = String(env.APP_BASE_URL || '').trim().replace(/\/+$/, '');
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(siteUrl)) siteUrl = DEFAULT_SITE;
-  return { apiKey, from, siteUrl };
+  return gmail ? { gmail, from, siteUrl } : { apiKey, from, siteUrl };
 }
 
 function formatDate(iso) {
@@ -120,15 +123,26 @@ export async function sendViaResend({ apiKey, from, to, subject, html, text }, f
   return true;
 }
 
+function sendMail(config, mail, { fetchImpl, gmailImpl }) {
+  if (config.gmail) return gmailImpl({ gmail: config.gmail, ...mail });
+  return sendViaResend({ apiKey: config.apiKey, from: config.from, ...mail }, fetchImpl);
+}
+
+/** Error text for the caller, without the key or password. */
+function safeError(err, config) {
+  const secret = config.gmail?.pass || config.apiKey;
+  return String(err.message || 'Email failed.').replaceAll(secret, '[hidden]');
+}
+
 function bad(status, error) {
   return { status, body: { sent: false, error } };
 }
 
 /**
  * Handles one /api/fee-notify request. deps: { db (service-role client), user (verified
- * auth user), config, fetchImpl }. Returns { status, body }. Exported for tests.
+ * auth user), config, fetchImpl, gmailImpl }. Returns { status, body }. Exported for tests.
  */
-export async function handleFeeNotify({ body, db, user, config, fetchImpl = fetch }) {
+export async function handleFeeNotify({ body, db, user, config, fetchImpl = fetch, gmailImpl = sendViaGmail }) {
   const kind = body?.kind;
   const id = String(body?.id || '');
   if (!['claim', 'receipt'].includes(kind) || !/^[0-9a-f-]{36}$/i.test(id)) return bad(400, 'Bad request.');
@@ -158,10 +172,10 @@ export async function handleFeeNotify({ body, db, user, config, fetchImpl = fetc
     if (student?.centre_id) ({ data: centre } = await db.from('centres').select('name').eq('id', student.centre_id).maybeSingle());
     const mail = buildClaimEmail({ student, centre, claim, siteUrl: config.siteUrl });
     try {
-      await sendViaResend({ apiKey: config.apiKey, from: config.from, to, ...mail }, fetchImpl);
+      await sendMail(config, { to, ...mail }, { fetchImpl, gmailImpl });
     } catch (err) {
       await db.from('fee_payments').update({ notified_at: null }).eq('id', id);
-      return { status: 502, body: { sent: false, error: String(err.message || 'Email failed.').replace(config.apiKey, '[hidden]') } };
+      return { status: 502, body: { sent: false, error: safeError(err, config) } };
     }
     return { status: 200, body: { sent: true } };
   }
@@ -178,10 +192,10 @@ export async function handleFeeNotify({ body, db, user, config, fetchImpl = fetc
   if (!marked?.length) return { status: 200, body: { sent: false, reason: 'already_sent' } };
   const { data: student } = await db.from('profiles').select('full_name').eq('id', claim.student_id).maybeSingle();
   try {
-    await sendViaResend({ apiKey: config.apiKey, from: config.from, to: [email], ...buildReceiptEmail({ student, claim }) }, fetchImpl);
+    await sendMail(config, { to: [email], ...buildReceiptEmail({ student, claim }) }, { fetchImpl, gmailImpl });
   } catch (err) {
     await db.from('fee_payments').update({ receipt_sent_at: null }).eq('id', id);
-    return { status: 502, body: { sent: false, error: String(err.message || 'Email failed.').replace(config.apiKey, '[hidden]') } };
+    return { status: 502, body: { sent: false, error: safeError(err, config) } };
   }
   return { status: 200, body: { sent: true } };
 }
