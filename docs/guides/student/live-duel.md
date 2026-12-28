@@ -10,7 +10,12 @@ Two students race the same sums at the same moment for 60 seconds, each seeing t
 ## How it works
 1. **Finding someone.** You press Find an opponent, or challenge a person in the online list. The search looks for the closest rating and slowly accepts a wider gap. After about 10 seconds with nobody, you race a **ghost**, a replay of an earlier run.
 2. **Start.** Both browsers get a start time from the server and count down to the same moment.
-3. **Race.** Each answer goes to the database, which marks it and tells both sides the new score.
+3. **Race.** You type, and nobody has to press Enter: when the last digit is in, the answer is checked by itself.
+   - Right: the next sum opens.
+   - Wrong: the same sum stays, the box empties and you try again. There is no way past a wrong answer.
+   - After a wrong answer the next try is checked one second later.
+
+   The database marks every try and tells both sides the new score.
 4. **End.** More correct answers wins. If equal, whoever reached that score first wins.
 5. **After.** The rating moves and a small XP bonus is given.
 
@@ -23,7 +28,9 @@ Two students race the same sums at the same moment for 60 seconds, each seeing t
 
 ## Why it works this way
 - **A rating** (the same idea as in chess) pairs equals better than class levels do. Beating a strong player gives more; a narrow loss costs little. Harder questions come with a higher rating.
-- **The database marks each answer** so that a changed browser cannot win.
+- **The database marks each answer** so that a changed browser cannot win. The page is told how many digits an answer has, never the answer.
+- **One second after a wrong answer.** Without it, typing 1, 2, 3... would beat working out a small sum.
+- **The next sum waits for the database,** a moment on a good connection and longer on a slow one. That is the price of not letting a wrong answer through.
 - **Ready-made reactions only.** Children who do not know each other should not be able to send free text.
 - **If the live connection drops,** the page asks for the state every little while, so a race can still finish.
 
@@ -39,13 +46,17 @@ Two students race the same sums at the same moment for 60 seconds, each seeing t
 ## Data
 | Name | What it does |
 |---|---|
-| `live_duel_answer` | Marks one answer |
+| `live_duel_try` | Marks one try; a wrong one keeps the same question |
+| `live_duel_answer` | The older way, still used by the Android app: a wrong answer moves on |
 | `live_duel_state` | The whole race as it stands |
 | `live_duel_online_players` | Names for the online list |
 | `royale_state`, `tournament_state` | The other games |
 
 ## Good to know
 - Switches: `live_duels`, `ghost_race`, `battle_royale`, `tournaments`, `open_matchmaking` (default in the code: everyone).
+- Quick match, challenges, rematches, ghost races and tournament matches all check answers by themselves. Battle royale still uses Enter.
+- Wrong tries are not free: they lower the accuracy that XP is counted from. The result says "8 correct in 10 tries".
+- If an answer gets lost on a bad connection, the page says so and sends it again every second.
 - With open matchmaking on, any level and any centre can meet.
 - The rules are written twice, in `shared/` and in SQL. Tests check that they agree, so change both.
 - The "Online now" part has a new design that is built but may not be live yet.

@@ -18,6 +18,8 @@ export const LIVE_DUEL_SECONDS = 60;
 export const LIVE_DUEL_COUNTDOWN_SECONDS = 5;
 export const LIVE_DUEL_GRACE_SECONDS = 2;
 export const LIVE_DUEL_MIN_MS_PER_ANSWER = 250;
+/** After a wrong answer the box stays shut this long, so guessing 1, 2, 3... does not pay. */
+export const LIVE_DUEL_WRONG_WAIT_MS = 1000;
 export const LIVE_DUEL_MAX_ANSWER_LENGTH = 20;
 export const LIVE_DUEL_POOL = 100;
 export const GHOST_WAIT_SECONDS = 10;
@@ -67,10 +69,20 @@ export function gradeLiveAnswer(raw, expected) {
 }
 
 /**
- * Timing and order checks for one answer, mirroring live_duel_answer() in SQL.
+ * True when enough digits are typed for the page to send the answer by itself.
+ * `digits` is the length of the right answer (live_duel_state), never the answer.
+ */
+export function liveAnswerReady(raw, digits) {
+  return Number(digits) > 0 && cleanLiveAnswer(raw).length >= Number(digits);
+}
+
+/**
+ * Timing and order checks for one answer, mirroring live_duel_try() in SQL
+ * (`attempted` is the question the player is on, `lastWrongMs` their last wrong try) and
+ * the older live_duel_answer() (`attempted` answers so far, no wait after a wrong one).
  * Returns { ok: true } or { ok: false, code }.
  */
-export function checkLiveAnswer({ startMs, endMs, nowMs, index, attempted, poolSize = LIVE_DUEL_POOL, answer = '' }) {
+export function checkLiveAnswer({ startMs, endMs, nowMs, index, attempted, poolSize = LIVE_DUEL_POOL, answer = '', lastWrongMs = null }) {
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) return { ok: false, code: 'NOT_STARTED' };
   if (nowMs < startMs) return { ok: false, code: 'NOT_STARTED' };
   if (nowMs > endMs + LIVE_DUEL_GRACE_SECONDS * 1000) return { ok: false, code: 'TIME_UP' };
@@ -78,6 +90,7 @@ export function checkLiveAnswer({ startMs, endMs, nowMs, index, attempted, poolS
   if (index >= poolSize) return { ok: false, code: 'POOL_DONE' };
   if (String(answer ?? '').length > LIVE_DUEL_MAX_ANSWER_LENGTH) return { ok: false, code: 'BAD_ANSWER' };
   if (nowMs - startMs < (index + 1) * LIVE_DUEL_MIN_MS_PER_ANSWER) return { ok: false, code: 'TOO_FAST' };
+  if (lastWrongMs !== null && nowMs < lastWrongMs + LIVE_DUEL_WRONG_WAIT_MS) return { ok: false, code: 'WAIT' };
   return { ok: true };
 }
 
@@ -372,6 +385,8 @@ export function answerRefusalMessage(code) {
       return null;
     case 'TOO_FAST':
       return 'Slow down a little: that answer came in too fast.';
+    case 'WAIT':
+      return 'Wait a second after a wrong answer, then try again.';
     case 'BAD_ANSWER':
       return 'That answer could not be read. Type a number.';
     case 'NOT_STARTED':
@@ -396,7 +411,8 @@ export function isGhostTarget(t) {
 
 /**
  * Each real side of finished duels as { duel, student_id, correct, attempted, last_ms }.
- * Skips flagged duels (too-fast answers), the ghost side of ghost races and short runs.
+ * Skips flagged duels (too-fast answers), the ghost side of ghost races, short runs and
+ * runs with nothing right (no ghost to race).
  */
 export function runSides(rows, minAttempted = GHOST_MIN_ATTEMPTED) {
   const out = [];
@@ -405,7 +421,7 @@ export function runSides(rows, minAttempted = GHOST_MIN_ATTEMPTED) {
     for (const s of ['a', 'b']) {
       const id = d[`${s}_id`];
       const attempted = Number(d[`${s}_attempted`]) || 0;
-      if (!id || attempted < minAttempted) continue;
+      if (!id || attempted < minAttempted || !(Number(d[`${s}_correct`]) > 0)) continue;
       out.push({ duel: d, student_id: id, correct: Number(d[`${s}_correct`]) || 0, attempted, last_ms: d[`${s}_last_correct_ms`] ?? null });
     }
   }
