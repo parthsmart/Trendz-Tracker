@@ -92,7 +92,7 @@ export function buildResultHtml(state) {
       ${personalBest ? '<p class="ld-pb">🎉 New personal best!</p>' : ''}
       ${result === 'none' && state?.kind === 'ghost' ? '<p class="ar-dim">You did not answer, so this race does not count.</p>' : ''}
       <p class="ld-score num"><strong>${Number(me.correct) || 0}</strong> – <strong>${Number(other.correct) || 0}</strong></p>
-      <p class="ar-dim">You: ${Number(me.correct) || 0} correct of ${Number(me.attempted) || 0}. ${esc(other.name || 'Opponent')}: ${Number(other.correct) || 0} of ${Number(other.attempted) || 0}.</p>
+      <p class="ar-dim">You: ${Number(me.correct) || 0} correct in ${Number(me.attempted) || 0} tries. ${esc(other.name || 'Opponent')}: ${Number(other.correct) || 0} in ${Number(other.attempted) || 0}.</p>
       ${result === 'none' ? '' : `<div class="ld-rewards">
         <span class="ld-chip">⭐ +${Number(me.xp) || 0} XP</span>
         <span class="ld-chip">📈 ${esc(ratingLine)}</span>

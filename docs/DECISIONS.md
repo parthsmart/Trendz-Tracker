@@ -1055,3 +1055,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice** (Parth, on a card): send through a Gmail account with an app password. `api/_gmail.js` speaks SMTP over TLS with Node built-ins, so rule 6 (no new packages) holds. It is used when `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set; otherwise the Resend code runs as before.
 - **Later**: with a domain verified in Resend, set `REPORT_FROM_EMAIL` to an address on it and remove the two Gmail settings.
 - **Not chosen**: buying another domain now, or waiting. An SMTP package was not needed for one message format.
+
+### ADR-054: Live duel answers check themselves; a wrong one cannot be passed (migration 83)
+- **Date**: 2026-12-28
+- **Context**: Parth wants live duels to take answers like Matiks: checked as they are typed, with no Enter and no way past a wrong answer.
+- **Choice**: the database still marks every answer. The page gets only the number of digits and asks when that many are typed. A new function, `live_duel_try()`, keeps the question after a wrong answer and refuses another try for one second. The one-second wait is our own choice, not something seen in Matiks.
+- **Cost**: the next sum appears after one trip to the database instead of at once.
+- **Not chosen**: sending the answers (or a hash of them, which is as easy to guess) to the browser, because a changed browser could then win. Changing `live_duel_answer()`, because the Android app and open pages rely on it moving on.

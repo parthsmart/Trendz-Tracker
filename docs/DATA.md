@@ -472,3 +472,7 @@ All 7 JMCWC tables (`jmcwc_assignments`, `jmcwc_categories`, `jmcwc_papers`, `jm
 
 ### Beta switches (migration 82)
 - `feature_beta` (`key`, one of `student_id` / `centre_id`, `added_by`, `added_at`): who is picked for each switch's beta. RLS on, no direct access; the owner uses `feature_beta_set()` and `feature_beta_list()`.
+
+### Live duel tries (migration 83)
+- `live_duels.a_last_wrong_at` / `b_last_wrong_at`: when each side last answered wrong; the next try is refused for one second.
+- `attempted` counts every try. `live_duel_answers` holds only right answers from `live_duel_try()`; duels played the older way (`live_duel_answer()`) also have wrong rows.

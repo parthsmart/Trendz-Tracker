@@ -9,6 +9,15 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-28 (Live duels: answers check themselves)
+
+#### Summary
+- Parth's ask, like Matiks: no Enter after each question, and no way past a wrong answer. Covers every live duel (quick match, challenge, rematch, ghost race, tournament match). Battle royale and play-later duels still use Enter.
+- Migration `83_live_duel_try.sql` (rollback in `supabase/rollbacks/`): `live_duel_try()`, plus `digits` and `me.position` in `live_duel_state()`. **Apply before releasing the website**: the new page cannot send answers without it.
+- A wrong try keeps the question, shuts the box for 1 second and counts in `attempted` (so XP accuracy is as before). Only right answers get a row in `live_duel_answers`.
+- `live_duel_answer()` is unchanged. The Android app still uses it: there, a wrong answer moves on.
+- Tests: `tests/liveDuel.test.js`, `tests/liveDuelInput.test.js`. Guides: student/live-duel, basics/12. ADR-054.
+
 ### Session: 2026-12-28 (Emails through Gmail)
 
 #### Summary
