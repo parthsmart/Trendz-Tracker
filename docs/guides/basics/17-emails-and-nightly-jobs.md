@@ -22,6 +22,13 @@ Only the scheduler, which knows a secret, or a signed-in owner or director from 
 
 Students normally get no emails, because their accounts have no mailbox.
 
+## Which address do they come from?
+The institute's Gmail account, under the name "Trendz Tracker". Replies go to that Gmail.
+
+The site signs in with an **app password**, a separate password that Google makes for one app. It is kept only in Vercel, as `GMAIL_USER` and `GMAIL_APP_PASSWORD`. If emails stop with "sign-in refused", make a new app password, save it there and redeploy. Changing the Google password cancels app passwords.
+
+**Why not Resend?** Resend is an email service that needs a web domain we own. Without one it delivers only to the owner of the Resend account, so centre heads got nothing. The code still knows Resend: remove the two Gmail settings and it is used again.
+
 ## Why is WhatsApp not automatic?
 Sending automatically needs a paid business account, and parents' phone numbers would have to be stored. Instead the site prepares the text and you choose the chat. We keep no numbers.
 
@@ -29,7 +36,7 @@ Sending automatically needs a paid business account, and parents' phone numbers 
 Leagues, star of the month and tournaments are finished by the **first person who looks** after they are due. It happens exactly once, and no timer can fail. For leagues and awards, the first look of each day does the check; everyone after that only reads the result, so a busy evening does not repeat the work.
 
 ## Where in the code
-`api/weekly-report.js`, `api/_reportEmail.js`, `api/backup.js`, `api/_feeEmail.js`
+`api/weekly-report.js`, `api/_reportEmail.js`, `api/backup.js`, `api/_feeEmail.js`, `api/_gmail.js`
 
 ---
 [All guides](../README.md)

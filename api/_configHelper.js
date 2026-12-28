@@ -4,6 +4,8 @@
  * Never falls back to hardcoded project URLs or keys.
  */
 
+import { getGmailConfig } from './_gmail.js';
+
 function isPlaceholder(val) {
   if (!val || typeof val !== 'string') return true;
   const trimmed = val.trim();
@@ -181,8 +183,9 @@ export function getSupabaseAdminConfig(env = process.env) {
 const DEFAULT_REPORT_FROM_EMAIL = 'Trendz Tracker <onboarding@resend.dev>';
 
 /**
- * Reads and validates email configuration for weekly report delivery via Resend.
- * Never falls back for RESEND_API_KEY or REPORT_TO_EMAIL.
+ * Reads and validates email configuration for weekly report delivery.
+ * Gmail is used when GMAIL_USER and GMAIL_APP_PASSWORD are set (`gmail`), else Resend.
+ * Never falls back for REPORT_TO_EMAIL, or for RESEND_API_KEY when Gmail is not set up.
  * REPORT_FROM_EMAIL is optional and defaults to "Trendz Tracker <onboarding@resend.dev>".
  */
 export function getEmailReportConfig(env = process.env) {
@@ -190,13 +193,17 @@ export function getEmailReportConfig(env = process.env) {
   const rawToEmail = (env.REPORT_TO_EMAIL || '').trim();
   const rawFromEmail = (env.REPORT_FROM_EMAIL || '').trim();
 
-  if (isPlaceholder(rawApiKey)) {
+  const gmail = getGmailConfig(env);
+
+  if (!gmail && isPlaceholder(rawApiKey)) {
     throw new Error('Email configuration error: RESEND_API_KEY must be configured in environment variables.');
   }
 
   if (isPlaceholder(rawToEmail) || !rawToEmail.includes('@')) {
     throw new Error('Email configuration error: REPORT_TO_EMAIL must be a valid email address in environment variables.');
   }
+
+  if (gmail) return { gmail, resendApiKey: '', toEmail: rawToEmail, fromEmail: gmail.from };
 
   const fromEmail = !isPlaceholder(rawFromEmail) ? rawFromEmail : DEFAULT_REPORT_FROM_EMAIL;
 

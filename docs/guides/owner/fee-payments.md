@@ -26,7 +26,7 @@ Check UPI claims, record cash and see who still has to pay.
 | File | Its job |
 |---|---|
 | `js/feePayments.js`, `js/feesData.js` | The page and data |
-| `api/_feeEmail.js` | Emails |
+| `api/_feeEmail.js`, `api/_gmail.js` | Emails, sent from the institute's Gmail |
 
 ## Data
 | Name | What it does |

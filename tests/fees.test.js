@@ -214,6 +214,22 @@ describe('fee email endpoint', () => {
     assert.equal(sent.length, 1);
   });
 
+  it('goes through Gmail when that is set up, and hides the password on failure', async () => {
+    const claim = baseClaim();
+    const caller = { id: STUDENT_ID, role: 'student', active: true };
+    const db = fakeDb({ caller, claim, emails: ['dad@example.com'], student });
+    const gmail = { user: 'sender@example.com', pass: 'secretpassword' };
+    const args = { body: { kind: 'claim', id: CLAIM_ID }, db, user: caller, config: { ...config, apiKey: undefined, gmail }, fetchImpl: async () => assert.fail('no Resend') };
+    const failed = await handleFeeNotify({ ...args, gmailImpl: async () => { throw new Error('bad secretpassword'); } });
+    assert.equal(failed.status, 502);
+    assert.doesNotMatch(JSON.stringify(failed), /secretpassword/);
+    const sent = [];
+    const out = await handleFeeNotify({ ...args, gmailImpl: async (mail) => sent.push(mail) });
+    assert.deepEqual(out.body, { sent: true });
+    assert.deepEqual(sent[0].to, ['dad@example.com']);
+    assert.equal(sent[0].gmail, gmail);
+  });
+
   it('refuses another student, and receipts from students', async () => {
     const other = '99999999-9999-4999-8999-999999999999';
     const db = fakeDb({ caller: { id: other, role: 'student', active: true }, claim: baseClaim(), emails: ['dad@example.com'], student });
