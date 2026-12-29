@@ -9,6 +9,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-30 (Sample data tidied, privacy page updated)
+
+#### Summary
+- Tests, demo data and docs now use the same made-up students (`STU501`, "Student 59"). No migration or staging SQL changed.
+- Demo Mode has one made-up password for every demo account, `DEMO_PASSWORD` in `js/auth.js`. Guide: basics/19.
+- `privacy.html` matches the wording in the Android 1.3 app, and keeps the newer Google and Resend email lines.
+
 ### Session: 2026-12-30 (Safer check in the staging scripts; phone video removed)
 
 #### Summary
@@ -598,7 +605,7 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
 #### 5-Line Session Summary
 - Built `/pages/leaderboard.html` (`js/leaderboard.js`, `js/leaderboardData.js`) for both Students (own level only, top 10 + own row below top 10 when outside, `"You"` highlight) and Admins (level filter, up to 200 rows, student detail links, no `"You"` highlight) across 4 boards (`Points`, `Streak`, `Practice days`, `Most improved`) and 3 periods (`This week`, `This month`, `All time`).
 - Built the reusable Student Dashboard Leaderboard card module (`js/leaderboardCard.js`) on `/pages/student.html` reusing `leaderboard('points', 'week', null, 3)` to display the student's weekly rank/points (or `"Not on the board yet"`), top 3 names, and link to `/pages/leaderboard.html`.
-- Built the Admin Competition Settings page `/pages/competition.html` (`js/competition.html`) under the `Setup ▾` menu to edit `weekly_test_multiplier`, `attendance_present_points`, `improved_min_entries`, and `leaderboard_names` via `UPDATE competition_settings` with numeric validation, friendly DB error messages, and a live sample student name preview (`"Aarav S."` vs `"STU101"`).
+- Built the Admin Competition Settings page `/pages/competition.html` (`js/competition.html`) under the `Setup ▾` menu to edit `weekly_test_multiplier`, `attendance_present_points`, `improved_min_entries`, and `leaderboard_names` via `UPDATE competition_settings` with numeric validation, friendly DB error messages, and a live sample student name preview (`"Aarav S."` vs `"STU501"`).
 - Added the `"Show on leaderboards"` column with toggle and tooltip (`profiles.leaderboard_visible`) to `/pages/students.html` (`js/admin.js`, `js/api.js`) and wired `"Leaderboard"` and `"Competition"` across student/admin navigation bars and `vite.config.ts`.
 - Added fixed static sample data for `leaderboard()`, `competition_rules()`, and `competition_settings` in `js/demoDb.js` without re-implementing any scoring/ranking formulas in JavaScript, and updated `HANDOVER.md`, `DECISIONS.md` (ADR-028), `DATA.md`, `THREAT.md`, and `TESTING.md`.
 
@@ -618,7 +625,7 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
 - **Admin Competition Settings Page** (`/pages/competition.html`, `js/competition.js`):
   - Protected by `requireAuth(['admin'])` and accessible under `Setup ▾ → Competition`.
   - Edits `weekly_test_multiplier`, `attendance_present_points`, `improved_min_entries`, and `leaderboard_names` (`first_name_initial` or `student_code`) with individual **Save** buttons updating `public.competition_settings`.
-  - Includes a live sample student preview (`"Aarav Sharma"` / `"STU101"` → `"Aarav S."` vs `"STU101"`).
+  - Includes a live sample student preview (`"Aarav Sharma"` / `"STU501"` → `"Aarav S."` vs `"STU501"`).
 - **Admin Students Visibility Toggle** (`/pages/students.html`, `js/admin.js`, `js/api.js`):
   - Added `"Show on leaderboards"` column with tooltip explaining that hidden students do not appear on any board, and a toggle button updating `profiles.leaderboard_visible`.
 - **Demo Mode Static Fixtures** (`js/demoDb.js`):
@@ -854,7 +861,7 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
 - Fixed `TypeError: Failed to fetch` by auto-enabling same-origin `/api/supabase-proxy` in iframe/sandboxed environments.
 - Enforced WHATWG `Response` compliance by setting `body = null` on 204/205/304 status codes and stripping `content-encoding` headers.
 - Protected `getCurrentProfile()` with comprehensive try/catch guards so dead tokens cleanly redirect to login instead of crashing.
-- Verified live end-to-end authentication and database queries for both Admin (`ADMIN01`) and Student (`STU101`).
+- Verified live end-to-end authentication and database queries for both an admin and a student account.
 
 #### Done
 - **Self-Healing Auth Token Cleanup** (`js/supabaseClient.js`, `js/auth.js`):
@@ -867,8 +874,8 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
   - Ensured null-body status codes (204, 205, 304) receive `body = null` in the `new Response()` constructor to prevent browser TypeErrors.
   - Enabled proxy by default for iframe preview environments (`window.self !== window.top`) and Cloud Run hosts.
 - **Live Verification**:
-  - Confirmed `admin01@trendz.local` logs in and loads students list.
-  - Confirmed `stu101@trendz.local` logs in and loads rounds/categories with zero errors.
+  - Confirmed an admin account logs in and loads students list.
+  - Confirmed a student account logs in and loads rounds/categories with zero errors.
   - Build and lint passes with 0 errors.
 
 #### In progress

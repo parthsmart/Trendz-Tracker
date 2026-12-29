@@ -114,7 +114,7 @@ export function isCentreStatusBlocked(status) {
 
 /**
  * Normalizes a student or admin identifier into a Supabase auth email.
- * E.g., "STU-101" -> "stu-101@trendz.local"
+ * E.g., "STU-501" -> "stu-501@trendz.local"
  * If an email was already entered (e.g. "admin@trendz.local"), it is preserved.
  */
 export function formatLoginEmail(identifier) {
@@ -172,10 +172,13 @@ export function loginIdCandidates(identifier) {
   return out;
 }
 
+// Made-up data on localhost or a preview host only. Never use this for a real account.
+const DEMO_PASSWORD = 'demo-only';
+
 /**
  * Log in using Student ID and password.
- * @param {string} studentId - e.g. "STU101" or "admin01"
- * @param {string} password - e.g. "student123"
+ * @param {string} studentId - e.g. "STU501" or "admin01"
+ * @param {string} password
  */
 export async function loginWithStudentId(studentId, password) {
   if (!studentId || !password) {
@@ -252,7 +255,7 @@ export async function loginWithStudentId(studentId, password) {
 
   // Admin login check in Demo Mode
   if (cleanId === 'ADMIN' || cleanId === 'ADMIN01') {
-    if (password === 'admin123' || password === 'admin') {
+    if (password === DEMO_PASSWORD) {
       const adminProfile = {
         id: 'admin-demo-uuid',
         student_code: 'ADMIN01',
@@ -267,13 +270,13 @@ export async function loginWithStudentId(studentId, password) {
       writeProfileCache(adminProfile);
       return { user: { id: adminProfile.id, email }, profile: adminProfile };
     } else {
-      throw new Error('Invalid password for Admin. (Demo password: admin123)');
+      throw new Error(`Invalid password for Admin. (Demo password: ${DEMO_PASSWORD})`);
     }
   }
 
   // Teacher login check in Demo Mode
   if (cleanId === 'TEACHER' || cleanId === 'TCH01') {
-    if (password === 'teacher123' || password === 'teacher') {
+    if (password === DEMO_PASSWORD) {
       const teacherProfile = {
         id: 'teacher-demo-uuid',
         student_code: 'TCH01',
@@ -301,7 +304,7 @@ export async function loginWithStudentId(studentId, password) {
       writeProfileCache(teacherProfile);
       return { user: { id: teacherProfile.id, email }, profile: teacherProfile };
     } else {
-      throw new Error('Invalid password for Teacher. (Demo password: teacher123)');
+      throw new Error(`Invalid password for Teacher. (Demo password: ${DEMO_PASSWORD})`);
     }
   }
 
@@ -312,11 +315,11 @@ export async function loginWithStudentId(studentId, password) {
   );
 
   if (!matchedStudent) {
-    throw new Error(`Student ID "${cleanId}" not found. (In demo mode, try STU101 or ADMIN01)`);
+    throw new Error(`Student ID "${cleanId}" not found. (In demo mode, try STU501 or ADMIN01)`);
   }
 
-  if (password !== 'student123' && password !== 'password123' && password !== 'temp123') {
-    throw new Error('Invalid password. (Demo password: student123)');
+  if (password !== DEMO_PASSWORD) {
+    throw new Error(`Invalid password. (Demo password: ${DEMO_PASSWORD})`);
   }
 
   if (!matchedStudent.active) {

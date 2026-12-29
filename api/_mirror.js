@@ -102,7 +102,7 @@ export function shortStudentCode(code) {
 
 /**
  * Computes a safe, unique Google Sheets tab title for a student:
- * `<name> (<code without trendz_>)` (e.g. `Riya (riya)`).
+ * `<name> (<code without trendz_>)` (e.g. `Asha (asha)`).
  * - Removes characters forbidden by Google Sheets in sheet titles: `[ ] * ? : / \`
  * - Trims and caps at 95 characters
  * - Appends `" 2"`, `" 3"`, etc. if already present in `usedNames`

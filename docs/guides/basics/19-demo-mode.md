@@ -26,7 +26,7 @@ When you change what the real path returns, change the demo path too, or browser
 ```
 PORT=3100 npx tsx server.ts
 ```
-Then open `http://localhost:3100`. The sign-in page shows the demo accounts.
+Then open `http://localhost:3100`. The sign-in page shows the demo accounts. They all share one made-up password, `DEMO_PASSWORD` in `js/auth.js`. It never works on the live site.
 
 ## Where in the code
 `js/demoDb.js`, `js/demoDbStub.js`, `js/config.js`, `vite.config.ts`, ADR-006

@@ -162,13 +162,13 @@ test('staff rails keep plain links (no flyouts)', async () => {
 test('profile preview shows name, code and level with profile links; staff get no XP block', async () => {
   const { buildProfilePreviewHtml } = await import('../js/appRail.js');
   const student = buildProfilePreviewHtml(
-    { role: 'student', level: 'KA-3', full_name: 'Riya <S>' },
+    { role: 'student', level: 'KA-3', full_name: 'Rhea <S>' },
     { label: 'Student' },
-    { name: 'Riya <S>', initial: 'R', who: 'STU042' }
+    { name: 'Rhea <S>', initial: 'R', who: 'STU042' }
   );
   assert.match(student, /role="dialog"/);
   assert.match(student, /id="rail-account-menu"/);
-  assert.ok(student.includes('Riya &lt;S&gt;'), 'name must be escaped');
+  assert.ok(student.includes('Rhea &lt;S&gt;'), 'name must be escaped');
   assert.ok(student.includes('STU042 · KA-3'));
   assert.ok(student.includes('data-rp-xp'));
   assert.ok(student.includes('href="/pages/profile.html"'));

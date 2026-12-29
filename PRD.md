@@ -9,7 +9,7 @@
 - **Admin / Centre Admin**: Creates student/teacher accounts, manages centre-scoped cohorts, fee settings, announcements, weekly tests, feature flags, and full backups/restores.
 
 ## 3. Core Functional Requirements
-- **FR-1 (Authentication & Access Control)**: Student ID (`STU101` → `stu101@trendz.local`), teacher, and admin login via Supabase Auth with role-based route guards (`js/guard.js`) and PostgreSQL Row Level Security (RLS).
+- **FR-1 (Authentication & Access Control)**: Student ID (`STU501` → `stu501@trendz.local`), teacher, and admin login via Supabase Auth with role-based route guards (`js/guard.js`) and PostgreSQL Row Level Security (RLS).
 - **FR-2 (Practice & Competition Simulators)**:
   - **Abacus & Basics/Elements Drills**: Timed drills (`api/drill.js`, `js/drillPlayer.js`) with personal-best tracking.
   - **Memoriad & JMCWC Simulators**: Blueprint-driven paper generation, custom difficulty, auto-grading, and answer-slot persistence (`api/memoriad.js`, `api/jmcwc.js`, `api/_jmcwcGenerate.js`, `api/_jmcwcGrade.js`).
