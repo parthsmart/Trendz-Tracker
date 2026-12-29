@@ -24,7 +24,7 @@ One-page overview of the modules, data flows, and trust boundaries governing **T
  ┌──────────────────────────────────────┐        ┌────────────────────────────┐
  │      SUPABASE MANAGED CLOUD          │        │  VERCEL SERVERLESS /api    │
  │                                      │        │                            │
- │  - auth.users (ID: stu101@trendz...) │        │  1. verifyAdminCaller()    │
+ │  - auth.users (ID: stu501@trendz...) │        │  1. verifyAdminCaller()    │
  │  - public.profiles                   │◄───────┤     Inspects JWT caller    │
  │  - public.categories                 │        │     Validates role = admin │
  │  - public.rounds                     │        │  2. /api/create-student.js │
@@ -74,7 +74,7 @@ One-page overview of the modules, data flows, and trust boundaries governing **T
 | Module | Location | Primary Responsibility |
 | :--- | :--- | :--- |
 | **Login Shell** | `/index.html` | Captures Student ID & password; presents instant testing credentials in Demo Mode. |
-| **Auth Service** | `/js/auth.js` | Normalizes `STU101` $\rightarrow$ `stu101@trendz.local`; restores session; handles logout. |
+| **Auth Service** | `/js/auth.js` | Normalizes `STU501` $\rightarrow$ `stu501@trendz.local`; restores session; handles logout. |
 | **Route Guard** | `/js/guard.js` | Enforces client-side access control; redirects students attempting to open admin routes. |
 | **Supabase Client**| `/js/supabaseClient.js` | Loads `@supabase/supabase-js@2.49.1` via CDN; falls back to `DemoDB` if keys are unset. |
 | **Admin Student UI**| `/js/admin.js` | Renders student table (`/pages/students.html`); coordinates modal creation, password resets, and active toggles. |

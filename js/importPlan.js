@@ -4522,7 +4522,7 @@ export function buildImportPayload(
     {
       selectedStudent: options.selectedStudent || {
         id: 'stu-1',
-        student_code: 'STU101',
+        student_code: 'STU501',
         full_name: 'TEST STUDENT',
       },
       fileName: options.fileName || 'sheet.csv',

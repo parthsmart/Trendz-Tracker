@@ -77,7 +77,7 @@ test('buildImportExecutionPlan skips unreadable cells in acknowledgments without
 
   // 1. Unconfirmed series blocks import
   const stateUnconfirmed = buildImportPreviewState(parsedWithErr, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -90,14 +90,14 @@ test('buildImportExecutionPlan skips unreadable cells in acknowledgments without
     },
   });
   const planUnconfirmed = buildImportExecutionPlan(parsedWithErr, stateUnconfirmed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     fileName: 'sample.csv',
   });
   assert.equal(planUnconfirmed.readyToImport, false);
 
   // 2. Once series are confirmed, unreadable cell E5 is skipped (not imported) and listed in acknowledgments
   const stateConfirmed = buildImportPreviewState(parsedWithErr, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -110,7 +110,7 @@ test('buildImportExecutionPlan skips unreadable cells in acknowledgments without
     },
   });
   const planConfirmed = buildImportExecutionPlan(parsedWithErr, stateConfirmed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     fileName: 'sample.csv',
   });
   assert.equal(planConfirmed.readyToImport, true);
@@ -146,7 +146,7 @@ test('buildImportExecutionPlan produces ready plan, categoriesToEnsure, aliasesT
   });
 
   const state = buildImportPreviewState(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -175,7 +175,7 @@ test('buildImportExecutionPlan produces ready plan, categoriesToEnsure, aliasesT
   });
 
   const plan = buildImportExecutionPlan(parsed, state, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     fileName: 'clean.csv',
     markVerified: true,
     onDateConflict: 'use_existing',
@@ -311,7 +311,7 @@ test('Phase 4c-2c: Time Taken of 59:23:00 produces null time_taken_seconds in pa
     todayIST: '2026-10-18',
   });
   const state = buildImportPreviewState(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -323,7 +323,7 @@ test('Phase 4c-2c: Time Taken of 59:23:00 produces null time_taken_seconds in pa
     },
   });
   const plan = buildImportExecutionPlan(parsed, state, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     fileName: 'round14.csv',
     todayIST: '2026-10-18',
   });
@@ -416,7 +416,7 @@ test('Phase 4c-2d: editing a round total time from 59:23:00 to 0:59:23 removes t
 
   // Before edit: warning present, time_taken_seconds is null in payload
   const initialPayload = buildImportPayload(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -448,7 +448,7 @@ test('Phase 4c-2d: editing a round total time from 59:23:00 to 0:59:23 removes t
   editState.rounds['1-14'] = roundValidation.value;
 
   const editedPayload = buildImportPayload(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -479,7 +479,7 @@ test('Phase 4c-2d: editing a round total time from 59:23:00 to 0:59:23 removes t
 
   // Resetting editState restores the original warning and null time_taken_seconds in payload
   const resetPayload = buildImportPayload(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -569,7 +569,7 @@ test('Phase 4c-2d: skipping a round removes it from the payload and from the cou
   };
 
   const payload = buildImportPayload(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,
@@ -648,7 +648,7 @@ test('Phase 4c-2d: invalid edit (correct greater than total) is rejected with a 
   };
 
   const state = buildImportPreviewState(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,

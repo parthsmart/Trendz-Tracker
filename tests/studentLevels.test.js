@@ -152,7 +152,7 @@ describe('migration 21 on a copy of the live level values', () => {
     await db.exec(`
       INSERT INTO public.profiles (student_code, role, level) VALUES
         ('ADM', 'admin', NULL),
-        ('STU101', 'student', '2'),
+        ('STU501', 'student', '2'),
         ('STUD_07', 'student', 'Junior 1'),
         ('J2', 'student', 'Junior 2'),
         ('L3', 'student', 'Level 3'),
@@ -168,7 +168,7 @@ describe('migration 21 on a copy of the live level values', () => {
     const { rows } = await db.query('SELECT student_code, level FROM public.profiles ORDER BY id');
     assert.deepEqual(Object.fromEntries(rows.map((r) => [r.student_code, r.level])), {
       ADM: null,
-      STU101: 'Level 2',
+      STU501: 'Level 2',
       STUD_07: null,
       J2: null,
       L3: 'Level 3',

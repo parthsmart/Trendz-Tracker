@@ -268,7 +268,7 @@ test('setupHeaderNavigation on student alerts page with student profile renders 
     id: 'stu-123',
     role: 'student',
     full_name: 'Ananya Sharma',
-    student_code: 'STU101',
+    student_code: 'STU501',
     level: 'Junior 1',
   };
 

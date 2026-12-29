@@ -49,9 +49,9 @@ test('Entered Today Modal — Accessible DOM Trigger & Dialog Contract in pages/
 test('Entered Today Modal — Pure Formatting & Deduplication Logic', () => {
   // Sample multi-source student entries today
   const rawPracticeEvents = [
-    { student_id: 'stu-1', student_code: 'STU101', full_name: 'Aarav Sharma', level: 'Level 3', source: 'basics', time: '09:15 AM' },
-    { student_id: 'stu-1', student_code: 'STU101', full_name: 'Aarav Sharma', level: 'Level 3', source: 'flash', time: '11:30 AM' },
-    { student_id: 'stu-1', student_code: 'STU101', full_name: 'Aarav Sharma', level: 'Level 3', source: 'elements', time: '04:15 PM' },
+    { student_id: 'stu-1', student_code: 'STU501', full_name: 'Aarav Sharma', level: 'Level 3', source: 'basics', time: '09:15 AM' },
+    { student_id: 'stu-1', student_code: 'STU501', full_name: 'Aarav Sharma', level: 'Level 3', source: 'flash', time: '11:30 AM' },
+    { student_id: 'stu-1', student_code: 'STU501', full_name: 'Aarav Sharma', level: 'Level 3', source: 'elements', time: '04:15 PM' },
     { student_id: 'stu-2', student_code: 'STU102', full_name: 'Diya Patel', level: 'Level 2', source: 'basics', time: '10:00 AM' },
     { student_id: 'stu-3', student_code: 'STU103', full_name: 'Kabir Verma', level: 'Level 4', source: 'weekly_test', time: '02:00 PM' },
   ];

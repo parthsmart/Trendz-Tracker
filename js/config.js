@@ -181,6 +181,6 @@ export function isSupabaseConfigured() {
 
 /**
  * Email domain used for student accounts.
- * Student ID "STU-101" is mapped to "stu-101@trendz.local"
+ * Student ID "STU-501" is mapped to "stu-501@trendz.local"
  */
 export const AUTH_EMAIL_DOMAIN = 'trendz.local';

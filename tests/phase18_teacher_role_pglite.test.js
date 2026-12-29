@@ -483,7 +483,7 @@ describe('Phase 18 — Isolated PostgreSQL Engine: Teacher Role & Workspace', ()
       -- Seed Students
       INSERT INTO public.profiles (id, student_code, full_name, role, level, active)
       VALUES
-        ('${student1Id}', 'STU101', 'Student One', 'student', 'Level 1', true),
+        ('${student1Id}', 'STU501', 'Student One', 'student', 'Level 1', true),
         ('${student2Id}', 'STU102', 'Student Two', 'student', 'Level 2', true);
 
       -- Assign Student 1 to Teacher A and Teacher B (multi-teacher model)

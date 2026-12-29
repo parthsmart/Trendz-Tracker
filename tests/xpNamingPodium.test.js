@@ -26,8 +26,8 @@ test('naming: home XP card says which level the ranks are in', () => {
   });
   assert.match(html, /of 4 · Master level/);
   assert.match(html, /of 9 · Master level/);
-  assert.equal(rankLine({ rank: 2, of: 4, level: 'Master', gap: 18, above_name: 'Riya S.' }),
-    '🏆 #2 of 4 in Master level this week · 18 XP behind Riya S.');
+  assert.equal(rankLine({ rank: 2, of: 4, level: 'Master', gap: 18, above_name: 'Rhea S.' }),
+    '🏆 #2 of 4 in Master level this week · 18 XP behind Rhea S.');
   assert.equal(rankLine({ rank: 1, level: 'Level 3' }), '🏆 #1 in Level 3 this week. You are on top!');
 });
 

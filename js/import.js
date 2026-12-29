@@ -549,7 +549,7 @@ function renderStudentOptions(selectedId = null) {
       badgeEl.textContent = '';
       badgeEl.style.display = 'none';
       clearBtn.style.display = 'none';
-      searchInput.placeholder = 'Search and select student by name or ID (e.g. STU101)...';
+      searchInput.placeholder = 'Search and select student by name or ID (e.g. STU501)...';
     }
   }
 

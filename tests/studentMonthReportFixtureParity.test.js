@@ -7,8 +7,8 @@
  * 2. Asserts exact equality after excluding weekly_tests.
  * 3. Asserts existing category-based scores retain their values.
  * 4. Asserts previously omitted activity scores appear once without duplicate rows.
- * 5. Strictly tests the confirmed live STU101 example:
- *    Riya (STU101), "Square 1 to 25", 5 November 2026, 25/25.
+ * 5. Strictly tests the STU501 example:
+ *    Rhea (STU501), "Square 1 to 25", 5 November 2026, 25/25.
  */
 
 import test from 'node:test';
@@ -346,8 +346,8 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
     $$;
   `);
 
-  // 5. Populate rich fixture (including confirmed STU101 example)
-  const riyaId = 'a1111111-1111-1111-1111-111111111111';
+  // 5. Populate rich fixture (including confirmed STU501 example)
+  const rheaId = 'a1111111-1111-1111-1111-111111111111';
   const adminId = 'b2222222-2222-2222-2222-222222222222';
   const catBasicsId = 'c3333333-3333-3333-3333-333333333333';
   const catRoundId = 'd4444444-4444-4444-4444-444444444444';
@@ -359,7 +359,7 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
     INSERT INTO public.profiles (id, role, student_code, full_name, level)
     VALUES
       ('${adminId}', 'admin', 'ADM001', 'Admin Principal', 'Staff'),
-      ('${riyaId}', 'student', 'STU101', 'Riya', 'Level 2');
+      ('${rheaId}', 'student', 'STU501', 'Rhea', 'Level 2');
 
     INSERT INTO public.categories (id, name, section, sort_order)
     VALUES
@@ -369,39 +369,39 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
     -- Nov 2026 practice entries (multiple dates and categories to populate weeks and categories)
     INSERT INTO public.results (student_id, category_id, correct, total, time_seconds, entry_date)
     VALUES
-      ('${riyaId}', '${catBasicsId}', 10, 10, 20, '2026-11-02'),
-      ('${riyaId}', '${catBasicsId}', 9, 10, 22, '2026-11-03'),
-      ('${riyaId}', '${catBasicsId}', 10, 10, 19, '2026-11-04'),
-      ('${riyaId}', '${catRoundId}', 8, 10, 35, '2026-11-02'),
-      ('${riyaId}', '${catRoundId}', 7, 10, 40, '2026-11-03'),
-      ('${riyaId}', '${catRoundId}', 9, 10, 32, '2026-11-04');
+      ('${rheaId}', '${catBasicsId}', 10, 10, 20, '2026-11-02'),
+      ('${rheaId}', '${catBasicsId}', 9, 10, 22, '2026-11-03'),
+      ('${rheaId}', '${catBasicsId}', 10, 10, 19, '2026-11-04'),
+      ('${rheaId}', '${catRoundId}', 8, 10, 35, '2026-11-02'),
+      ('${rheaId}', '${catRoundId}', 7, 10, 40, '2026-11-03'),
+      ('${rheaId}', '${catRoundId}', 9, 10, 32, '2026-11-04');
 
     -- Oct 2026 practice entries (previous month)
     INSERT INTO public.results (student_id, category_id, correct, total, time_seconds, entry_date)
     VALUES
-      ('${riyaId}', '${catBasicsId}', 8, 10, 25, '2026-10-15'),
-      ('${riyaId}', '${catRoundId}', 7, 10, 42, '2026-10-20');
+      ('${rheaId}', '${catBasicsId}', 8, 10, 25, '2026-10-15'),
+      ('${rheaId}', '${catRoundId}', 7, 10, 42, '2026-10-20');
 
     -- Activity results for practice days
     INSERT INTO public.activity_results (student_id, activity_type, activity_name, correct, total, created_at)
     VALUES
-      ('${riyaId}', 'elements', 'squares_stage_1', 25, 25, '2026-11-05 10:00:00+05:30');
+      ('${rheaId}', 'elements', 'squares_stage_1', 25, 25, '2026-11-05 10:00:00+05:30');
 
     -- Attendance session & attendance
     INSERT INTO public.attendance_sessions (id, title, session_date)
     VALUES ('e5555555-5555-5555-5555-555555555555', 'Regular Saturday Class', '2026-11-01');
 
     INSERT INTO public.attendance (session_id, student_id, status)
-    VALUES ('e5555555-5555-5555-5555-555555555555', '${riyaId}', 'present');
+    VALUES ('e5555555-5555-5555-5555-555555555555', '${rheaId}', 'present');
 
     -- 1. Category-based weekly test
     INSERT INTO public.weekly_tests (id, title, test_date, test_type)
     VALUES ('f6666666-6666-6666-6666-666666666666', 'November Week 1 Mock', '2026-11-01', 'offline');
 
     INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds)
-    VALUES ('f6666666-6666-6666-6666-666666666666', '${riyaId}', NULL, '${catBasicsId}', 18, 20, 110);
+    VALUES ('f6666666-6666-6666-6666-666666666666', '${rheaId}', NULL, '${catBasicsId}', 18, 20, 110);
 
-    -- 2. CONFIRMED LIVE EXAMPLE: Riya (STU101), "Square 1 to 25", 5 November 2026, 25/25
+    -- 2. WORKED EXAMPLE: Rhea (STU501), "Square 1 to 25", 5 November 2026, 25/25
     INSERT INTO public.weekly_tests (id, title, test_date, test_type)
     VALUES ('f7777777-7777-7777-7777-777777777777', 'Weekly Online Assessment', '2026-11-05', 'online');
 
@@ -409,21 +409,21 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
     VALUES ('${secElemId}', 'f7777777-7777-7777-7777-777777777777', 1, 'elements', 'squares_stage_1', NULL);
 
     INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds)
-    VALUES ('f7777777-7777-7777-7777-777777777777', '${riyaId}', '${secElemId}', NULL, 25, 25, 45);
+    VALUES ('f7777777-7777-7777-7777-777777777777', '${rheaId}', '${secElemId}', NULL, 25, 25, 45);
 
     -- 3. Flash Anzan section test score
     INSERT INTO public.weekly_test_sections (id, test_id, position, kind, flash_digits, flash_count, category_id)
     VALUES ('${secFlashId}', 'f7777777-7777-7777-7777-777777777777', 2, 'flash', 1, 50, NULL);
 
     INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds)
-    VALUES ('f7777777-7777-7777-7777-777777777777', '${riyaId}', '${secFlashId}', NULL, 48, 50, 90);
+    VALUES ('f7777777-7777-7777-7777-777777777777', '${rheaId}', '${secFlashId}', NULL, 48, 50, 90);
 
     -- 4. Memoriad section test score
     INSERT INTO public.weekly_test_sections (id, test_id, position, kind, activity_key, category_id)
     VALUES ('${secMemoId}', 'f7777777-7777-7777-7777-777777777777', 3, 'memoriad', 'calendar', NULL);
 
     INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds)
-    VALUES ('f7777777-7777-7777-7777-777777777777', '${riyaId}', '${secMemoId}', NULL, 10, 10, 60);
+    VALUES ('f7777777-7777-7777-7777-777777777777', '${rheaId}', '${secMemoId}', NULL, 10, 10, 60);
   `);
 
   const setAuth = async (userId) => {
@@ -436,7 +436,7 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
 
   // 6. Capture BEFORE patch report
   await setAuth(adminId);
-  const beforeRes = await db.query(`SELECT public.student_month_report('${riyaId}', '2026-11-01'::DATE)`);
+  const beforeRes = await db.query(`SELECT public.student_month_report('${rheaId}', '2026-11-01'::DATE)`);
   const rawBefore = beforeRes.rows[0].student_month_report;
   const beforeReport = typeof rawBefore === 'string' ? JSON.parse(rawBefore) : rawBefore;
 
@@ -451,7 +451,7 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
   await db.exec(patchSql);
 
   // 8. Capture AFTER patch report
-  const afterRes = await db.query(`SELECT public.student_month_report('${riyaId}', '2026-11-01'::DATE)`);
+  const afterRes = await db.query(`SELECT public.student_month_report('${rheaId}', '2026-11-01'::DATE)`);
   const rawAfter = afterRes.rows[0].student_month_report;
   const afterReport = typeof rawAfter === 'string' ? JSON.parse(rawAfter) : rawAfter;
 
@@ -470,14 +470,14 @@ test('Parity Proof: Unrelated report values remain identical, while omitted acti
   assert.equal(retainedCatScore.total, 20);
   assert.equal(retainedCatScore.time_seconds, 110);
 
-  // Confirmed STU101 example: Riya (STU101), "Square 1 to 25", 5 November 2026, 25/25
-  const riyaSquareScore = afterReport.weekly_tests.filter((t) => t.category === 'Square - Stage 1 (1-25)');
-  assert.equal(riyaSquareScore.length, 1, 'Confirmed STU101 Square 1 to 25 score must appear exactly ONCE (no duplicate rows)');
-  assert.equal(riyaSquareScore[0].title, 'Weekly Online Assessment');
-  assert.equal(riyaSquareScore[0].date, '2026-11-05');
-  assert.equal(riyaSquareScore[0].correct, 25);
-  assert.equal(riyaSquareScore[0].total, 25);
-  assert.equal(riyaSquareScore[0].time_seconds, 45);
+  // STU501 example: Rhea (STU501), "Square 1 to 25", 5 November 2026, 25/25
+  const rheaSquareScore = afterReport.weekly_tests.filter((t) => t.category === 'Square - Stage 1 (1-25)');
+  assert.equal(rheaSquareScore.length, 1, 'Confirmed STU501 Square 1 to 25 score must appear exactly ONCE (no duplicate rows)');
+  assert.equal(rheaSquareScore[0].title, 'Weekly Online Assessment');
+  assert.equal(rheaSquareScore[0].date, '2026-11-05');
+  assert.equal(rheaSquareScore[0].correct, 25);
+  assert.equal(rheaSquareScore[0].total, 25);
+  assert.equal(rheaSquareScore[0].time_seconds, 45);
 
   // Flash score appears once
   const flashScores = afterReport.weekly_tests.filter((t) => t.category === 'Flash Anzan (1D 50N)');
