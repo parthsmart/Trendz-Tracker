@@ -56,12 +56,12 @@ test('buildModalLiveSummary builds calm single-line summaries for all 8 modal ki
   assert.equal(
     buildModalLiveSummary('profile', {
       full_name: 'Aarav Sharma',
-      student_code: 'STU101',
+      student_code: 'STU501',
       level: 'Level 3',
       active: true,
       leaderboard_visible: false,
     }),
-    'Profile: Aarav Sharma (STU101), Level 3, active, hidden from leaderboards'
+    'Profile: Aarav Sharma (STU501), Level 3, active, hidden from leaderboards'
   );
 
   assert.equal(

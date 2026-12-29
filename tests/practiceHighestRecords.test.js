@@ -53,12 +53,12 @@ test('Practice Highest Records — Eligibility & Privacy Filters', () => {
 });
 
 test('Practice Highest Records — Display Name Formatting', () => {
-  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU101', 'first_name_initial'), 'Aarav S.');
+  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU501', 'first_name_initial'), 'Aarav S.');
   assert.equal(formatRecordHolderName('Diya Patel', 'STU102', 'first_name_initial'), 'Diya P.');
   assert.equal(formatRecordHolderName('Kabir', 'STU103', 'first_name_initial'), 'Kabir');
   assert.equal(formatRecordHolderName('', 'STU104', 'first_name_initial'), 'STU104');
-  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU101', 'student_code'), 'STU101');
-  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU101', 'full_name'), 'Aarav Sharma');
+  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU501', 'student_code'), 'STU501');
+  assert.equal(formatRecordHolderName('Aarav Sharma', 'STU501', 'full_name'), 'Aarav Sharma');
 });
 
 test('Practice Highest Records — 1. Basics Strict Comparability & Rankings', () => {
@@ -68,7 +68,7 @@ test('Practice Highest Records — 1. Basics Strict Comparability & Rankings', (
   ];
 
   const profiles = [
-    { id: 'stu-1', full_name: 'Aarav Sharma', student_code: 'STU101', active: true, leaderboard_visible: true },
+    { id: 'stu-1', full_name: 'Aarav Sharma', student_code: 'STU501', active: true, leaderboard_visible: true },
     { id: 'stu-2', full_name: 'Diya Patel', student_code: 'STU102', active: true, leaderboard_visible: true },
     { id: 'stu-3', full_name: 'Kabir Verma', student_code: 'STU103', active: true, leaderboard_visible: true },
     { id: 'stu-hidden', full_name: 'Secret Student', student_code: 'STU999', active: true, leaderboard_visible: false },

@@ -8,7 +8,7 @@ These constraints are **hard, non-negotiable rules**. They govern all current an
 ### 1. Protection of Children's Data & Privacy
 - **Rule**: Never collect, store, or transmit unnecessary personally identifiable information (PII) from children.
 - **Enforcement**: Only minimal student data is permitted in the database:
-  - Student Code (e.g. `STU101`)
+  - Student Code (e.g. `STU501`)
   - Full Name (e.g. `Aarav Sharma`)
   - Abacus Level (e.g. `Level 3`)
 - **Prohibitions**: Never ask for or store phone numbers, home addresses, dates of birth, personal email addresses, photographs of minors, or parent financial information.

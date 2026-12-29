@@ -657,7 +657,7 @@ describe('Main Round Scoresheet Engine', () => {
     it('strictly scopes data retrieval to the authenticated student profile and ignores URL parameter overrides', () => {
       const loggedInStudent = {
         id: 'student-real-uuid',
-        student_code: 'STU-101',
+        student_code: 'STU-501',
         full_name: 'Legitimate Student',
         role: 'student',
       };
@@ -2177,7 +2177,7 @@ describe('Main Round Scoresheet Engine', () => {
       });
     });
 
-    describe('15.2 Unassigned student STU101 in ScoresheetController', () => {
+    describe('15.2 Unassigned student STU501 in ScoresheetController', () => {
       it('skips assignment-dependent history/review endpoints when assigned:false and leaves loadErrors.online null', async () => {
         const apiCalls = [];
         const mockCallJmcwcApi = async (payload) => {
@@ -2233,7 +2233,7 @@ describe('Main Round Scoresheet Engine', () => {
                         order: () => ({
                           range: () => Promise.resolve({
                             data: [
-                              { id: 'r1', student_id: 'stu-101', series_id: 's1', round_number: 1, round_date: '2026-11-08', round_type: 'Category wise', time_taken_seconds: 120 },
+                              { id: 'r1', student_id: 'stu-501', series_id: 's1', round_number: 1, round_date: '2026-11-08', round_type: 'Category wise', time_taken_seconds: 120 },
                             ],
                             error: null,
                           }),
@@ -2272,7 +2272,7 @@ describe('Main Round Scoresheet Engine', () => {
 
         const controller = new ScoresheetController({
           containerEl: null,
-          currentProfile: { id: 'stu-101', full_name: 'STU101 Student', student_code: 'STU101', role: 'student', level: 'Level 1' },
+          currentProfile: { id: 'stu-501', full_name: 'STU501 Student', student_code: 'STU501', role: 'student', level: 'Level 1' },
           todayIST: '2026-11-08',
           getSupabase: async () => mockSupabase,
           callJmcwcApi: mockCallJmcwcApi,
@@ -2297,7 +2297,7 @@ describe('Main Round Scoresheet Engine', () => {
         assert.equal(vm.onlineAssigned, false);
         assert.equal(vm.onlineAssignmentMessage, ONLINE_UNASSIGNED_MESSAGE);
         assert.equal(vm.studentInfo.group, 'Unassigned');
-        assert.equal(vm.studentInfo.code, 'STU101');
+        assert.equal(vm.studentInfo.code, 'STU501');
         assert.equal(hasScoresheetLoadErrors(vm), false, 'ViewModel must have zero load errors');
 
         // 4. Source "both": Manual round appears and informative unassigned notice is rendered

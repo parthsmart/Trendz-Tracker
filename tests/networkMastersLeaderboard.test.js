@@ -26,7 +26,7 @@ test('network masters: scope labels say which boards cover every centre', () => 
 
 test('network masters: rows keep the other centre code, own centre stays null', () => {
   const rows = mapLeaderboardRows([
-    { rank: 1, display_name: 'Riya M.', value: 130, level: 'Grandmaster', centre_code: 'KOTA', student_id: 'x' },
+    { rank: 1, display_name: 'Rhea M.', value: 130, level: 'Grandmaster', centre_code: 'KOTA', student_id: 'x' },
     { rank: 2, display_name: 'Ishaan K.', value: 112, level: 'Level 3', centre_code: null },
     { rank: 3, display_name: 'Old API', value: 50, level: 'Level 3' },
   ], { board: 'points', scope: 'global', isAdmin: false });

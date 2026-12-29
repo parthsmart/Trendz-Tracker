@@ -24,7 +24,7 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Options Considered**:
   1. *Phone number / SMS Auth*: Costly, invasive, and impractical for children without mobile phones.
   2. *Custom table with plaintext/bcrypt passwords*: Bypasses Supabase Auth and loses automatic JWT issuance, Row Level Security session awareness (`auth.uid()`), and security hardening.
-  3. *Synthetic Internal Email Mapping (`<student_id>@trendz.local`)*: Students type only their Student ID (e.g. `STU101`) and password. The client code appends `@trendz.local` before contacting Supabase Auth.
+  3. *Synthetic Internal Email Mapping (`<student_id>@trendz.local`)*: Students type only their Student ID (e.g. `STU501`) and password. The client code appends `@trendz.local` before contacting Supabase Auth.
 - **Choice**: Synthetic Internal Email Mapping.
 - **Reason**: Protects children's privacy (no external emails collected or transmitted), preserves full compatibility with Supabase Auth, and allows PostgreSQL Row Level Security policies to seamlessly use `auth.uid()`.
 - **Trade-off**: Password reset emails cannot be automatically delivered to students; passwords must be reset manually by teachers/admins through the admin console.
@@ -423,7 +423,7 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
      - **Quality Over Spam**: Awarding competition points for raw practice volume would incentivize students to spam rapid, low-effort or fabricated entries just to farm points. By deriving the flagship **Points** board strictly from official teacher-graded weekly tests (`GREATEST(correct - wrong, 0) * weekly_test_multiplier` per category) and verified class/workshop attendance (`attendance_present_points` per present session; excused sessions give 0 and cost 0), the primary points leaderboard cannot be gamed by student-typed data. Practice consistency is recognized separately on dedicated boards (`Practice days`, `Streak`, `Most improved`).
   2. *Why Student Boards Return Only the Top 10 Plus the Student's Own Row (Scoped to Their Own Level)*:
      - **Pedagogical Safety & Anti-Shaming**: Publishing a full bottom-to-top ranking of every child in the institute discourages beginners and publicly exposes struggling students at the bottom of the list. Returning only the **Top 10** celebrates high achievers while appending the student's **own row** (when ranked outside the top 10) gives every student private visibility into their personal standing without exposing classmates ranked 11th and below.
-     - **Fair Peer Comparison & Privacy**: Filtering student calls strictly to the caller's own `level`, stripping `student_id` (`NULL` for students), excluding `leaderboard_visible = false` and zero-value rows, and formatting names as `first_name_initial` (`"Aarav S."`) or `student_code` (`"STU101"`) ensures students only compare within their skill cohort and never see full names or raw scores of classmates.
+     - **Fair Peer Comparison & Privacy**: Filtering student calls strictly to the caller's own `level`, stripping `student_id` (`NULL` for students), excluding `leaderboard_visible = false` and zero-value rows, and formatting names as `first_name_initial` (`"Aarav S."`) or `student_code` (`"STU501"`) ensures students only compare within their skill cohort and never see full names or raw scores of classmates.
   3. *Why the Formula Lives Exclusively in PostgreSQL (`leaderboard` and `competition_rules` RPCs) and Never in Client JavaScript*:
      - **Single Source of Truth & Zero Client Tampering**: Calculating points, streaks, accuracy deltas, or ranks in browser JavaScript would require exposing raw cross-student score tables to client browsers (violating Row Level Security) and would allow different screens or modified clients to compute conflicting numbers. Executing all aggregation, Indian Standard Time (`Asia/Kolkata`) period boundaries (`week`, `month`, `all`), `competition_settings` multipliers, and `RANK()` window functions inside `SECURITY DEFINER` SQL RPCs guarantees identical, authoritative results on the Student Dashboard card, Student Leaderboard page, and Admin Leaderboard view.
 - **Rejected Options**: Awarding points per student-typed practice entry, exposing full rankings below #10 to students, returning full student names on leaderboards, or computing points/ranks in client-side JavaScript.
@@ -921,7 +921,7 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 
 ### ADR-035: Simple login IDs made by the database (migration 58)
 - **Date**: 2026-12-12
-- **Context**: Login IDs were typed by hand and had become a mix (STU101, STUD_04, BARAN_1, BARAN_02, TEACH_01, a phone number). Parth asked for simple, automatic IDs like BAR_01 while old IDs keep working.
+- **Context**: Login IDs were typed by hand and had become a mix (STU501, STUD_04, BARAN_1, BARAN_02, TEACH_01, a phone number). Parth asked for simple, automatic IDs like BAR_01 while old IDs keep working.
 - **Choice**: Students `<CENTRE>_<nn>`, staff in a centre `<CENTRE>_T<nn>`, owners/directors `TZ_<nn>`; one counter per prefix taken under a row lock; IDs never change when someone moves centre. Existing people renumbered by join date, old ID kept in `legacy_code`.
 - **Why not change the sign-in emails**: changing `auth.users` emails touches Supabase Auth internals and every session. Instead `login_email_for()` maps old or new IDs to the existing email; new people simply get `newid@trendz.local`.
 - **Trade-off**: An anonymous caller can learn whether an ID exists (IDs are sequential anyway). The function never returns real email addresses, so accounts that sign in with a real email keep using it.
@@ -1080,3 +1080,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Kept**: rows of Graduate and Master students, hidden.
 - **Not chosen**: needing teacher's and own tasks both. More own tasks would then make the streak harder, so nobody would add any.
 - **Known cost**: one easy own task keeps a Grandmaster's streak.
+
+### ADR-057: Staging scripts need proof of staging, not a sign of production
+- **Date**: 2026-12-30
+- **Context**: the staging-only scripts looked for one real student to recognise the live database. When student IDs changed, the check stopped matching and nobody noticed. It also kept a child's name in a public repository.
+- **Choice**: a script runs only if `stg-adm@trendz.local` is in `auth.users`. Anything else is refused, so a forgotten or changed detail stops the script instead of letting it through.
+- **Limit**: PostgreSQL cannot tell which Supabase project it is in, so this relies on never creating that account on production. Still check the project in the dashboard first.
+- **Not chosen**: looking for the new ID format or a centre (the same weakness), or a marker table (one more thing to set up when the test account already exists for staging).

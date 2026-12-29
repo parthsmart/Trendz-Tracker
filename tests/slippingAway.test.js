@@ -10,7 +10,7 @@ const students = [
   { id: 'c', full_name: 'Kabir Rao', student_code: 'BAR_03', active: true },
   { id: 'd', full_name: 'Isha Jain', student_code: 'BAR_04', active: false },
   { id: 'e', full_name: 'Neel Shah', student_code: 'BAR_05', active: true },
-  { id: 'f', full_name: 'Riya Sen', student_code: 'BAR_06', active: true },
+  { id: 'f', full_name: 'Rhea Sen', student_code: 'BAR_06', active: true },
 ];
 const overview = {
   today: '2026-12-12',

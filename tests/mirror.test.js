@@ -74,8 +74,8 @@ describe('2. Single Series, Two Rounds (Newest on the Left)', () => {
   const sampleData = {
     student: {
       id: 'stu-1',
-      code: 'trendz_riya',
-      name: 'Riya Sen',
+      code: 'trendz_asha',
+      name: 'Asha Sen',
       level: 'Junior 1',
     },
     series: [{ id: 'ser-2026', name: '2026 Main Series', is_current: true }],
@@ -142,7 +142,7 @@ describe('2. Single Series, Two Rounds (Newest on the Left)', () => {
     const g = model.cells;
 
     // Row 1 (index 0): Name in (0,0), Level in capitals above each round's Score column (cols 3 and 5)
-    assert.equal(g[0][0].text, 'Name -- RIYA SEN');
+    assert.equal(g[0][0].text, 'Name -- ASHA SEN');
     assert.equal(g[0][0].bold, true);
     assert.equal(g[0][3].text, 'JUNIOR 1');
     assert.equal(g[0][5].text, 'JUNIOR 1');
@@ -436,11 +436,11 @@ describe('7. Tab Name Cleaning & Disambiguation (tabNameFor)', () => {
     const used = new Set();
 
     // Standard student
-    assert.equal(tabNameFor({ name: 'Riya', code: 'trendz_riya' }, used), 'Riya (riya)');
+    assert.equal(tabNameFor({ name: 'Asha', code: 'trendz_asha' }, used), 'Asha (asha)');
 
     // Duplicate gets " 2" and " 3"
-    assert.equal(tabNameFor({ name: 'Riya', code: 'trendz_riya' }, used), 'Riya (riya) 2');
-    assert.equal(tabNameFor({ name: 'Riya', code: 'trendz_riya' }, used), 'Riya (riya) 3');
+    assert.equal(tabNameFor({ name: 'Asha', code: 'trendz_asha' }, used), 'Asha (asha) 2');
+    assert.equal(tabNameFor({ name: 'Asha', code: 'trendz_asha' }, used), 'Asha (asha) 3');
 
     // Forbidden characters [ ] * ? : / \ removed
     const cleaned = tabNameFor(
@@ -604,11 +604,11 @@ describe('9. Round-Trip Test: buildStudentTabModel -> modelToCsv -> parseScoreSh
 
   it('builds INFO tab model with read-only warning and timestamp', () => {
     const info = buildInfoModel(
-      [{ name: 'Riya', code: 'riya', level: 'Junior 1', tab_name: 'Riya (riya)', last_built_at: '2026-10-27T04:00:00Z' }],
+      [{ name: 'Asha', code: 'asha', level: 'Junior 1', tab_name: 'Asha (asha)', last_built_at: '2026-10-27T04:00:00Z' }],
       '2026-10-27T04:00:00Z'
     );
     assert.ok(info.cells[1][0].text.includes('Do not edit — this sheet is overwritten from the website.'));
-    assert.equal(info.cells[5][3].text, 'Riya (riya)');
+    assert.equal(info.cells[5][3].text, 'Asha (asha)');
   });
 
   it('extracts mirrorSheetId and sheetId in getGoogleMirrorConfig (bare ID or full Google Sheets URL)', () => {

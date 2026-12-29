@@ -49,6 +49,7 @@ describe('Staging Apply → Rollback → Reapply Lifecycle Verification', () => 
         aud TEXT DEFAULT 'authenticated',
         role TEXT DEFAULT 'authenticated'
       );
+      INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), 'stg-adm@trendz.local'); -- staging proof
 
       CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID AS $$
         SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::UUID;

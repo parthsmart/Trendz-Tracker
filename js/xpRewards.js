@@ -136,7 +136,7 @@ export function friendlyPlaceText(rank, of, level, viewer = bandViewer()) {
   return bandText(toFriendlyBand(rank, of));
 }
 
-/** "18 XP behind Riya S." / "You lead your level this week" / '' when unranked. */
+/** "18 XP behind Rhea S." / "You lead your level this week" / '' when unranked. */
 export function rankLine(weekRank, viewer = bandViewer()) {
   const r = weekRank || {};
   if (!r.rank) return '';

@@ -107,7 +107,7 @@ function initDemoStorage() {
   // 1. Initial Students
   if (!localStorage.getItem(DEMO_STORAGE_KEY_STUDENTS)) {
     const initialStudents = [
-      { id: 'usr-101', student_code: 'STU101', full_name: 'Aarav Sharma', role: 'student', level: 'Level 3', active: true, leaderboard_visible: true, created_at: '2026-10-01T10:00:00.000Z' },
+      { id: 'usr-101', student_code: 'STU501', full_name: 'Aarav Sharma', role: 'student', level: 'Level 3', active: true, leaderboard_visible: true, created_at: '2026-10-01T10:00:00.000Z' },
       { id: 'usr-102', student_code: 'STU102', full_name: 'Diya Patel', role: 'student', level: 'Level 2', active: true, leaderboard_visible: true, created_at: '2026-10-02T10:00:00.000Z' },
       { id: 'usr-103', student_code: 'STU103', full_name: 'Kabir Verma', role: 'student', level: 'Level 4', active: true, leaderboard_visible: true, created_at: '2026-10-03T10:00:00.000Z' },
       { id: 'usr-104', student_code: 'STU104', full_name: 'Ananya Iyer', role: 'student', level: 'Level 1', active: false, leaderboard_visible: false, created_at: '2026-10-04T10:00:00.000Z' },
@@ -231,7 +231,7 @@ function initDemoStorage() {
     const now = new Date();
     const studentRounds = [];
 
-    // 5 rounds in New simulator for STU101 (Round 1 to Round 5)
+    // 5 rounds in New simulator for STU501 (Round 1 to Round 5)
     const newRoundNums = [1, 2, 3, 4, 5];
     newRoundNums.forEach((roundNum, rIdx) => {
       const daysAgo = (4 - rIdx) * 2;
@@ -248,7 +248,7 @@ function initDemoStorage() {
       });
     });
 
-    // 2 legacy rounds in Old simulator for STU101 (Round 1, Round 2)
+    // 2 legacy rounds in Old simulator for STU501 (Round 1, Round 2)
     [1, 2].forEach((roundNum, rIdx) => {
       const daysAgo = 20 - rIdx * 3;
       const roundDate = new Date(now.getTime() - daysAgo * 86400000).toISOString().split('T')[0];
@@ -347,7 +347,7 @@ function initDemoStorage() {
     localStorage.setItem(DEMO_STORAGE_KEY_TODOS, JSON.stringify(initialTodos));
   }
 
-  // 5. Initial Results (90-day sample data for STU101 across New/Old simulator rounds and daily basics)
+  // 5. Initial Results (90-day sample data for STU501 across New/Old simulator rounds and daily basics)
   if (!localStorage.getItem(DEMO_STORAGE_KEY_RESULTS)) {
     const sampleResults = [];
     const now = new Date();
@@ -395,7 +395,7 @@ function initDemoStorage() {
       });
     });
 
-    // Sample Old simulator results for STU101
+    // Sample Old simulator results for STU501
     [1, 2].forEach((roundNum, rIdx) => {
       const daysAgo = 20 - rIdx * 3;
       const roundDate = new Date(now.getTime() - daysAgo * 86400000).toISOString().split('T')[0];
@@ -936,7 +936,7 @@ function initDemoStorage() {
   // 11. Initial Weekly Test Scores (Phase 4b + Phase 13a + Phase 16a)
   if (!localStorage.getItem(DEMO_STORAGE_KEY_WEEKLY_SCORES)) {
     const initialWeeklyScores = [
-      // Online Test wkt-online-1: STU101 completed section 1 (1d4r: 18 of 20 in 30s)
+      // Online Test wkt-online-1: STU501 completed section 1 (1d4r: 18 of 20 in 30s)
       { id: 'sc-on-1', test_id: 'wkt-online-1', student_id: 'usr-101', section_id: 'wsec-1', category_id: 'cat-bas-1', correct: 18, total: 20, time_seconds: 30, source: 'online', created_at: '2026-10-30T05:00:30.000Z' },
       // Offline Test 1: wkt-1 (section-based scores across basics, round, flash, elements, memoriad)
       { id: 'sc-1-1', test_id: 'wkt-1', student_id: 'usr-102', section_id: 'wsec-off-1', category_id: 'cat-bas-1', correct: 19, total: 20, time_seconds: 95, source: 'teacher', created_at: '2026-10-18T05:00:00.000Z' },
@@ -1523,7 +1523,7 @@ export const DemoDB = {
   },
 
   /**
-   * Historical results for STU101 in Demo Mode
+   * Historical results for STU501 in Demo Mode
    */
   getResults() {
     initDemoStorage();
@@ -1539,7 +1539,7 @@ export const DemoDB = {
     return [
       {
         student_id: 'usr-101',
-        student_code: 'STU101',
+        student_code: 'STU501',
         full_name: 'Aarav Sharma',
         level: 'Level 3',
         active: true,
@@ -1624,7 +1624,7 @@ export const DemoDB = {
       {
         student_id: 'usr-108',
         student_code: 'STU108',
-        full_name: 'Riya Sen',
+        full_name: 'Rhea Sen',
         level: 'Level 2',
         active: true,
         current_streak: 3,
@@ -4114,14 +4114,14 @@ export const DemoDB = {
     const STATIC_FIXTURES = {
       points: {
         week: [
-          { student_id: 'usr-901', name_initial: 'Riya M.', code: 'KOT901', level: 'Grandmaster', value: 130, centre_code: 'KOTA' },
+          { student_id: 'usr-901', name_initial: 'Rhea M.', code: 'KOT901', level: 'Grandmaster', value: 130, centre_code: 'KOTA' },
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 112 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 96 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 96 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 84 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 78 },
           { student_id: 'usr-303', name_initial: 'Devansh M.', code: 'STU303', level: 'Level 3', value: 72 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 94 },
-          { student_id: 'usr-108', name_initial: 'Riya S.', code: 'STU108', level: 'Level 2', value: 82 },
+          { student_id: 'usr-108', name_initial: 'Rhea S.', code: 'STU108', level: 'Level 2', value: 82 },
           { student_id: 'usr-105', name_initial: 'Rohan M.', code: 'STU105', level: 'Level 2', value: 60 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 104 },
           { student_id: 'usr-110', name_initial: 'Meera R.', code: 'STU110', level: 'Level 4', value: 90 },
@@ -4141,13 +4141,13 @@ export const DemoDB = {
           { student_id: 'usr-421', name_initial: 'Nia J.', code: 'STU421', level: 'KA-2', value: 22 }
         ],
         month: [
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 380 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 380 },
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 364 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 310 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 290 },
           { student_id: 'usr-303', name_initial: 'Devansh M.', code: 'STU303', level: 'Level 3', value: 265 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 342 },
-          { student_id: 'usr-108', name_initial: 'Riya S.', code: 'STU108', level: 'Level 2', value: 298 },
+          { student_id: 'usr-108', name_initial: 'Rhea S.', code: 'STU108', level: 'Level 2', value: 298 },
           { student_id: 'usr-105', name_initial: 'Rohan M.', code: 'STU105', level: 'Level 2', value: 220 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 392 },
           { student_id: 'usr-110', name_initial: 'Meera R.', code: 'STU110', level: 'Level 4', value: 356 },
@@ -4165,7 +4165,7 @@ export const DemoDB = {
           { student_id: 'usr-309', name_initial: 'Vihaan L.', code: 'STU309', level: 'Level 3', value: 1120 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 1090 },
           { student_id: 'usr-310', name_initial: 'Prisha N.', code: 'STU310', level: 'Level 3', value: 1040 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 980 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 980 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 1190 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 1460 },
           { student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 1680 }
@@ -4174,11 +4174,11 @@ export const DemoDB = {
       streak: {
         default: [
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 14 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 8 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 8 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 6 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 4 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 5 },
-          { student_id: 'usr-108', name_initial: 'Riya S.', code: 'STU108', level: 'Level 2', value: 3 },
+          { student_id: 'usr-108', name_initial: 'Rhea S.', code: 'STU108', level: 'Level 2', value: 3 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 12 },
           { student_id: 'usr-110', name_initial: 'Meera R.', code: 'STU110', level: 'Level 4', value: 15 },
           { student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 22 }
@@ -4186,7 +4186,7 @@ export const DemoDB = {
       },
       practice_days: {
         week: [
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 6 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 6 },
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 6 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 5 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 4 },
@@ -4196,7 +4196,7 @@ export const DemoDB = {
         ],
         month: [
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 24 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 22 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 22 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 19 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 16 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 20 },
@@ -4205,7 +4205,7 @@ export const DemoDB = {
         ],
         all: [
           { student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 92 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 86 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 86 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 79 },
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 64 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 74 },
@@ -4218,17 +4218,17 @@ export const DemoDB = {
           { rank: 1, student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 6 },
           { rank: 2, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 5 },
           { rank: 3, student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 5 },
-          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 4 },
+          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 4 },
           { rank: 5, student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 4 },
           { rank: 6, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 3 },
           { rank: 7, student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 3 },
-          { rank: 8, student_id: 'usr-108', name_initial: 'Riya S.', code: 'STU108', level: 'Level 2', value: 2 }
+          { rank: 8, student_id: 'usr-108', name_initial: 'Rhea S.', code: 'STU108', level: 'Level 2', value: 2 }
         ],
         month: [
           { rank: 1, student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 24 },
           { rank: 2, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 21 },
           { rank: 3, student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 20 },
-          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 18 },
+          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 18 },
           { rank: 5, student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 16 },
           { rank: 6, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 15 }
         ],
@@ -4236,7 +4236,7 @@ export const DemoDB = {
           { rank: 1, student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 88 },
           { rank: 2, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', value: 76 },
           { rank: 3, student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 74 },
-          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 68 },
+          { rank: 4, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 68 },
           { rank: 5, student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 62 },
           { rank: 6, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 55 }
         ]
@@ -4244,10 +4244,10 @@ export const DemoDB = {
       improved: {
         default: [
           { student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', value: 6.4 },
-          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', value: 4.2 },
+          { student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', value: 4.2 },
           { student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', value: 2.8 },
           { student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', value: 5.1 },
-          { student_id: 'usr-108', name_initial: 'Riya S.', code: 'STU108', level: 'Level 2', value: 3.5 },
+          { student_id: 'usr-108', name_initial: 'Rhea S.', code: 'STU108', level: 'Level 2', value: 3.5 },
           { student_id: 'usr-103', name_initial: 'Kabir V.', code: 'STU103', level: 'Level 4', value: 3.9 },
           { student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', value: 2.1 }
         ]
@@ -4349,12 +4349,12 @@ export const DemoDB = {
     const TASK_FIXTURES = {
       'todo-5': [
         { rank: 1, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', best_per_minute: 42, correct: 21, attempted: 22, seconds: 30, attempts: 5 },
-        { rank: 2, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', best_per_minute: 38, correct: 19, attempted: 20, seconds: 30, attempts: 4 },
+        { rank: 2, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', best_per_minute: 38, correct: 19, attempted: 20, seconds: 30, attempts: 4 },
         { rank: 3, student_id: 'usr-302', name_initial: 'Tanvi R.', code: 'STU302', level: 'Level 3', best_per_minute: 34, correct: 17, attempted: 18, seconds: 30, attempts: 3 },
         { rank: 4, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', best_per_minute: 32, correct: 16, attempted: 17, seconds: 30, attempts: 2 }
       ],
       'todo-6': [
-        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', best_per_minute: 36, correct: 36, attempted: 38, seconds: 60, attempts: 3 },
+        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', best_per_minute: 36, correct: 36, attempted: 38, seconds: 60, attempts: 3 },
         { rank: 2, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', best_per_minute: 34, correct: 34, attempted: 35, seconds: 60, attempts: 4 },
         { rank: 3, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', best_per_minute: 30, correct: 30, attempted: 32, seconds: 60, attempts: 2 }
       ]
@@ -4439,7 +4439,7 @@ export const DemoDB = {
 
     const WEEKLY_BOARD_FIXTURES = {
       'wkt-1': [
-        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', points: 114, correct: 59, attempted: 61, seconds: 162, tests: 1 },
+        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', points: 114, correct: 59, attempted: 61, seconds: 162, tests: 1 },
         { rank: 2, student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', points: 40, correct: 20, attempted: 20, seconds: 78, tests: 1 },
         { rank: 3, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', points: 68, correct: 37, attempted: 40, seconds: 205, tests: 1 },
         { rank: 4, student_id: 'usr-106', name_initial: 'Mira J.', code: 'STU106', level: 'Level 3', points: 32, correct: 18, attempted: 20, seconds: 115, tests: 1 },
@@ -4447,10 +4447,10 @@ export const DemoDB = {
         { rank: 6, student_id: 'usr-105', name_initial: 'Rohan M.', code: 'STU105', level: 'Level 2', points: 20, correct: 15, attempted: 20, seconds: 155, tests: 1 }
       ],
       'wkt-online-1': [
-        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', points: 32, correct: 18, attempted: 20, seconds: 30, tests: 1 }
+        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', points: 32, correct: 18, attempted: 20, seconds: 30, tests: 1 }
       ],
       default: [
-        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU101', level: 'Level 3', points: 150, correct: 78, attempted: 81, seconds: 252, tests: 2 },
+        { rank: 1, student_id: 'usr-101', name_initial: 'Aarav S.', code: 'STU501', level: 'Level 3', points: 150, correct: 78, attempted: 81, seconds: 252, tests: 2 },
         { rank: 2, student_id: 'usr-301', name_initial: 'Ishaan K.', code: 'STU301', level: 'Level 3', points: 144, correct: 75, attempted: 78, seconds: 240, tests: 2 },
         { rank: 3, student_id: 'usr-102', name_initial: 'Diya P.', code: 'STU102', level: 'Level 2', points: 142, correct: 76, attempted: 80, seconds: 398, tests: 2 },
         { rank: 4, student_id: 'usr-107', name_initial: 'Arjun N.', code: 'STU107', level: 'Master', points: 120, correct: 60, attempted: 60, seconds: 210, tests: 2 },
@@ -4514,8 +4514,8 @@ export const DemoDB = {
       students: [
         { code: 'STU102', name: 'Diya Patel', level: 'Level 2', practice_days: 5, entries: 18, accuracy: 91.2, qpm: 16.4, streak: 5, points: 94 },
         { code: 'STU105', name: 'Rohan Mehra', level: 'Level 2', practice_days: 0, entries: 0, accuracy: null, qpm: null, streak: 0, points: 60 },
-        { code: 'STU108', name: 'Riya Sen', level: 'Level 2', practice_days: 4, entries: 12, accuracy: 89.5, qpm: 15.1, streak: 3, points: 82 },
-        { code: 'STU101', name: 'Aarav Sharma', level: 'Level 3', practice_days: 6, entries: 26, accuracy: 94.6, qpm: 19.8, streak: 25, points: 96 },
+        { code: 'STU108', name: 'Rhea Sen', level: 'Level 2', practice_days: 4, entries: 12, accuracy: 89.5, qpm: 15.1, streak: 3, points: 82 },
+        { code: 'STU501', name: 'Aarav Sharma', level: 'Level 3', practice_days: 6, entries: 26, accuracy: 94.6, qpm: 19.8, streak: 25, points: 96 },
         { code: 'STU106', name: 'Mira Joshi', level: 'Level 3', practice_days: 4, entries: 15, accuracy: 90.8, qpm: 17.2, streak: 4, points: 84 },
         { code: 'STU103', name: 'Kabir Verma', level: 'Level 4', practice_days: 6, entries: 24, accuracy: 93.5, qpm: 21.0, streak: 50, points: 104 },
         { code: 'STU110', name: 'Meera Rao', level: 'Level 4', practice_days: 0, entries: 0, accuracy: null, qpm: null, streak: 0, points: 90 },
@@ -4528,7 +4528,7 @@ export const DemoDB = {
       milestones: [
         { code: 'STU107', name: 'Arjun Nair', level: 'Master', milestone: 100, streak: 100 },
         { code: 'STU103', name: 'Kabir Verma', level: 'Level 4', milestone: 50, streak: 50 },
-        { code: 'STU101', name: 'Aarav Sharma', level: 'Level 3', milestone: 25, streak: 25 }
+        { code: 'STU501', name: 'Aarav Sharma', level: 'Level 3', milestone: 25, streak: 25 }
       ],
       sessions: [
         { date: '2026-10-18', title: 'Sunday Competition Prep & Finals Workshop', type: 'workshop', present: 7, absent: 1, excused: 1 },
@@ -4569,7 +4569,7 @@ export const DemoDB = {
       },
       {
         student_id: 'usr-101',
-        student_code: 'STU101',
+        student_code: 'STU501',
         full_name: 'Aarav Sharma',
         level: 'Level 3',
         current_streak: 25,
@@ -4612,7 +4612,7 @@ export const DemoDB = {
     const students = this.getStudents();
     const stu = students.find(s => s.id === studentId || s.student_code === studentId) || {
       id: 'usr-101',
-      student_code: 'STU101',
+      student_code: 'STU501',
       full_name: 'Aarav Sharma',
       level: 'Level 3'
     };
@@ -6561,7 +6561,7 @@ export const DemoDB = {
 
         catResults.sort((a, b) => (b.correct || 0) - (a.correct || 0));
         const best = catResults[0];
-        const holder = students.find(s => s.id === best.student_id) || { id: best.student_id, full_name: 'Aarav Sharma', student_code: 'STU101' };
+        const holder = students.find(s => s.id === best.student_id) || { id: best.student_id, full_name: 'Aarav Sharma', student_code: 'STU501' };
         const isMe = holder.id === currentStudentId;
 
         return {
@@ -6627,7 +6627,7 @@ export const DemoDB = {
           holders: [
             {
               student_id: d.holder.startsWith('Aarav') ? 'usr-101' : 'usr-102',
-              student_code: d.holder.startsWith('Aarav') ? 'STU101' : 'STU102',
+              student_code: d.holder.startsWith('Aarav') ? 'STU501' : 'STU102',
               display_name: d.holder,
               is_me: isMe
             }
@@ -6666,7 +6666,7 @@ export const DemoDB = {
             holders: [
               {
                 student_id: isMe ? currentStudentId : 'usr-102',
-                student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU101' : 'STU102') : 'STU102',
+                student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU501' : 'STU102') : 'STU102',
                 display_name: b.holder,
                 is_me: isMe,
               },
@@ -6729,7 +6729,7 @@ export const DemoDB = {
           holders: [
             {
               student_id: isMe ? currentStudentId : 'usr-102',
-              student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU101' : 'STU102') : 'STU102',
+              student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU501' : 'STU102') : 'STU102',
               display_name: match.holder,
               is_me: isMe
             }
@@ -6780,7 +6780,7 @@ export const DemoDB = {
           holders: [
             {
               student_id: isMe ? currentStudentId : 'usr-102',
-              student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU101' : 'STU102') : 'STU102',
+              student_code: isMe ? (currentStudentId === 'usr-101' ? 'STU501' : 'STU102') : 'STU102',
               display_name: m.holder,
               is_me: isMe
             }

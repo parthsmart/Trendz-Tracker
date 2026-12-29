@@ -34,14 +34,14 @@ describe('normalizeProfileInput — trimming, length limits, and empty level bec
 
   it('turns empty or whitespace-only level into null (never an empty string)', () => {
     const resEmpty = normalizeProfileInput({
-      full_name: 'Riya Sen',
+      full_name: 'Rhea Sen',
       level: ''
     });
     assert.equal(resEmpty.errors, undefined);
     assert.equal(resEmpty.value.level, null);
 
     const resSpaces = normalizeProfileInput({
-      full_name: 'Riya Sen',
+      full_name: 'Rhea Sen',
       level: '    '
     });
     assert.equal(resSpaces.errors, undefined);
@@ -68,15 +68,15 @@ describe('normalizeProfileInput — trimming, length limits, and empty level bec
   });
 
   it('accepts only the standard level list and returns the canonical spelling', () => {
-    const grand = normalizeProfileInput({ full_name: 'Riya Sen', level: 'grand master' });
+    const grand = normalizeProfileInput({ full_name: 'Rhea Sen', level: 'grand master' });
     assert.equal(grand.errors, undefined);
     assert.equal(grand.value.level, 'Grandmaster');
 
-    const six = normalizeProfileInput({ full_name: 'Riya Sen', level: 'LEVEL 6' });
+    const six = normalizeProfileInput({ full_name: 'Rhea Sen', level: 'LEVEL 6' });
     assert.equal(six.value.level, 'Level 6');
 
     for (const bad of ['Junior 2', 'Level 7', 'Foundation', 'Teacher', 'Admin']) {
-      const res = normalizeProfileInput({ full_name: 'Riya Sen', level: bad });
+      const res = normalizeProfileInput({ full_name: 'Rhea Sen', level: bad });
       assert.ok(res.errors?.level, `${bad} should be rejected`);
     }
   });
@@ -111,7 +111,7 @@ describe('diffProfileFields & formatProfileAuditChanges — single update diffin
   it('returns only the fields that actually changed and never includes student_code or role', () => {
     const original = {
       id: 'usr-101',
-      student_code: 'STU101',
+      student_code: 'STU501',
       role: 'student',
       full_name: 'Aarav Sharma',
       level: 'Level 1',

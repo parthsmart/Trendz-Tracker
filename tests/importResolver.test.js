@@ -302,7 +302,7 @@ test('buildImportPreviewState combines series suggestions, category resolution, 
   });
 
   const state = buildImportPreviewState(parsed, {
-    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU101' },
+    selectedStudent: { id: 'stu-1', full_name: 'TEST STUDENT', student_code: 'STU501' },
     roundSeries: MOCK_ROUND_SERIES,
     categorySeries: MOCK_CATEGORY_SERIES,
     roundCategories: MOCK_ROUND_CATEGORIES,

@@ -40,7 +40,7 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
   const student1Id = '44444444-4444-4444-4444-444444444444';
   const student2Id = '55555555-5555-5555-5555-555555555555';
   const inactiveStudentId = '33333333-3333-3333-3333-333333333333';
-  const riyaId = '77777777-7777-7777-7777-777777777777';
+  const rheaId = '77777777-7777-7777-7777-777777777777';
 
   const setAuth = async (userId, role = 'authenticated') => {
     await db.exec(`
@@ -674,16 +674,16 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
       ('${student1Id}', 'student', 'STU-01', 'Alice Student', 'Junior 1', true),
       ('${student2Id}', 'student', 'STU-02', 'Bob Student', 'Junior 1', true),
       ('${inactiveStudentId}', 'student', 'STU-03', 'Inactive Charlie', 'Junior 1', false),
-      ('${riyaId}', 'student', 'STU-101', 'Riya Sen', 'Senior', true);
+      ('${rheaId}', 'student', 'STU-501', 'Rhea Sen', 'Senior', true);
 
       INSERT INTO public.categories (id, name, section, sort_order) VALUES
       ('00000000-0000-0000-0000-000000000001', 'Direct 1D', 'basics', 1),
       ('00000000-0000-0000-0000-000000000002', 'Junior Round', 'round', 1);
 
-      -- Practice results for Riya & Alice
+      -- Practice results for Rhea & Alice
       INSERT INTO public.results (student_id, category_id, entry_date, correct, total, time_seconds)
       VALUES
-        ('${riyaId}', '00000000-0000-0000-0000-000000000001', '2026-11-04'::date, 20, 20, 45),
+        ('${rheaId}', '00000000-0000-0000-0000-000000000001', '2026-11-04'::date, 20, 20, 45),
         ('${student1Id}', '00000000-0000-0000-0000-000000000001', '2026-11-04'::date, 15, 15, 40);
 
       -- Weekly test "November Weekly Assessment" on 2026-11-05
@@ -694,16 +694,16 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
       INSERT INTO public.weekly_test_sections (id, test_id, position, kind, activity_key)
       VALUES ('88888888-8888-8888-8888-888888888801', '88888888-8888-8888-8888-888888888888', 1, 'elements', 'squares_stage_1');
 
-      -- Weekly test score: Riya's confirmed score 25/25 on 5 November 2026 (category_id NULL)
+      -- Weekly test score: Rhea's score 25/25 on 5 November 2026 (category_id NULL)
       INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds, created_at)
-      VALUES ('88888888-8888-8888-8888-888888888888', '${riyaId}', '88888888-8888-8888-8888-888888888801', NULL, 25, 25, 30, '2026-11-05T10:00:00Z');
+      VALUES ('88888888-8888-8888-8888-888888888888', '${rheaId}', '88888888-8888-8888-8888-888888888801', NULL, 25, 25, 30, '2026-11-05T10:00:00Z');
 
       -- Attendance session on 2026-11-04
       INSERT INTO public.attendance_sessions (id, title, session_date, created_by)
       VALUES ('88888888-8888-8888-8888-888888888802', 'Wednesday Class', '2026-11-04'::date, '${adminId}');
 
       INSERT INTO public.attendance (session_id, student_id, status)
-      VALUES ('88888888-8888-8888-8888-888888888802', '${riyaId}', 'present');
+      VALUES ('88888888-8888-8888-8888-888888888802', '${rheaId}', 'present');
 
       GRANT USAGE ON SCHEMA public TO authenticated, anon, service_role;
       GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
@@ -860,21 +860,21 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
     await db.query(`DELETE FROM public.results WHERE student_id = $1`, [student1Id]);
     await db.query(`DELETE FROM public.activity_results WHERE student_id = $1`, [student1Id]);
 
-    // k) Baseline verification of Hotfix 2: student_month_report returns Riya's Elements score (25/25)
+    // k) Baseline verification of Hotfix 2: student_month_report returns Rhea's Elements score (25/25)
     // and executes all 5 nested helper functions
-    await setAuth(riyaId);
-    const riyaRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [riyaId]);
-    const riyaData = typeof riyaRep.rows[0].student_month_report === 'string'
-      ? JSON.parse(riyaRep.rows[0].student_month_report)
-      : riyaRep.rows[0].student_month_report;
-    assert.equal(riyaData.student.code, 'STU-101');
-    assert.equal(riyaData.practice.entries, 1);
-    assert.equal(riyaData.attendance.present, 1);
-    assert.ok(riyaData.points > 0, 'Points computed using competition_rules()');
-    assert.equal(riyaData.weekly_tests.length, 1);
-    assert.equal(riyaData.weekly_tests[0].category, 'Square - Stage 1 (1-25)', 'Elements score resolves properly in baseline');
-    assert.equal(riyaData.weekly_tests[0].correct, 25);
-    assert.equal(riyaData.weekly_tests[0].total, 25);
+    await setAuth(rheaId);
+    const rheaRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [rheaId]);
+    const rheaData = typeof rheaRep.rows[0].student_month_report === 'string'
+      ? JSON.parse(rheaRep.rows[0].student_month_report)
+      : rheaRep.rows[0].student_month_report;
+    assert.equal(rheaData.student.code, 'STU-501');
+    assert.equal(rheaData.practice.entries, 1);
+    assert.equal(rheaData.attendance.present, 1);
+    assert.ok(rheaData.points > 0, 'Points computed using competition_rules()');
+    assert.equal(rheaData.weekly_tests.length, 1);
+    assert.equal(rheaData.weekly_tests[0].category, 'Square - Stage 1 (1-25)', 'Elements score resolves properly in baseline');
+    assert.equal(rheaData.weekly_tests[0].correct, 25);
+    assert.equal(rheaData.weekly_tests[0].total, 25);
   });
 
   it('0b. Function dependency inspection: confirms no dropped functions have CASCADE or dependent objects', async () => {
@@ -966,66 +966,66 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
 
   it('2c. Existing populated baseline data is completely preserved after upgrade', async () => {
     // 1. Student profile
-    const riyaProf = await db.query(`SELECT id, student_code, full_name, level, role, active FROM public.profiles WHERE id = $1`, [riyaId]);
-    assert.equal(riyaProf.rows.length, 1);
-    assert.equal(riyaProf.rows[0].student_code, 'STU-101');
-    assert.equal(riyaProf.rows[0].full_name, 'Riya Sen');
-    assert.equal(riyaProf.rows[0].level, 'Senior');
-    assert.equal(riyaProf.rows[0].role, 'student');
-    assert.equal(riyaProf.rows[0].active, true);
+    const rheaProf = await db.query(`SELECT id, student_code, full_name, level, role, active FROM public.profiles WHERE id = $1`, [rheaId]);
+    assert.equal(rheaProf.rows.length, 1);
+    assert.equal(rheaProf.rows[0].student_code, 'STU-501');
+    assert.equal(rheaProf.rows[0].full_name, 'Rhea Sen');
+    assert.equal(rheaProf.rows[0].level, 'Senior');
+    assert.equal(rheaProf.rows[0].role, 'student');
+    assert.equal(rheaProf.rows[0].active, true);
 
     // 2. Practice results
-    const riyaRes = await db.query(`SELECT correct, total, time_seconds FROM public.results WHERE student_id = $1`, [riyaId]);
-    assert.equal(riyaRes.rows.length, 1);
-    assert.equal(riyaRes.rows[0].correct, 20);
-    assert.equal(riyaRes.rows[0].total, 20);
+    const rheaRes = await db.query(`SELECT correct, total, time_seconds FROM public.results WHERE student_id = $1`, [rheaId]);
+    assert.equal(rheaRes.rows.length, 1);
+    assert.equal(rheaRes.rows[0].correct, 20);
+    assert.equal(rheaRes.rows[0].total, 20);
 
     // 3. Weekly test scores (Elements score with category_id NULL)
-    const wtScore = await db.query(`SELECT correct, total, category_id FROM public.weekly_test_scores WHERE student_id = $1`, [riyaId]);
+    const wtScore = await db.query(`SELECT correct, total, category_id FROM public.weekly_test_scores WHERE student_id = $1`, [rheaId]);
     assert.equal(wtScore.rows.length, 1);
     assert.equal(wtScore.rows[0].correct, 25);
     assert.equal(wtScore.rows[0].total, 25);
     assert.equal(wtScore.rows[0].category_id, null);
 
     // 4. Attendance
-    const attRec = await db.query(`SELECT status FROM public.attendance WHERE student_id = $1`, [riyaId]);
+    const attRec = await db.query(`SELECT status FROM public.attendance WHERE student_id = $1`, [rheaId]);
     assert.equal(attRec.rows.length, 1);
     assert.equal(attRec.rows[0].status, 'present');
   });
 
-  it('2d. Hotfix 2 is preserved in full: student_month_report retains Riya Elements score with nested helpers & teacher auth', async () => {
-    // 1. Admin views Riya's report
+  it('2d. Hotfix 2 is preserved in full: student_month_report retains Rhea Elements score with nested helpers & teacher auth', async () => {
+    // 1. Admin views Rhea's report
     await setAuth(adminId, 'service_role');
-    const adminRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [riyaId]);
+    const adminRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [rheaId]);
     const adminData = typeof adminRep.rows[0].student_month_report === 'string'
       ? JSON.parse(adminRep.rows[0].student_month_report)
       : adminRep.rows[0].student_month_report;
-    assert.equal(adminData.student.code, 'STU-101');
+    assert.equal(adminData.student.code, 'STU-501');
     assert.equal(adminData.practice.entries, 1);
     assert.equal(adminData.weekly_tests.length, 1);
     assert.equal(adminData.weekly_tests[0].category, 'Square - Stage 1 (1-25)', 'Elements score resolved');
     assert.equal(adminData.weekly_tests[0].correct, 25);
     assert.equal(adminData.weekly_tests[0].total, 25);
 
-    // 2. Riya views own report
-    await setAuth(riyaId);
-    const selfRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [riyaId]);
+    // 2. Rhea views own report
+    await setAuth(rheaId);
+    const selfRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [rheaId]);
     const selfData = typeof selfRep.rows[0].student_month_report === 'string'
       ? JSON.parse(selfRep.rows[0].student_month_report)
       : selfRep.rows[0].student_month_report;
     assert.deepEqual(selfData.practice, adminData.practice);
     assert.equal(selfData.weekly_tests.length, 1);
 
-    // 3. Unrelated student 1 is forbidden from viewing Riya's report
+    // 3. Unrelated student 1 is forbidden from viewing Rhea's report
     await setAuth(student1Id);
     await assert.rejects(
       async () => {
-        await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [riyaId]);
+        await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [rheaId]);
       },
       /Forbidden: You may only view your own monthly report/
     );
 
-    // 4. Assign Teacher A to Riya with can_view_reports
+    // 4. Assign Teacher A to Rhea with can_view_reports
     await setAuth(adminId, 'service_role');
     await db.exec(`
       INSERT INTO public.profiles (id, role, student_code, full_name, level, active)
@@ -1037,17 +1037,17 @@ describe('Phase 18 — Database Upgrade & Notification Contract Verification', (
       ON CONFLICT (teacher_id) DO UPDATE SET can_generate_reports = true, can_view_students = true;
 
       INSERT INTO public.teacher_student_assignments (teacher_id, student_id, assigned_by)
-      VALUES ('${teacherAId}', '${riyaId}', '${adminId}')
+      VALUES ('${teacherAId}', '${rheaId}', '${adminId}')
       ON CONFLICT DO NOTHING;
     `);
 
-    // 5. Assigned Teacher A can view Riya's report
+    // 5. Assigned Teacher A can view Rhea's report
     await setAuth(teacherAId);
-    const tchRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [riyaId]);
+    const tchRep = await db.query(`SELECT public.student_month_report($1, '2026-11-01'::DATE)`, [rheaId]);
     const tchData = typeof tchRep.rows[0].student_month_report === 'string'
       ? JSON.parse(tchRep.rows[0].student_month_report)
       : tchRep.rows[0].student_month_report;
-    assert.equal(tchData.student.code, 'STU-101');
+    assert.equal(tchData.student.code, 'STU-501');
     assert.equal(tchData.weekly_tests.length, 1);
     assert.equal(tchData.weekly_tests[0].category, 'Square - Stage 1 (1-25)');
 

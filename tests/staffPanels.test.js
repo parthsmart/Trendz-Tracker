@@ -16,14 +16,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('row menu escapes names and labels and draws separators', () => {
-  const html = panelMenuHtml('Riya <S>', [
+  const html = panelMenuHtml('Rhea <S>', [
     { label: 'Edit', icon: '✏️', attrs: 'data-action="edit" data-id="1"' },
     null,
     '-',
     { label: 'Delete <now>', icon: '🗑️', danger: true, attrs: 'data-action="delete" data-id="1"' },
   ]);
   assert.match(html, /^<details class="pn-menu">/);
-  assert.ok(html.includes('aria-label="Manage Riya &lt;S&gt;"'));
+  assert.ok(html.includes('aria-label="Manage Rhea &lt;S&gt;"'));
   assert.ok(html.includes('Delete &lt;now&gt;'));
   assert.ok(html.includes('class="is-danger"'));
   assert.equal((html.match(/<hr \/>/g) || []).length, 1);
