@@ -198,8 +198,8 @@ function updateLivePreviews() {
   const nameMode = document.getElementById('select-leaderboard-names')?.value || 'first_name_initial';
   const samplePreviewEl = document.getElementById('sample-student-name-preview');
   if (samplePreviewEl) {
-    // Sample student: Aarav Sharma (STU101)
-    samplePreviewEl.textContent = nameMode === 'student_code' ? 'STU101' : 'Aarav S.';
+    // Sample student: Aarav Sharma (STU501)
+    samplePreviewEl.textContent = nameMode === 'student_code' ? 'STU501' : 'Aarav S.';
   }
 
   const currentDraftRules = {

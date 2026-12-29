@@ -8,7 +8,7 @@
  * 3. 10/11 tasks -> today does not count.
  * 4. All 11 tasks fully complete -> today counts once.
  * 5. One attempt of a required two-round task -> task remains incomplete.
- * 6. Today's single qualifying activity after a 13-day gap does not inherit an old 2- or 3-day run (STUD_09 & STUD_10 regression).
+ * 6. Today's single qualifying activity after a 13-day gap does not inherit an old 2- or 3-day run (STUD_59 & STUD_60 regression).
  * 7. A recent partial day cannot reconnect an older completed run.
  * 8. Yesterday completed, today incomplete -> streak is retained during today, no increment.
  * 9. Missed days without sufficient shields -> current streak breaks to 0.
@@ -37,8 +37,8 @@ describe('Streak Consolidation & Task Enforcement (PGlite)', () => {
   const adminId = '11111111-1111-1111-1111-111111111111';
   const teacherId = '22222222-2222-2222-2222-222222222222';
   const unassignedTeacherId = '33333333-3333-3333-3333-333333333333';
-  const student09 = '44444444-4444-4444-4444-444444444444'; // Achyuttam (STUD_09)
-  const student10 = '55555555-5555-5555-5555-555555555555'; // Deven (STUD_10)
+  const student09 = '44444444-4444-4444-4444-444444444444'; // Student 59 (STUD_59)
+  const student10 = '55555555-5555-5555-5555-555555555555'; // Student 60 (STUD_60)
   const student04 = '66666666-6666-6666-6666-666666666666'; // STUD_04
   const student06 = '77777777-7777-7777-7777-777777777777'; // STUD_06
   const student20 = '88888888-8888-8888-8888-888888888888'; // STUD_20
@@ -279,8 +279,8 @@ describe('Streak Consolidation & Task Enforcement (PGlite)', () => {
         ('${adminId}', 'Head Admin', 'ADM01', 'admin', true),
         ('${teacherId}', 'Class Teacher', 'TCH01', 'teacher', true),
         ('${unassignedTeacherId}', 'Other Teacher', 'TCH02', 'teacher', true),
-        ('${student09}', 'Achyuttam', 'STUD_09', 'student', true),
-        ('${student10}', 'Deven', 'STUD_10', 'student', true),
+        ('${student09}', 'Student 59', 'STUD_59', 'student', true),
+        ('${student10}', 'Student 60', 'STUD_60', 'student', true),
         ('${student04}', 'Student 04', 'STUD_04', 'student', true),
         ('${student06}', 'Student 06', 'STUD_06', 'student', true),
         ('${student20}', 'Student 20', 'STUD_20', 'student', true);
@@ -468,7 +468,7 @@ describe('Streak Consolidation & Task Enforcement (PGlite)', () => {
     assert.equal(res2.rows[0].current_streak, 1);
   });
 
-  it('6. Today single qualifying activity after 13-day gap does not inherit old 2- or 3-day run (STUD_09 & STUD_10)', async () => {
+  it('6. Today single qualifying activity after 13-day gap does not inherit old 2- or 3-day run (STUD_59 & STUD_60)', async () => {
     // 2 weeks ago (2026-11-01 to 2026-11-03): 3 consecutive days of practice
     // Then 13-day gap with no practice
     // Today (2026-11-19): 1 qualifying practice

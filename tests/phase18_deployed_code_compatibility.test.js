@@ -49,7 +49,7 @@ describe('Phase 18 — Deployed Code Compatibility & Atomic Rollback', () => {
   const teacherId = '22222222-2222-2222-2222-222222222222';
   const student1Id = '44444444-4444-4444-4444-444444444444';
   const student2Id = '55555555-5555-5555-5555-555555555555';
-  const riyaId = '77777777-7777-7777-7777-777777777777';
+  const rheaId = '77777777-7777-7777-7777-777777777777';
 
   const setAuth = async (targetDb, userId, role = 'authenticated') => {
     await targetDb.exec(`
@@ -431,14 +431,14 @@ describe('Phase 18 — Deployed Code Compatibility & Atomic Rollback', () => {
       ('${adminId}', 'admin', 'ADM-01', 'Primary Admin', 'Grandmaster', true),
       ('${student1Id}', 'student', 'STU-01', 'Alice Student', 'Junior 1', true),
       ('${student2Id}', 'student', 'STU-02', 'Bob Student', 'Junior 1', true),
-      ('${riyaId}', 'student', 'STU-101', 'Riya Sen', 'Senior', true);
+      ('${rheaId}', 'student', 'STU-501', 'Rhea Sen', 'Senior', true);
 
       INSERT INTO public.categories (id, name, section, sort_order) VALUES
       ('00000000-0000-0000-0000-000000000001', 'Direct 1D', 'basics', 1);
 
       INSERT INTO public.results (student_id, category_id, entry_date, correct, total, time_seconds)
       VALUES
-        ('${riyaId}', '00000000-0000-0000-0000-000000000001', '2026-11-04'::date, 20, 20, 45);
+        ('${rheaId}', '00000000-0000-0000-0000-000000000001', '2026-11-04'::date, 20, 20, 45);
 
       INSERT INTO public.weekly_tests (id, test_date, title, audience_level, test_type)
       VALUES ('88888888-8888-8888-8888-888888888888', '2026-11-05'::date, 'November Weekly Assessment', 'everyone', 'online');
@@ -447,7 +447,7 @@ describe('Phase 18 — Deployed Code Compatibility & Atomic Rollback', () => {
       VALUES ('88888888-8888-8888-8888-888888888801', '88888888-8888-8888-8888-888888888888', 1, 'elements', 'squares_stage_1');
 
       INSERT INTO public.weekly_test_scores (test_id, student_id, section_id, category_id, correct, total, time_seconds)
-      VALUES ('88888888-8888-8888-8888-888888888888', '${riyaId}', '88888888-8888-8888-8888-888888888801', NULL, 25, 25, 30);
+      VALUES ('88888888-8888-8888-8888-888888888888', '${rheaId}', '88888888-8888-8888-8888-888888888801', NULL, 25, 25, 30);
 
       GRANT USAGE ON SCHEMA public TO authenticated, anon, service_role;
       GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
@@ -665,25 +665,25 @@ describe('Phase 18 — Deployed Code Compatibility & Atomic Rollback', () => {
   });
 
   it('6. student_month_report resolves exact js/monthlyReportData.js 2-argument named call', async () => {
-    await setAuth(db, riyaId);
+    await setAuth(db, rheaId);
 
     // 2-argument named call (p_student, p_month)
     const res = await db.query(
       `SELECT public.student_month_report(p_student => $1::uuid, p_month => $2::date) AS rep`,
-      [riyaId, '2026-11-01']
+      [rheaId, '2026-11-01']
     );
     const raw = res.rows[0].rep;
     const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    assert.equal(data.student.code, 'STU-101');
+    assert.equal(data.student.code, 'STU-501');
     assert.equal(data.weekly_tests[0].category, 'Square - Stage 1 (1-25)');
 
     // 1-argument named call (omitted p_month)
     const res1 = await db.query(
       `SELECT public.student_month_report(p_student => $1::uuid) AS rep`,
-      [riyaId]
+      [rheaId]
     );
     const data1 = typeof res1.rows[0].rep === 'string' ? JSON.parse(res1.rows[0].rep) : res1.rows[0].rep;
-    assert.equal(data1.student.code, 'STU-101');
+    assert.equal(data1.student.code, 'STU-501');
   });
 
   it('7. my_notifications resolves exact js/notificationBadge.js 0-argument call', async () => {

@@ -87,7 +87,7 @@ describe('avatars', () => {
   });
 
   it('falls back to an escaped initial', () => {
-    assert.equal(avatarInitial('  riya s'), 'R');
+    assert.equal(avatarInitial('  rhea s'), 'R');
     assert.equal(avatarInitial(''), '?');
     assert.match(avatarHtml(null, '<b>', 30), /&lt;/);
     assert.match(avatarHtml('https://x/y.jpg?a=1&b=2', 'A', 30), /<img src="https:\/\/x\/y.jpg\?a=1&amp;b=2"/);

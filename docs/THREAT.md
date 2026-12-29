@@ -53,7 +53,7 @@ The serverless functions in `/api/create-student.js` and `/api/reset-password.js
 ## 3. Known Architectural Gaps (Honest Disclosure)
 
 1. **Brute-Force Risk on Short Student IDs**:
-   - *Risk*: Student IDs (e.g. `STU101`) follow an easily guessable pattern. If weak passwords (e.g. `123456`) are chosen, an attacker could attempt dictionary attacks against the Supabase Auth login endpoint.
+   - *Risk*: Student IDs (e.g. `STU501`) follow an easily guessable pattern. If weak passwords (e.g. `123456`) are chosen, an attacker could attempt dictionary attacks against the Supabase Auth login endpoint.
    - *Mitigation in Place*: The student creation tool generates randomized passwords by default.
    - *Future Recommendation*: Enable IP-based rate limiting on Supabase Auth or add a Cloudflare Turnstile CAPTCHA to `/index.html`.
 
@@ -108,7 +108,7 @@ The serverless functions in `/api/create-student.js` and `/api/reset-password.js
      - **Disabled in Production**: When `VERCEL_ENV === 'production'`, the proxy returns HTTP 404 immediately. Production clients communicate directly with Supabase via browser `fetch()`.
 
 10. **Demo Mode Bleed into Production Deployments**:
-    - *Risk*: If an application is deployed to production with unconfigured or placeholder credentials, mock data and demo credentials (`STU101`, `ADMIN01`) might be mistakenly used by end users, or give the illusion of successful account creation or password updates.
+    - *Risk*: If an application is deployed to production with unconfigured or placeholder credentials, mock data and demo credentials (`STU501`, `ADMIN01`) might be mistakenly used by end users, or give the illusion of successful account creation or password updates.
     - *Mitigation in Place*:
       - **Production Bundle Exclusion (`Phase 11a`)**: During `vite build`, `vite.config.ts` aliases `js/demoDb.js` to a tiny empty stub (`js/demoDbStub.js`), ensuring zero fake student records or mock RPC data are shipped in the compiled `dist/` bundle. Quick test credential buttons and the setup guide modal are also removed from `/index.html` and live student pages.
       - `isDemoAllowedHost()` strictly restricts Demo Mode to `localhost`, `127.0.0.1`, and `run.app`.
@@ -154,7 +154,7 @@ The serverless functions in `/api/create-student.js` and `/api/reset-password.js
     - *Points Board Uses Admin-Entered Data Only*:
       - **Control**: The `points` board is computed exclusively from teacher-entered `weekly_test_scores` and teacher-marked `attendance` (`status = 'present'`). Students have zero write access to either table, making the Points board immune to student-typed score inflation.
     - *Same-Level Peer Visibility (Display Name + One Number)*:
-      - **Disclosure**: Calling `leaderboard()` exposes the formatted `display_name` (`first_name_initial` e.g. `"Aarav S."` or `student_code` e.g. `"STU101"`) and **one aggregate number** (`value` and `rank`) for top-10 peers in the **same level** to authenticated students in that level.
+      - **Disclosure**: Calling `leaderboard()` exposes the formatted `display_name` (`first_name_initial` e.g. `"Aarav S."` or `student_code` e.g. `"STU501"`) and **one aggregate number** (`value` and `rank`) for top-10 peers in the **same level** to authenticated students in that level.
       - **Protections**: Full names (`full_name`), internal `student_id` UUIDs (`NULL` for students), raw test/practice scores, students from other levels, hidden students (`leaderboard_visible = false`), and ranks below #10 (except the caller's own row) are never exposed to students.
 
 17. **Elements Timed Worksheet Answer Scraping, Replay & Speed-Bot Submissions (Phase 8)**:

@@ -512,7 +512,7 @@ describe('Phase 18 — Admin Score Correction Panel UI', () => {
         proposed_total: 20,
         reason: 'Typo in question 5',
         status: 'pending',
-        profiles: { full_name: 'Aarav Sharma', student_code: 'STU101' }
+        profiles: { full_name: 'Aarav Sharma', student_code: 'STU501' }
       }
     ];
 
@@ -608,7 +608,7 @@ describe('Phase 18 — Admin Score Correction Panel UI', () => {
         proposed_total: 20,
         reason: 'Perfect score verified',
         status: 'pending',
-        profiles: { full_name: 'Riya Patel', student_code: 'STU103' }
+        profiles: { full_name: 'Rhea Patel', student_code: 'STU103' }
       }
     ];
 
@@ -671,7 +671,7 @@ describe('Phase 18 — Admin Score Correction Panel UI', () => {
         proposed_total: 20,
         reason: 'Recalibrated',
         status: 'pending',
-        profiles: { full_name: 'Student 1', student_code: 'STU101' }
+        profiles: { full_name: 'Student 1', student_code: 'STU501' }
       },
       {
         id: 'req-multi-2',
@@ -748,7 +748,7 @@ describe('Phase 18 — Admin Score Correction Panel UI', () => {
         proposed_total: 20,
         reason: 'Recalibrated',
         status: 'pending',
-        profiles: { full_name: 'Student 1', student_code: 'STU101' }
+        profiles: { full_name: 'Student 1', student_code: 'STU501' }
       }
     ];
 
@@ -798,7 +798,7 @@ describe('Phase 18 — Admin Score Correction Panel UI', () => {
         proposed_total: 20,
         reason: 'Recalibrated',
         status: 'pending',
-        profiles: { full_name: 'Student 1', student_code: 'STU101' }
+        profiles: { full_name: 'Student 1', student_code: 'STU501' }
       }
     ];
 

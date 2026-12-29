@@ -61,8 +61,8 @@ const BASE = `
 const PEOPLE = [
   // [n, old code, role, centre, minutes after start, deleted, auth email]
   [1, 'ADMIN01', 'owner', null, 0, false],
-  [2, 'STU101', 'student', BAR, 1, false],
-  [3, '9001453902', 'centre_head', BAR, 2, false],
+  [2, 'STU501', 'student', BAR, 1, false],
+  [3, '9000000001', 'centre_head', BAR, 2, false],
   [4, 'TEST02', 'student', BAR, 3, true],
   [5, 'STUD_04', 'student', BAR, 4, false],
   [6, 'TEACH_01', 'vice_centre_head', BAR, 5, false],
@@ -106,8 +106,8 @@ describe('migration 58: new IDs for everyone already here', () => {
     const db = await freshDb();
     assert.deepEqual(await codes(db), {
       ADMIN01: 'TZ_01',
-      STU101: 'BAR_01',
-      '9001453902': 'BAR_T01',
+      STU501: 'BAR_01',
+      '9000000001': 'BAR_T01',
       TEST02: 'BAR_02', // deleted people get one too, so a restore still works
       STUD_04: 'BAR_04', // BAR_03 is someone's old ID, so it is skipped
       TEACH_01: 'BAR_T02',
@@ -202,8 +202,8 @@ describe('migration 58: login_email_for', () => {
     await db.exec('SET ROLE anon');
     assert.equal(await one(db, "SELECT public.login_email_for('BAR_04')"), 'stud_04@trendz.local');
     assert.equal(await one(db, "SELECT public.login_email_for(' stud_04 ')"), 'stud_04@trendz.local');
-    assert.equal(await one(db, "SELECT public.login_email_for('bar_t01')"), '9001453902@trendz.local');
-    assert.equal(await one(db, "SELECT public.login_email_for('9001453902')"), '9001453902@trendz.local');
+    assert.equal(await one(db, "SELECT public.login_email_for('bar_t01')"), '9000000001@trendz.local');
+    assert.equal(await one(db, "SELECT public.login_email_for('9000000001')"), '9000000001@trendz.local');
     await db.exec('RESET ROLE');
   });
 
@@ -213,7 +213,7 @@ describe('migration 58: login_email_for', () => {
     assert.equal(await one(db, "SELECT public.login_email_for('BAR_03')"), 'bar_03@trendz.local');
     // Force a clash to check the order: person 2 now holds BAR_03 as their new ID.
     await db.exec(`UPDATE public.profiles SET student_code = 'BAR_03' WHERE id = '${id(2)}'`);
-    assert.equal(await one(db, "SELECT public.login_email_for('BAR_03')"), 'stu101@trendz.local');
+    assert.equal(await one(db, "SELECT public.login_email_for('BAR_03')"), 'stu501@trendz.local');
   });
 
   it('never reveals a real email address and finds nothing for unknown IDs', async () => {
@@ -254,13 +254,13 @@ describe('shared/userCodes.js', () => {
 
   it('demo mode picks the next free ID', () => {
     assert.equal(nextFreeUserCode('BAR_', []), 'BAR_01');
-    assert.equal(nextFreeUserCode('BAR_', ['STU101', 'BAR_01', 'bar_09', 'BAR_T12']), 'BAR_10');
+    assert.equal(nextFreeUserCode('BAR_', ['STU501', 'BAR_01', 'bar_09', 'BAR_T12']), 'BAR_10');
     assert.equal(nextFreeUserCode('BAR_T', ['BAR_01', 'BAR_T01']), 'BAR_T02');
   });
 
   it('recognises the new format only', () => {
     for (const ok of ['BAR_01', 'BAR_T01', 'TZ_01', 'BAR_100']) assert.equal(isSimpleUserCode(ok), true, ok);
-    for (const bad of ['STU101', 'BARAN_1', 'BAR_1', '9001453902', 'BAR_TX1', '']) assert.equal(isSimpleUserCode(bad), false, bad);
+    for (const bad of ['STU501', 'BARAN_1', 'BAR_1', '9000000001', 'BAR_TX1', '']) assert.equal(isSimpleUserCode(bad), false, bad);
   });
 });
 
@@ -276,7 +276,7 @@ describe('api/_userCodes.js', () => {
 
   it('refuses errors and odd answers instead of making a bad login', async () => {
     await assert.rejects(nextUserCode(admin({ data: null, error: { message: 'boom' } }), 'student'), /Could not make a login ID/);
-    await assert.rejects(nextUserCode(admin({ data: 'STU101', error: null }), 'student'), /Could not make a login ID/);
+    await assert.rejects(nextUserCode(admin({ data: 'STU501', error: null }), 'student'), /Could not make a login ID/);
   });
 });
 
@@ -291,9 +291,9 @@ describe('resolveLoginEmail (js/auth.js)', () => {
 
   it('falls back to the typed ID when the lookup is missing, fails or finds nothing', async () => {
     assert.equal(await resolveLoginEmail(client({ data: null, error: null }), 'BAR_04'), 'bar_04@trendz.local');
-    assert.equal(await resolveLoginEmail(client({ data: null, error: { message: 'function not found' } }), 'STU101'), 'stu101@trendz.local');
-    assert.equal(await resolveLoginEmail(client(() => Promise.reject(new Error('offline'))), 'STU101'), 'stu101@trendz.local');
-    assert.equal(await resolveLoginEmail(client({ data: 'x@evil.example', error: null }), 'STU101'), 'stu101@trendz.local');
+    assert.equal(await resolveLoginEmail(client({ data: null, error: { message: 'function not found' } }), 'STU501'), 'stu501@trendz.local');
+    assert.equal(await resolveLoginEmail(client(() => Promise.reject(new Error('offline'))), 'STU501'), 'stu501@trendz.local');
+    assert.equal(await resolveLoginEmail(client({ data: 'x@evil.example', error: null }), 'STU501'), 'stu501@trendz.local');
   });
 
   it('an email is used as typed, without a lookup', async () => {

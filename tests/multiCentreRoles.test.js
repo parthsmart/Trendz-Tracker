@@ -101,7 +101,7 @@ const SEED = `
     ('${P.VICE_A}', 'VCA01', 'Vice A', 'vice_centre_head', 'Admin', '${C.A}'),
     ('${P.STU_A2}', 'STU002', 'Ravi', 'student', 'Master', '${C.A}'),
     ('${P.HEAD_B}', 'HDB01', 'Head B', 'centre_head', 'Admin', '${C.B}'),
-    ('${P.STU_B1}', 'STU101', 'Bina', 'student', 'Level 2', '${C.B}'),
+    ('${P.STU_B1}', 'STU501', 'Bina', 'student', 'Level 2', '${C.B}'),
     ('${P.HEAD_C}', 'HDC01', 'Head C', 'centre_head', 'Admin', '${C.C}'),
     ('${P.STU_C1}', 'STU201', 'Chetan', 'student', 'Level 3', '${C.C}');
   INSERT INTO public.centre_staff (centre_id, profile_id, role) VALUES

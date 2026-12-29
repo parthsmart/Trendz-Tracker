@@ -71,7 +71,7 @@ export async function loadTeacherOverviewData(supabase, profile) {
         {
           entry_date: todayIst,
           student_name: 'Aarav Sharma',
-          student_code: 'STU101',
+          student_code: 'STU501',
           correct: 19,
           total: 20,
         },

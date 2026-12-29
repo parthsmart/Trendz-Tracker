@@ -301,7 +301,7 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
   - `weekly_test_multiplier`: Multiplier applied to `GREATEST(correct - wrong, 0)` for each weekly test category on the Points board.
   - `attendance_present_points`: Points added for each session where the student is marked `'present'` (excused sessions give 0 and cost 0).
   - `improved_min_entries`: Minimum number of practice entries required in both last week and this week (IST) to qualify for the Most Improved board.
-  - `leaderboard_names`: `'first_name_initial'` (e.g. `"Aarav S."`) or `'student_code'` (e.g. `"STU101"`).
+  - `leaderboard_names`: `'first_name_initial'` (e.g. `"Aarav S."`) or `'student_code'` (e.g. `"STU501"`).
 - **Who Reads**: Admins read/edit directly via `competition_settings`; students and admins read parsed values via `public.competition_rules()`.
 - **Who Writes**: Administrators only (`public.is_admin() = true`), saving each setting via `UPDATE public.competition_settings SET value = ... WHERE key = ...`.
 
@@ -371,7 +371,7 @@ Tracks the per-student sync state for the readable Google Sheets score-sheet mir
 - `student_id` (`uuid`, primary key, references `profiles(id)`): Active student ID.
 - `fingerprint` (`text`, nullable): Hash returned by `mirror_fingerprints()` at the time the student's tab was last built. Set to `NULL` by `POST /api/backup` `{ action: 'rebuild_mirror' }` to force a full rebuild.
 - `sheet_id` (`integer`, nullable): Google Sheets internal numeric `sheetId` for this student's tab (used to rename the tab in place if the student's name or code changes).
-- `tab_name` (`text`, nullable): Current tab title in the mirror spreadsheet (e.g. `Riya (riya)`).
+- `tab_name` (`text`, nullable): Current tab title in the mirror spreadsheet (e.g. `Asha (asha)`).
 - `last_built_at` (`timestamptz`, nullable): Timestamp when the tab was last successfully written.
 - `last_error` (`text`, nullable): Short sanitized error message if the last build for this student failed (`NULL` when healthy).
 - **Access Control**: Admins can `SELECT`; only the `service_role` writes.

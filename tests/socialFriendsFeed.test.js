@@ -128,7 +128,7 @@ const BASE = `
     ('${P.HEAD_B}', 'HEADB', 'Head Baran', 'student', NULL),
     ('${P.TCH_B}', 'TCHB', 'Teacher Baran', 'teacher', 'Teacher'),
     ('${P.TCH_B2}', 'TCHB2', 'Other Teacher', 'teacher', 'Teacher'),
-    ('${P.B1}', 'STUB1', 'Riya Shah', 'student', 'Level 1'),
+    ('${P.B1}', 'STUB1', 'Rhea Shah', 'student', 'Level 1'),
     ('${P.B2}', 'STUB2', 'Aarav Mehta', 'student', 'Level 1'),
     ('${P.B3}', 'STUB3', 'Neha Rao', 'student', 'Level 2'),
     ('${P.B4}', 'STUB4', 'Kabir Jain', 'student', 'Level 1'),
@@ -397,7 +397,7 @@ describe('social: class feed', () => {
     const kota = await rpc(db, P.K1, 'social_feed', ['centre', null, 20], [null, 'bigint', 'integer']);
     assert.equal(kota.items.length, 2);
     assert.ok(kota.items.some((i) => i.kind === 'batch_goal'));
-    assert.ok(!JSON.stringify(kota).includes('Riya') && !JSON.stringify(kota).includes(P.B1));
+    assert.ok(!JSON.stringify(kota).includes('Rhea') && !JSON.stringify(kota).includes(P.B1));
     // Staff of the other centre see none of Baran's items either.
     const q = await rpc(db, P.HEAD_K, 'social_mod_queue', [null]);
     assert.ok(q.feed.every((i) => i.student_id === null || i.student_id === P.K1));

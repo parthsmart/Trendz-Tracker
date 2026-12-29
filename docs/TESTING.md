@@ -8,7 +8,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### In Interactive Demo Mode (Default):
 - **Admin Account**: ID `ADMIN01`
-- **Student Account A**: ID `STU101` (Aarav Sharma, Level 3)
+- **Student Account A**: ID `STU501` (Aarav Sharma, Level 3)
 - **Student Account B**: ID `STU102` (Diya Patel, Level 2)
 - **Inactive Student Account**: ID `STU104` (Ananya Iyer)
 
@@ -26,7 +26,7 @@ Passwords are never written in this file, because the repository is public. In D
 - **Objective**: Verify students can sign in using only their assigned Student ID and password without an email address.
 - **Steps**:
   1. Open `/index.html` in your browser.
-  2. In the **Student ID or Admin ID** field, type: `STU101`.
+  2. In the **Student ID or Admin ID** field, type: `STU501`.
   3. In the **Password** field, type the password of that test account.
   4. Click **Sign In**.
 - **Expected Result**:
@@ -35,7 +35,7 @@ Passwords are never written in this file, because the repository is public. In D
   - The browser redirects to `/pages/student.html`.
   - The Student Portal displays:
     - Name: `Aarav Sharma`
-    - Student Code: `STU101`
+    - Student Code: `STU501`
     - Level: `Level 3`
     - Status: `Active`
 
@@ -44,7 +44,7 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 2: Cross-Student Data Isolation (Critical Security Test)
 - **Objective**: Confirm that an authenticated student can **never** read, query, or view another student's profile or scores.
 - **Steps**:
-  1. Log in as Student `STU101` (Aarav Sharma).
+  1. Log in as Student `STU501` (Aarav Sharma).
   2. Open the browser Developer Tools Console (`F12` or `Ctrl+Shift+I` / `Cmd+Option+I`).
   3. Execute this direct database query in the console:
      ```javascript
@@ -55,14 +55,14 @@ Passwords are never written in this file, because the repository is public. In D
 - **Expected Result**:
   - In Live Supabase mode: `data` contains **only 1 row** (Aarav Sharma's own profile). All other student profiles (Diya Patel, Kabir Verma, etc.) are filtered out by PostgreSQL Row Level Security.
   - In Demo Mode: The student dashboard only accesses `DemoDB.getDemoAuth()`.
-  - **Pass Criteria**: `STU101` cannot retrieve `STU102`'s profile or scores under any circumstances.
+  - **Pass Criteria**: `STU501` cannot retrieve `STU102`'s profile or scores under any circumstances.
 
 ---
 
 ### Test Case 3: Student Attempting to Access Admin Pages
 - **Objective**: Verify that students cannot open admin pages (`/pages/admin.html` or `/pages/categories.html`) by typing URLs directly.
 - **Steps**:
-  1. While logged in as `STU101`, manually type `http://localhost:3000/pages/admin.html` in the browser address bar and press Enter.
+  1. While logged in as `STU501`, manually type `http://localhost:3000/pages/admin.html` in the browser address bar and press Enter.
   2. Attempt the same for `http://localhost:3000/pages/categories.html`.
 - **Expected Result**:
   - `guard.js` immediately detects that the active user has `role: 'student'`.
@@ -119,7 +119,7 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 7: Admin Password Reset Functionality
 - **Objective**: Verify that an instructor can reset a student's temporary password.
 - **Steps**:
-  1. On the Admin Dashboard, find student `STU101`.
+  1. On the Admin Dashboard, find student `STU501`.
   2. Click the **Reset Pwd** button in that row.
   3. In the modal, click **Generate Random** to create a new password.
   4. Click **Update Password**.
@@ -146,7 +146,7 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 9: Student Round Scores Entry & Category Listing
 - **Objective**: Verify that students can select an active round, view the 24 categories in order, enter numbers, and view the progress indicator.
 - **Steps**:
-  1. Log in as a student (`STU101`).
+  1. Log in as a student (`STU501`).
   2. On the student home page, click **Enter Round Scores** (or navigate to `/pages/round-scores.html`).
   3. Verify the round dropdown displays rounds (e.g. `"Round 244 - 3 Oct 2026"`), defaulting to the newest.
   4. Verify all 24 active categories are listed in competition sort order (`ADD`, `SUB`, `MIX`, ..., `Surprise Task`).
@@ -259,7 +259,7 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 17: Phase 3 Student Dashboard Top Cards (Greeting, Streak & Milestones, Today's To-Do)
 - **Objective**: Verify that the student portal displays authoritative IST date, current/best streak, shields, milestones, and today's to-do checklist.
 - **Steps**:
-  1. Log in as Student `STU101`.
+  1. Log in as Student `STU501`.
   2. Navigate to `/pages/student.html`.
   3. Verify the Indian Standard Time date in the header matches today's IST date (`today_ist()`).
   4. Inspect the **Practice Streak** card:
@@ -368,7 +368,7 @@ Passwords are never written in this file, because the repository is public. In D
   5. Verify an error toast appears: `"URL must start with http:// or https://"`.
   6. Enter a valid URL: `https://trendzabacus.com/rules-2026.pdf`, title `World Championship Guide`, topic `Rules & Scoring`.
   7. Click **Save Resource**.
-  8. Log in as Student `STU101` and view `/pages/student.html`.
+  8. Log in as Student `STU501` and view `/pages/student.html`.
 - **Expected Result**:
   - Malformed and non-HTTP protocols are blocked client-side and database-side.
   - The newly created resource appears under the `Rules & Scoring` topic on the student portal.
@@ -418,7 +418,7 @@ Passwords are never written in this file, because the repository is public. In D
   - Expected Result:
     - `isDemoMode()` evaluates to `true`.
     - Prominent `"DEMO MODE — data is fake"` banner is rendered.
-    - Quick test credentials (`STU101`, `ADMIN01`) are available for local evaluation.
+    - Quick test credentials (`STU501`, `ADMIN01`) are available for local evaluation.
 
 ---
 
@@ -490,14 +490,14 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 27: Admin Review, Verification, Flagging, Correction & Audit History (Phase 4a)
 - **Objective**: Verify that `/pages/review.html` correctly displays paginated student practice entries, enforces default unverified filtering, executes atomic verification/flagging/corrections through PostgreSQL RPCs, renders change history in the audit drawer, supports bulk verification up to 200 rows, and allows deep linking from the student detail page.
 - **Test 27.1: Navigation & Admin Route Guard**:
-  - Log in as Student `STU101`. Navigate to `/pages/review.html`.
+  - Log in as Student `STU501`. Navigate to `/pages/review.html`.
   - Expected Result: Guard intercepts the attempt and immediately redirects to `/pages/student.html`.
   - Log in as Admin `ADMIN01`. Click **Review** in the top navigation bar.
   - Expected Result: Nav bar shows exact required order (`Overview`, `Review` [active], `Students`, `Attendance`, `Daily To-Do`, `Resources`, `Categories`, `Rounds`). Page loads with default filter `Unverified`.
 - **Test 27.2: Server-Side Paginated Entry List & Filtering**:
   - Verify table displays 50 entries per page, newest first.
   - Check that each row displays: Student name & code, Category name & section, Round number / drill label, Score (correct/total) with wrong count badge colored by `js/scoreColors.js`, Time (mm:ss), Entry date in IST, Saved timestamp in IST, and Status chips (`🔒 Verified`, `✏️ Corrected`, `⚠️ Flagged`, or `Unverified`).
-  - Search by student name (e.g. "Aarav") or ID ("STU101"): table updates immediately.
+  - Search by student name (e.g. "Aarav") or ID ("STU501"): table updates immediately.
   - Filter by Section (e.g. "Basics Speed Drills"): category dropdown repopulates with matching categories only.
   - Filter by Status: switch between `Unverified`, `Verified`, `Flagged`, and `Corrected`.
 - **Test 27.3: Single Verification and Unverification**:
@@ -547,7 +547,7 @@ Passwords are never written in this file, because the repository is public. In D
 ### Test Case 28: Student-Side Locks & Notices, Dashboard Markers & Attendance Card (Phase 4a)
 - **Objective**: Verify that students see lock icons on verified entries, "Corrected by teacher" on corrected entries, active coach notes on flagged entries, cell markers on the dashboard matrix, and the attendance summary card.
 - **Test 28.1: Round Scores Screen (`/pages/round-scores.html`)**:
-  - Log in as Student `STU101`. Navigate to `/pages/round-scores.html`. Select Round 244.
+  - Log in as Student `STU501`. Navigate to `/pages/round-scores.html`. Select Round 244.
   - For a verified category:
     - Input fields for correct, total, time, and note are `disabled` / `readonly`.
     - Status badge shows `🔒 Verified`.
@@ -682,7 +682,7 @@ Passwords are never written in this file, because the repository is public. In D
 - **Part B — Browser Preview UI (`/pages/import.html`)**:
   1. Log in as Admin (`ADMIN01`) and click **Setup ▾ → Import** (`/pages/import.html`).
   2. Verify the privacy notice reads: `"The file is read in your browser and is not uploaded."`
-  3. Search for a student by name or ID (`STU101`) in Step 1 and select them.
+  3. Search for a student by name or ID (`STU501`) in Step 1 and select them.
   4. Select a `.csv` file (or click **Load Sample 2-Block CSV** in Demo Mode).
   5. Verify Step 2 displays:
      - **Needs Attention** panel at the top listing the Block 2 Round 1 `Final Score` mismatch (`Sheet: 250, Sum of correct: 255, Diff: +5`), the stray value `"94/231"` at `O10`, the unreadable time `"75"` at `E5`, the unmatched category `"Currency"` at `B7`, and the ignored `Round0` at `C2`.
@@ -699,7 +699,7 @@ Passwords are never written in this file, because the repository is public. In D
   2. **Expected Result**: All unit tests in both files pass (`0 fail`).
 - **Part B — Browser Preview UI (`/pages/import.html`)**:
   1. Log in as Admin (`ADMIN01`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
-  2. Select student **Aarav Sharma (`STU101`)** in Step 1 and click **Load Sample 2-Block CSV** (or select a 2-block `.csv` file).
+  2. Select student **Aarav Sharma (`STU501`)** in Step 1 and click **Load Sample 2-Block CSV** (or select a 2-block `.csv` file).
   3. **Simulator per Block**:
      - Verify Block 1 pre-selects **Old simulator (Suggested)** (because it contains `Currency`), shows `Round Range: Rounds 1–2 (2 rounds)` and `Date Range: 17 Aug 2026 – 21 Aug 2026`, and displays `Suggestion (Unconfirmed): Old simulator`.
      - Verify Block 2 pre-selects **New simulator (Suggested)** (because it contains `HCF and LCM` and `Approximation`), shows `File Label Hint: "NEW SIMULATOR" (H1)`, `Round Range: Rounds 1–3 (3 rounds)`, and `Date Range: 18 Aug 2026 – 20 Aug 2026`.
@@ -734,7 +734,7 @@ Passwords are never written in this file, because the repository is public. In D
   1. Log in as Admin (`ADMIN01`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
   2. **Spacing & Unified Student Picker**:
      - Verify there is normal vertical spacing (`24px`) between the top navigation bar and the first card so the card is not cut off.
-     - Click the unified **Student** control (`#import-student-picker-trigger`): verify a single searchable dropdown opens with a search input and student rows, and selecting **Aarav Sharma (`STU101`)** clearly displays their name, code badge (`STU101`), and level in the trigger button.
+     - Click the unified **Student** control (`#import-student-picker-trigger`): verify a single searchable dropdown opens with a search input and student rows, and selecting **Aarav Sharma (`STU501`)** clearly displays their name, code badge (`STU501`), and level in the trigger button.
   3. **Load Sample CSV & Inspect Needs Attention**:
      - Click **Load Sample 2-Block CSV** (or select your `.csv` sheet).
      - In the **Needs Attention** card:
@@ -763,7 +763,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 36: Student Dashboard Leaderboard Card (`/pages/student.html`)
 - **Action**:
-  1. Log in as a Student (`STU101`).
+  1. Log in as a Student (`STU501`).
   2. On `/pages/student.html`, locate the **Leaderboard** card next to the Weekly Tests card.
 - **Expected Result**:
   - The card displays the student's rank and points for **This Week** from the `points` board (e.g. `#1` and `215 points`), or `"Not on the board yet"` if the student has no points this week.
@@ -772,7 +772,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 37: Student Leaderboard Page (`/pages/leaderboard.html`)
 - **Action**:
-  1. Logged in as a Student (`STU101`), click **Leaderboard** in the top navigation bar (or **Full leaderboard →** on the dashboard card).
+  1. Logged in as a Student (`STU501`), click **Leaderboard** in the top navigation bar (or **Full leaderboard →** on the dashboard card).
   2. Inspect the **"How it works"** box and switch between the 4 board tabs: **Points**, **Streak**, **Practice days**, and **Most improved**.
   3. On **Points** and **Practice days**, switch between **This week**, **This month**, and **All time**.
   4. Switch to **Streak** and **Most improved**.
@@ -802,7 +802,7 @@ Passwords are never written in this file, because the repository is public. In D
   4. Try entering a negative or non-numeric value in a numeric field and click **Save**, then enter a valid number (e.g. `6` for Weekly test multiplier) and click **Save**.
 - **Expected Result**:
   - Invalid/empty numbers are blocked with a friendly inline validation message before calling the database.
-  - The **Sample Student Preview** immediately updates between `"Aarav S."` and `"STU101"`.
+  - The **Sample Student Preview** immediately updates between `"Aarav S."` and `"STU501"`.
   - Clicking **Save** updates `public.competition_settings` for that key, shows an inline `"✓ Saved"` status + toast, and updates the live `"How it works"` summary on `/pages/leaderboard.html`.
   - Attempting to visit `/pages/competition.html` while logged in as a Student redirects away immediately via the admin-only guard.
 
@@ -810,7 +810,7 @@ Passwords are never written in this file, because the repository is public. In D
 - **Action**:
   1. Logged in as Admin (`ADMIN01`), navigate to **Students** (`/pages/students.html`).
   2. Locate the **Show on leaderboards** column and hover over the `ⓘ` tooltip icon in the column header.
-  3. Click the toggle button (`✓ Shown` / `Hidden`) for `STU101` (`Aarav Sharma`).
+  3. Click the toggle button (`✓ Shown` / `Hidden`) for `STU501` (`Aarav Sharma`).
   4. Navigate to `/pages/leaderboard.html` and check the boards.
 - **Expected Result**:
   - The header tooltip explains: *"Hidden students do not appear on any leaderboard."*
@@ -865,7 +865,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 44: Elements Catalog & Timed Worksheet Flow (`/pages/elements.html`, `/pages/element-drill.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `pass123`) and click **Elements** in the top navigation bar (or click **Open Elements →** on the student dashboard Elements card, or click **Start →** on a daily to-do task in section `'elements'`).
+  1. Log in as a Student (`STU501`) and click **Elements** in the top navigation bar (or click **Open Elements →** on the student dashboard Elements card, or click **Start →** on a daily to-do task in section `'elements'`).
   2. Inspect the 5 drill groups (*Codes*, *Squares and cubes*, *Division*, *Time*, *Other*) and verify that **Modulo Calculation** displays **Coming soon** and its button is disabled.
   3. Click **Start →** on **Day Codes** (or any enabled drill) to open `/pages/element-drill.html?drill=day_codes`.
   4. On the intro screen, verify the title, question count, time limit, and answer-format hint, then click **Start**.
@@ -878,7 +878,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 45: Phase 7b Flash Anzan One-Question-Per-Try Flow (`/pages/flash.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `pass123`) and open **Flash Anzan** (`/pages/flash.html`).
+  1. Log in as a Student (`STU501`) and open **Flash Anzan** (`/pages/flash.html`).
   2. Verify there are no preset buttons and no "questions per set" input. Test the **Numbers in the Question** control (`2` to `1000`) using `−`, `+`, `-10`, `+10`, `-100`, `+100`, and direct typing (e.g., type `1` or `1500` and blur to see it clamp silently to `2` or `1000`).
   3. Set **Numbers** to `400` and **Speed** to `1.0 s` (expected duration > 5 minutes) and click **Start Try →**. Confirm that the inline confirmation prompt (`"This will take about 7 minutes. Start?"`) appears before starting. Click **Cancel**, then set **Numbers** to `5` and **Speed** to `0.5 s` and click **Start Try →**.
   4. While the numbers are flashing, switch to another browser tab and switch back. Verify the try is immediately cancelled with the banner: *"You left the page, so this try was cancelled. Start again when you are ready."*
@@ -910,7 +910,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 47: End-to-End Online Basics Practice Flow & `"Recorded by the site"` Provenance (`/pages/basics.html`, `/pages/basics-practice.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `pass123`) and navigate to **Basics** (`/pages/basics.html`) or inspect the **Today's To-Do** card on `/pages/student.html`.
+  1. Log in as a Student (`STU501`) and navigate to **Basics** (`/pages/basics.html`) or inspect the **Today's To-Do** card on `/pages/student.html`.
   2. Click **Practice online** for `1d4r` (or `2d2r`) to open `/pages/basics-practice.html?cat=<category_id>`.
   3. On the Setup screen, switch between `5`, `10`, and `20` questions and verify the student's level target and Personal Best update. Select `5 Questions` and click **Start Practice**.
   4. Solve questions one at a time using `Enter` / **Next →** and **Skip** (verifying that skipped questions are revisited before finishing and that no Back button is shown).
@@ -936,7 +936,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 49: Elements Worksheet `+` / `-` Navigation, Prime Factor `*` Entry, Active-Question Highlight Toggle & Touch Buttons (`/pages/element-drill.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `pass123`), open **Elements** (`/pages/elements.html`), choose any drill (e.g. **Day Codes** or **Squares 11 to 50**), and click **Start Worksheet →**.
+  1. Log in as a Student (`STU501`), open **Elements** (`/pages/elements.html`), choose any drill (e.g. **Day Codes** or **Squares 11 to 50**), and click **Start Worksheet →**.
   2. Verify the one-line hint directly under the timer reads: `"Numpad: + next question, - previous question"`.
   3. With Question 1 focused, type a digit and press `+` (both on the numpad and on the main keyboard). Verify that no `+` character is inserted into Question 1 and focus moves to Question 2.
   4. Press `-` (on the numpad or main keyboard). Verify that no `-` character is inserted and focus moves back to Question 1. Press `-` again on Question 1 and verify focus stays on Question 1 (no wrap-around). Navigate to the last question and press `+` to verify focus stops at the last question (no wrap-around).
@@ -966,7 +966,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 51: End-to-End Memoriad Competition Practice Flow (`/pages/memoriad.html`, `/pages/memoriad-play.html`)
 - **Action**:
-  1. Log in as a Student (`STU101`) on a laptop or desktop screen ($\ge 1000\text{ px}$ wide) and click **Memoriad** in the top navigation bar (or **Open Memoriad →** on the Student Home **Memoriad Practice** card).
+  1. Log in as a Student (`STU501`) on a laptop or desktop screen ($\ge 1000\text{ px}$ wide) and click **Memoriad** in the top navigation bar (or **Open Memoriad →** on the Student Home **Memoriad Practice** card).
   2. On `/pages/memoriad.html`, verify the 4 module cards: **Mental Calendar Dates** (available), **Mental Additions** (available), **Mental Multiplications** (`Coming soon`, disabled), and **Mental Square Roots** (`Coming soon`, disabled), along with Personal Best and Last 5 Tries (India time).
   3. Click **Start Mental Calendar Dates →** (`/pages/memoriad-play.html?module=calendar`):
      - Change **Day abbreviation style**, **Leftmost day button**, **Day that key `0` stands for** (observe the live `0 → ..., 7 → ...` preview), **Question date format**, **Number of dates** (`25`), and **Concentration countdown** (`3` seconds). Click **Start Competition Stage →**.
@@ -1052,7 +1052,7 @@ Passwords are never written in this file, because the repository is public. In D
       - Log in as Admin and open **Setup ▾ → Daily To-Do** (`/pages/todos.html`).
       - Click **+ Add Task**, switch **Section Track** across `Round`, `Basics`, `Elements`, `Memoriad`, and `Flash Anzan`, and verify the second dropdown updates its label and options (`active round categories`, `active basics categories`, `enabled Elements drills`, `4 Memoriad modules`, and disabled `"Any Flash Anzan round"` for Flash Anzan).
       - Save tasks with and without a specific category/drill/module and verify the success toast displays `"Task added successfully"` (not `"error"`) and the table displays either the specific category/drill/module title or *"Any activity in <Section>"* (never *"Unknown Category"*).
-      - Log in as Student (`STU101`), inspect the **Today's To-Do** card on `/pages/student.html`, and verify each **Start →** button links to the exact target page computed by `taskLink`.
+      - Log in as Student (`STU501`), inspect the **Today's To-Do** card on `/pages/student.html`, and verify each **Start →** button links to the exact target page computed by `taskLink`.
 
 ---
 
@@ -1135,7 +1135,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 57: End-to-End Elements Staged Square & Cube Drills, History & To-Do Verification (`/pages/elements.html`, `/pages/element-drill.html`, `/pages/todos.html`)
 - **Action**:
-  1. Log in as a Student (`STU101`) and open **Elements** (`/pages/elements.html`).
+  1. Log in as a Student (`STU501`) and open **Elements** (`/pages/elements.html`).
   2. Locate the **Squares and cubes** section and verify the **Squares** and **Cubes** sub-headings.
   3. Confirm the 10 new drills appear with their exact titles, question counts, and time limits (`Square - Stage 1 (1-25)` through `Square - Combined (1-100)` and `Cube - Stage 1 (1-25)` through `Cube - Combined (1-100)`), and confirm the 4 old drills (`Square (11-50)`, `Square (51-100)`, `Cube (11-50)`, `Cube (51-100)`) are no longer in the catalog.
   4. Start **Square - Stage 1 (1-25)** (`/pages/element-drill.html?drill=squares_stage_1`), verify all 25 numbers from `1` to `25` appear once in random order, type answers (e.g. `25 -> 625`), and submit.
@@ -1163,7 +1163,7 @@ Passwords are never written in this file, because the repository is public. In D
   2. Click **+ Add Target Rule** (or **Edit** on an existing rule for `1d4r`):
      - Enter **Minimum Accuracy (%)**: `90`, **Minimum questions per minute**: `40`, **Maximum Time (mm:ss)**: `2:00`, and click **Save Rule**.
      - Verify the rule row displays: `"Accuracy at least 90%, at least 40 questions per minute in timed rounds, time at most 2:00 in fixed sets"`.
-  3. Log in as Student (`STU101`) and open **Basics → Practice online** (`/pages/basics-practice.html`).
+  3. Log in as Student (`STU501`) and open **Basics → Practice online** (`/pages/basics-practice.html`).
   4. On the **Setup** card:
      - Verify the 4 time mode buttons appear (`30 seconds`, `1 minute` [default], `2 minutes`, `5 minutes`) and there is no `Unlimited (stopwatch)` button (removed 2026-12-26).
      - Verify the student's target benchmark and personal best for the selected category in timed rounds are displayed.
@@ -1254,7 +1254,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 67: Student Leaderboard Daily To-Do Tab, Scope Switch & Dashboard Link (`/pages/student.html`, `/pages/leaderboard.html`)
 - **Action**:
-  1. Log in as a student (`STU101`) and open `/pages/student.html`:
+  1. Log in as a student (`STU501`) and open `/pages/student.html`:
      - Locate the **Leaderboard** card: verify it still shows the student's own level top 3 and includes a **"See global"** link.
   2. Click **"See global"** (or open `/pages/leaderboard.html` and use the top scope segmented control):
      - Verify the two-option scope switch at the top shows **`"<student's level> (your level only)"`** (or **`"Your group (your level only)"`** if unassigned) and **`"Global (all trainees)"`**.
@@ -1302,7 +1302,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 72: Student Home Available Test Banner & Student Online Weekly Test Player (`/pages/student.html`, `/pages/weekly-test.html`)
 - **Action**:
-  1. Log in as a student (`STU101` / `pass123`) and open `/pages/student.html`:
+  1. Log in as a student (`STU501`) and open `/pages/student.html`:
      - Verify that when an online test is open (`state = 'open'`) with at least one unattempted section, a highlighted **Weekly Test Available Now** card appears above **Today's To-Do** showing `"Weekly test available now: <title>"`, `"<done> of <total> sections done"`, and an **"Open test"** button.
   2. Click **"Open test"** (or **Weekly Test** in the top navigation bar to open `/pages/weekly-test.html`):
      - Verify tests are grouped into **Available now**, **Upcoming**, and **Past**, with offline tests showing *"Offline test (on paper)"* (and read-only teacher scores once entered).
@@ -1326,7 +1326,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 74: Student Notification Bell Badge, Home Reminder Strip & Notifications Page (`/pages/student.html`, `/pages/notifications.html`)
 - **Action**:
-  1. Log in as a student (`STU101` / `pass123`) and open `/pages/student.html`.
+  1. Log in as a student (`STU501`) and open `/pages/student.html`.
   2. Inspect the top navigation bar:
      - Verify the **Notifications** bell link is visible and displays a numeric badge (`1`–`9` or `9+`) when `my_notifications()` returns items, or hides the badge when `0`.
      - Verify the count is cached in `sessionStorage` for 60 seconds (`tt_student_notifications_cache_v1`) so navigating across student pages does not re-fetch on every click.
@@ -1387,7 +1387,7 @@ Passwords are never written in this file, because the repository is public. In D
 
 ### Test Case 79: Student To-Do Card Flash Summary & Flash Anzan Live Task Banner (`/pages/student.html`, `/pages/flash.html`)
 - **Action**:
-  1. Log in as a student (`STU101` / `pass123`) and open **Home** (`/pages/student.html`).
+  1. Log in as a student (`STU501`) and open **Home** (`/pages/student.html`).
   2. In **Today's Plan (To-Do List)**, locate the **Flash Anzan** task:
      - Verify the summary (e.g. `"1 digit, 50 numbers, 0.5 s, add only"`) is displayed directly under the task title.
   3. Click **Practice online** on that Flash Anzan task:
@@ -1589,7 +1589,7 @@ Open browser DevTools (`F12`), toggle the Device Toolbar (`Ctrl+Shift+M` / `Cmd+
 
 ### Manual Browser Verification
 1. **Student Weekly Test Page (`/pages/weekly-test.html`)**:
-   - Sign in as a student (`AB001` / `pass123`) and open **Weekly Test**.
+   - Sign in as a student (`AB001`) and open **Weekly Test**.
    - On an open online test, verify that **Basics**, **Flash Anzan**, **Elements**, and **Memoriad** sections all show **Start** (no *"Available soon"* button).
    - Click **Start** on a section and confirm the modal warns: *"You can take this section only once. If you leave the page, the section ends."* with **Cancel** and **Start now**.
 2. **Elements Section Runner (`/pages/element-drill.html?test=<id>&section=<id>`)**:
@@ -1648,7 +1648,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 
 ## Achievement sharing (migration 62)
 - `node --test tests/achievementSharing.test.js`: migration 62 on PGlite (alerts per badge / level-up / award, who sees what, seen and cheer, share info, owner_only start, rollback) plus the share card and alert helpers.
-- Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 for the Achievements card on Home.
+- Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU501 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 for the Achievements card on Home.
 
 ### Fast reads and home bundle (migrations 74 and 75)
 - `tests/fastReads.test.js`: new `streak_calc` against the old one for 80 made-up students on 4 days; awards settle once a day; the rollback restores every replaced function.

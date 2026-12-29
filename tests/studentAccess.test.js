@@ -456,7 +456,7 @@ describe('Student Access — Client-side Navigation & View Models', () => {
   });
 
   it('fetchStudentEffectiveAccess rejects missing or invalid Supabase client when demo mode is not explicitly enabled', async () => {
-    const studentId = 'test-stu-101';
+    const studentId = 'test-stu-501';
 
     // 1. Missing supabase client with isDemo: false (or omitted)
     const resNoClient = await fetchStudentEffectiveAccess(studentId, { supabase: null, isDemo: false });

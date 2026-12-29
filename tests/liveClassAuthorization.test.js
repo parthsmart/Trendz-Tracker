@@ -99,8 +99,8 @@ test('2. Privacy & Schema compliance: formatWebinarParticipant fulfills Webinar.
   assert.equal(p1.phone, '+910000000000'); // Standard compliant dummy phone
 
   // Single word name fallback
-  const p2 = formatWebinarParticipant('Riya', '', 'stu-2');
-  assert.equal(p2.firstName, 'Riya');
+  const p2 = formatWebinarParticipant('Rhea', '', 'stu-2');
+  assert.equal(p2.firstName, 'Rhea');
   assert.equal(p2.lastName, '.');
   assert.equal(p2.email, 'student_stu-2@trendz.local');
   assert.equal(p2.phone, '+910000000000');
