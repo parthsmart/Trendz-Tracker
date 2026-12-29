@@ -19,7 +19,9 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 These students also see **+ Add my own task** in My Day. They choose a type, an activity and how many times a day.
 - The task comes back every day until they press **Remove**. They can have up to 10.
 - It is marked "My own" and ticks by itself when matching practice is saved that day.
-- It is extra: the teacher's tasks stay, and own tasks **do not affect the streak**. Otherwise one easy own task could make a streak day.
+- It is extra: the teacher's tasks stay, and own tasks **do not affect the streak** on a day with teacher's tasks. Otherwise one easy own task could make a streak day.
+- On a day with no teacher's tasks, any practice counts for the streak, so the practice for an own task counts too. The task then says "Counts toward streak".
+- The number beside "My Day" counts the teacher's tasks and own tasks together. With neither, it says "No tasks today".
 - Only activities that are open in the student's [practice access](../basics/14-practice-access.md) are offered.
 - The switch is `own_tasks` (starts on for everyone).
 

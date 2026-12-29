@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { canChooseOwnTasks, ownTaskChoices, toMyDayTask } from '../js/ownTasks.js';
+import { myDayTexts } from '../js/studentHome.js';
 import { taskLink } from '../js/todoForm.js';
 
 const CATS = [
@@ -24,6 +25,23 @@ describe('own tasks', () => {
     assert.match(row.task_title, /2d2r/);
     assert.equal(row.task_id, undefined);
     assert.doesNotMatch(taskLink(row, CATS), /todo_task_id|task_id=/);
+  });
+
+  it('My Day counts own tasks and never says 0 of 0', () => {
+    const done = { done: true };
+    const open = { done: false };
+    const onlyOwn = myDayTexts([], [done]);
+    assert.equal(onlyOwn.count, '1 of 1 tasks done today');
+    assert.equal(onlyOwn.ownCounts, true, 'any practice counts on a day without set tasks');
+    assert.match(onlyOwn.rule, /any practice counts/);
+
+    const both = myDayTexts([done, open], [done]);
+    assert.equal(both.count, '2 of 3 tasks done today');
+    assert.equal(both.ownCounts, false);
+    assert.match(both.rule, /your teacher's tasks are done \(1 of 2 done\)/);
+
+    assert.equal(myDayTexts([], []).count, 'No tasks today');
+    assert.match(myDayTexts([open], []).rule, /all of today's tasks are done \(0 of 1 done\)/);
   });
 
   it('offers only what the student may practise', () => {

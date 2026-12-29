@@ -9,6 +9,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-29 (My Day: count and streak texts with own tasks)
+
+#### Summary
+- Parth's screenshot: a student with only an own task saw "0 of 0 tasks done today", and "Does not affect streak" next to "any practice counts". The chip now reads "Own tasks do not affect streak" (Parth's wording) on days with teacher's tasks.
+- `myDayTexts()` in `js/studentHome.js`: the heading counts teacher's and own tasks together ("No tasks today" when there are none). With no teacher's tasks an own task says "Counts toward streak", which is what the database already did.
+- The streak rule itself is unchanged. No migration. Tests: `tests/ownTasks.test.js`. Guides: student/student, teacher/todos.
+
 ### Session: 2026-12-29 (Live duels: answers register at once)
 
 #### Summary
