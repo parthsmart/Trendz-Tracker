@@ -72,6 +72,7 @@ These constraints are **hard, non-negotiable rules**. They govern all current an
 
 ### 8. Server-Authoritative Drill Grading & `activity_results` Write Protection
 - **Rule**: Browser JavaScript must **NEVER** generate live drill expected answers, grade Flash Anzan or Elements worksheet answers, calculate streaks/points, or write directly (`INSERT`, `UPDATE`, `DELETE`) to `public.activity_results` or `public.drill_sessions`.
+- **One exception (owner's approval, 2026-12-29)**: the live duel page works out the sum it is showing, only to show right or wrong at once (`liveQuestionAnswer()`). The database still marks every try, and only its marks count for score, rating and XP. The exception covers no other mode. See ADR-055.
 - **Enforcement**:
   - Students have `SELECT`-only Row Level Security access to their own rows in `public.activity_results` (`student_id = auth.uid()`).
   - `public.drill_sessions` is readable only by administrators and written exclusively by server-side RPCs (`flash_start`, `flash_submit`) or the service-role serverless endpoint (`/api/drill`).

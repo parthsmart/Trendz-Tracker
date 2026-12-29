@@ -6,10 +6,10 @@
  * live, then results with XP, rating change and rematch.
  * Teachers and admins: recent live duels, too-fast flags, and (admins) the switch.
  *
- * The server owns the clock and the score. The page never sees expected answers:
- * it knows only how many digits each answer has. When that many are typed the answer
- * goes to the live_duel_try RPC, which grades it (a right one opens the next question,
- * a wrong one keeps the same question and shuts the box for a second) and broadcasts
+ * The server owns the clock and the score, and never sends the answers. When the last
+ * digit is typed the page works the sum out itself, so the player sees right (next
+ * question) or wrong (same question) at once; the try goes to the live_duel_try RPC in
+ * the background, which marks it for the score and broadcasts
  * progress on the private Realtime channel duel:<id>. If the socket drops the page
  * falls back to polling live_duel_state. Reloading with ?duel=<id> resumes.
  */
@@ -40,7 +40,9 @@ import {
   LIVE_DUEL_RESYNC_MS,
   LIVE_DUEL_WRONG_WAIT_MS,
   answerRefusalMessage,
+  gradeLiveAnswer,
   liveAnswerReady,
+  liveQuestionAnswer,
   raceInputState,
   secondsLeft,
   timelineProgress,
@@ -81,8 +83,10 @@ const st = {
   offset: 0, // server clock minus local clock (ms)
   index: 0, // next question index to answer
   sending: Promise.resolve(),
-  checking: false, // an answer is with the server, or the wait after a wrong one
-  waiting: false, // only that wait: typing is fine, sending is not
+  queue: [], // tries the server has not marked yet: { index, value, right }
+  draining: false,
+  wrongHere: 0, // wrong tries on this question
+  locked: false, // the wait after a second wrong try: typing is fine, sending is not
   mine: 0,
   theirs: 0,
   tick: null,
@@ -342,8 +346,10 @@ async function enterDuel(id) {
   st.duel = state;
   if (fresh) {
     st.index = Number(state.me?.position) || 0;
-    st.checking = false;
-    st.waiting = false;
+    st.queue = [];
+    st.draining = false;
+    st.wrongHere = 0;
+    st.locked = false;
     $('ld-answer').value = '';
     $('ld-hint').textContent = '';
     st.mine = Number(state.me?.correct) || 0;
@@ -548,6 +554,7 @@ function renderLanes() {
 function moveTo(position) {
   if (position <= st.index) return;
   st.index = position;
+  st.wrongHere = 0;
   $('ld-answer').value = '';
   $('ld-hint').textContent = '';
   renderQuestion();
@@ -555,20 +562,39 @@ function moveTo(position) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Sends what is typed. The question changes only when the server says it is right. */
+/**
+ * Takes what is typed. The page works out the sum it is showing, so right or wrong is
+ * seen at once on any connection. The score is still the database's: every try goes to
+ * live_duel_try in the background, in order, and its word wins.
+ */
 function submitAnswer() {
   const input = $('ld-answer');
   const value = input.value.trim();
   const d = st.duel;
-  if (!d || !value || st.checking || input.disabled || !Array.isArray(d.questions) || st.index >= d.questions.length) return;
+  if (!d || !value || st.locked || input.disabled || !Array.isArray(d.questions) || st.index >= d.questions.length) return;
   const index = st.index;
-  st.checking = true;
-  st.sending = checkAnswer(d, index, value).then((retry) => {
+  const right = gradeLiveAnswer(value, liveQuestionAnswer(d.questions[index]));
+  st.queue.push({ index, value, right });
+  if (!st.draining) st.sending = sendQueue(d);
+  if (right) {
+    st.mine += 1;
+    renderLanes();
+    moveTo(index + 1);
+    flash(true);
+    return;
+  }
+  st.wrongHere += 1;
+  flash(false);
+  input.value = '';
+  $('ld-hint').textContent = `${value} is not right. Try again.`;
+  // One slip costs nothing on the screen; from the second wrong try the box waits, so guessing does not pay.
+  if (st.wrongHere < 2) return;
+  st.locked = true;
+  setTimeout(() => {
     if (st.duel?.id !== d.id) return;
-    st.checking = false;
-    st.waiting = false;
-    if (retry) sendWhenReady(); // retyped during the wait
-  });
+    st.locked = false;
+    sendWhenReady(); // retyped during the wait
+  }, LIVE_DUEL_WRONG_WAIT_MS);
 }
 
 /** The last digit sends the answer: nobody has to press Enter. */
@@ -576,58 +602,50 @@ function sendWhenReady() {
   if (liveAnswerReady($('ld-answer').value, st.duel?.digits?.[st.index])) submitAnswer();
 }
 
-const NOT_CHECKED = 'Not checked yet. Trying again…';
-
-/**
- * An answer that did not go through: never silent, and sent again after a second
- * (phone number pads have no Enter key). The server's word decides where we are, so an
- * answer that did arrive is not sent twice. One message, however often it fails.
- */
-async function sendAgain(message) {
-  if ($('ld-hint').textContent !== NOT_CHECKED) showToast('error', message);
-  $('ld-hint').textContent = NOT_CHECKED;
-  st.waiting = true;
-  await Promise.all([resyncState(), sleep(LIVE_DUEL_WRONG_WAIT_MS)]);
-  return true;
+/** Sends the waiting tries one at a time until none are left or the time is over. */
+async function sendQueue(d) {
+  st.draining = true;
+  let told = false;
+  const closed = Date.parse(d.end_at) + LIVE_DUEL_GRACE_SECONDS * 1000;
+  while (st.duel?.id === d.id && st.queue.length && serverNow() < closed) {
+    const item = st.queue[0];
+    // Never faster than the server allows.
+    const wait = Date.parse(d.start_at) + (item.index + 1) * LIVE_DUEL_MIN_MS_PER_ANSWER + 30 - serverNow();
+    if (wait > 0) await sleep(wait);
+    const { data, error } = await rpc('live_duel_try', { p_duel: d.id, p_index: item.index, p_answer: item.value });
+    if (st.duel?.id !== d.id) return;
+    if (data?.ok) {
+      st.queue.shift();
+      if (Boolean(data.correct) !== item.right) goBackTo(Number(data.position) || 0);
+      st.mine = (Number(data.my_correct) || 0) + st.queue.filter((q) => q.right).length;
+      renderLanes();
+    } else if (data?.code === 'OUT_OF_ORDER') {
+      const position = Number(data.position) || 0;
+      if (position > item.index) st.queue.shift(); // it did arrive; only the reply was lost
+      else goBackTo(position);
+    } else if (data?.code === 'WAIT' || data?.code === 'TOO_FAST') {
+      await sleep(250);
+    } else if (data) {
+      // The duel is over, or the server cannot take this answer at all.
+      st.queue = [];
+      const refusal = answerRefusalMessage(data.code);
+      if (refusal) showToast('error', refusal);
+      await resyncState();
+    } else {
+      // Never fail silently: say so once and keep trying.
+      if (!told) showToast('error', error || answerRefusalMessage(null));
+      told = true;
+      await sleep(1000);
+    }
+  }
+  if (st.duel?.id === d.id) st.draining = false;
 }
 
-/** Resolves to true after a wrong answer and its wait (or a lost answer), when the box may send again. */
-async function checkAnswer(d, index, value) {
-  const input = $('ld-answer');
-  // Never faster than the server allows.
-  const wait = Date.parse(d.start_at) + (index + 1) * LIVE_DUEL_MIN_MS_PER_ANSWER + 30 - serverNow();
-  if (wait > 0) await sleep(wait);
-  const { data, error } = await rpc('live_duel_try', { p_duel: d.id, p_index: index, p_answer: value });
-  if (st.duel?.id !== d.id) return false;
-  if (!data || error) {
-    return sendAgain(error || answerRefusalMessage(null));
-  }
-  if (!data.ok) {
-    const refusal = answerRefusalMessage(data.code);
-    if (data.code === 'TOO_FAST' || data.code === 'WAIT') return sendAgain(refusal);
-    if (refusal) {
-      showToast('error', refusal);
-      await resyncState();
-    } else if (data.code === 'OUT_OF_ORDER') {
-      moveTo(Number(data.position) || 0);
-    } else if (data.code === 'TIME_UP') {
-      input.disabled = true;
-    }
-    return false;
-  }
-  st.mine = Number(data.my_correct) || 0;
-  renderLanes();
-  if (data.correct) {
-    moveTo(Number(data.position) || index + 1);
-    flash(true);
-    return false;
-  }
-  flash(false);
-  input.value = '';
-  $('ld-hint').textContent = `${value} is not right. Try again.`;
-  st.waiting = true;
-  await sleep(LIVE_DUEL_WRONG_WAIT_MS);
-  return true;
+/** The server is behind the page (should not happen): take its word for the question. */
+function goBackTo(position) {
+  st.queue = [];
+  st.index = Math.min(position, st.index) - 1;
+  moveTo(st.index + 1);
 }
 
 function flash(ok) {
@@ -655,10 +673,6 @@ function setupRaceActions() {
     submitAnswer();
   });
   const input = $('ld-answer');
-  // While an answer is being checked, keys do nothing. (Disabling the box would close a phone's keyboard.)
-  input.addEventListener('beforeinput', (e) => {
-    if (st.checking && !st.waiting) e.preventDefault();
-  });
   input.addEventListener('input', sendWhenReady);
   $('ld-emotes').addEventListener('click', async (e) => {
     const mute = e.target.closest('[data-mute]');

@@ -69,6 +69,19 @@ export function gradeLiveAnswer(raw, expected) {
 }
 
 /**
+ * The answer to a question as the page shows it, worked out from its own numbers.
+ * Only for instant right / wrong on the screen; the database marks the score.
+ */
+export function liveQuestionAnswer(q) {
+  switch (q?.type) {
+    case 'add_sub': return q.rows.reduce((sum, n) => sum + n, 0);
+    case 'mul': return q.a * q.b;
+    case 'div': return q.dividend / q.divisor;
+    default: return null;
+  }
+}
+
+/**
  * True when enough digits are typed for the page to send the answer by itself.
  * `digits` is the length of the right answer (live_duel_state), never the answer.
  */
