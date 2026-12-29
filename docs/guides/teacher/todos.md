@@ -49,7 +49,7 @@ Decide what students should do **every day**. These tasks appear in My Day and d
 ## Good to know
 - To-do and [homework](homework.md) are different. To-do repeats every day and feeds the streak. Homework has a due date and never touches the streak.
 - Turning a task off keeps its history.
-- Graduate, Master and Grandmaster students can also add [their own tasks](../student/student.md). Those are not on this page and never touch the streak.
+- Graduate, Master and Grandmaster students can also add [their own tasks](../student/student.md). Those are not on this page. When you have set tasks for the day, only yours decide the streak.
 
 ---
 [All guides](../README.md)
