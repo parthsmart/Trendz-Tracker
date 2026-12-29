@@ -13,7 +13,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LIVE_DUEL_RESYNC_MS, LIVE_DUEL_WRONG_WAIT_MS, answerRefusalMessage, checkLiveAnswer, liveAnswerReady, raceInputState } from '../shared/liveDuel.js';
+import { buildLiveDuelQuestions } from '../api/_liveDuels.js';
+import { LIVE_DUEL_RESYNC_MS, LIVE_DUEL_WRONG_WAIT_MS, answerRefusalMessage, checkLiveAnswer, gradeLiveAnswer, liveAnswerReady, liveDuelMixName, liveQuestionAnswer, raceInputState } from '../shared/liveDuel.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const START = 1_000_000;
@@ -65,6 +66,16 @@ describe('answer refusals are shown', () => {
 });
 
 describe('answers send themselves', () => {
+  it('works out every question exactly like the server does', () => {
+    for (let tier = 1; tier <= 5; tier += 1) {
+      for (let seed = 1; seed <= 40; seed += 1) {
+        const { questions, expected } = buildLiveDuelQuestions(liveDuelMixName(tier), seed);
+        assert.deepEqual(questions.map(liveQuestionAnswer), expected);
+      }
+    }
+    assert.equal(gradeLiveAnswer('5', liveQuestionAnswer({ type: 'new kind' })), false);
+  });
+
   it('waits for the last digit', () => {
     assert.equal(liveAnswerReady('4', 2), false);
     assert.equal(liveAnswerReady('42', 2), true);

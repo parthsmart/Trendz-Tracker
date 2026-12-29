@@ -806,7 +806,7 @@ body.has-app-rail .lb-rest-note td { text-align: center; color: var(--text-muted
 @keyframes ld-right { 30% { border-color: #22C55E; background: #F0FDF4; } }
 @keyframes ld-wrong { 30% { border-color: #EF4444; background: #FEF2F2; transform: translateX(-4px); } 60% { transform: translateX(4px); } }
 .ld-form { display: flex; gap: 8px; justify-content: center; }
-.ld-hint { text-align: center; min-height: 1.5em; margin: 6px 0 0 !important; }
+#ld-hint { text-align: center; min-height: 1.5em; margin: 6px 0 0 !important; }
 .ld-answer { max-width: 220px; font-size: 24px; text-align: center; }
 .ld-emotes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
 .ld-emotes[hidden] { display: none; }
