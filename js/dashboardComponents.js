@@ -249,7 +249,7 @@ export function renderTodoList(todos = [], containerId = 'todo-list-container', 
 
   const todoSummary = summary(todos);
   if (countEl) {
-    countEl.textContent = todoSummary.text;
+    countEl.textContent = todoSummary.total > 0 ? todoSummary.text : 'No tasks today';
     if (todoSummary.total > 0 && todoSummary.done === todoSummary.total) {
       countEl.style.color = 'var(--color-score-perfect)';
     } else {

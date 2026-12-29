@@ -108,7 +108,7 @@ const MODAL_HTML = `
     <div class="modal-header">
       <div>
         <h3 class="modal-title" id="own-task-title">Add my own task</h3>
-        <p class="modal-subtitle">It comes back every day until you remove it. It does not affect your streak.</p>
+        <p class="modal-subtitle">It comes back every day until you remove it. On days with tasks from your teacher, only those count for your streak.</p>
       </div>
       <button type="button" class="modal-close" data-close-modal="${MODAL_ID}" aria-label="Close">&times;</button>
     </div>
