@@ -149,7 +149,7 @@ function todoEntries(todos = [], categories = []) {
   });
 }
 
-/** The student's own tasks (top levels, js/ownTasks.js), after the teacher's. */
+/** The student's own tasks (Grandmaster, js/ownTasks.js), after the teacher's. */
 function ownEntries(own = [], categories = []) {
   return todoEntries(own.map((t) => ({ ...toMyDayTask(t, categories), own_id: t.id })), categories).map((e) => ({
     ...e,
@@ -205,15 +205,18 @@ function todoActionsHtml(entry) {
 
 /**
  * The heading count and the streak texts of My Day. The heading counts the teacher's tasks
- * and the student's own; the streak looks at the teacher's only. With none from the
- * teacher, any practice counts, so an own task does too.
+ * and the student's own. A day counts for the streak when all the teacher's are done, or one
+ * of the student's own is (streak_day_counts, migration 84). With none from the teacher, any
+ * practice counts.
  */
 export function myDayTexts(todos = [], own = []) {
   const set = summary(todos);
   const all = summary([...todos, ...own]);
   let rule = 'No tasks today, so any practice counts.';
   if (set.total > 0) {
-    rule = `A day counts for your streak only when all of ${own.length ? "your teacher's" : "today's"} tasks are done (${set.done} of ${set.total} done).`;
+    rule = own.length
+      ? `A day counts for your streak when all of your teacher's tasks are done (${set.done} of ${set.total} done), or any one of your own.`
+      : `A day counts for your streak only when all of today's tasks are done (${set.done} of ${set.total} done).`;
   } else if (own.length) {
     rule = 'No tasks from your teacher today, so any practice counts for your streak.';
   }
@@ -221,11 +224,10 @@ export function myDayTexts(todos = [], own = []) {
     count: all.total > 0 ? all.text : 'No tasks today',
     allDone: all.total > 0 && all.done === all.total,
     rule,
-    ownCounts: set.total === 0,
   };
 }
 
-function detailHtml(entry, isNext, ownCounts = false) {
+function detailHtml(entry, isNext) {
   if (!entry) {
     return `<span class="kick done">All clear</span>
       <h3>No tasks for today</h3>
@@ -278,7 +280,7 @@ function detailHtml(entry, isNext, ownCounts = false) {
     <div class="md-facts">
       <span>Progress <b class="num">${escapeHtml(progressText(t.done_count, t.required_count))}</b></span>
       ${flash ? `<span><b>${escapeHtml(flash)}</b></span>` : ''}
-      <span>${isOwn && !ownCounts ? 'Own tasks do not affect <b>streak</b>' : 'Counts toward <b>streak</b>'}</span>
+      <span>Counts toward <b>streak</b></span>
     </div>
     <div class="md-acts">${todoActionsHtml(entry)}${isOwn ? '<button type="button" class="btn btn-ghost" data-remove-own>Remove</button>' : ''}</div>`;
 }
@@ -346,7 +348,7 @@ export function renderMyDay({ todos = [], categories = [], homework = [], own = 
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    body.innerHTML = detailHtml(entries[idx], idx === nextIdx, texts.ownCounts);
+    body.innerHTML = detailHtml(entries[idx], idx === nextIdx);
     body.querySelector('[data-remove-own]')?.addEventListener('click', (ev) => {
       ev.currentTarget.disabled = true;
       onRemoveOwn?.(entries[idx].task.own_id);

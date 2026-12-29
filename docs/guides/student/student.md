@@ -15,12 +15,14 @@ Streak and shields, today's to-do tasks and homework side by side (My Day), prac
 4. Practice tiles are drawn once at the start, then again when your [practice access](../basics/14-practice-access.md) is known, so a mode your teacher closed disappears.
 5. Special cards appear only at the right moment: a nudge when you have not practised for some days, and, if their switches are on, a calm night layout (10 pm to 5 am) and a "for parents" card on Sunday evening.
 
-## My own tasks (Graduate, Master and Grandmaster)
+## My own tasks (Grandmaster only)
 These students also see **+ Add my own task** in My Day. They choose a type, an activity and how many times a day.
 - The task comes back every day until they press **Remove**. They can have up to 10.
 - It is marked "My own" and ticks by itself when matching practice is saved that day.
-- It is extra: the teacher's tasks stay, and own tasks **do not affect the streak** on a day with teacher's tasks. Otherwise one easy own task could make a streak day.
-- On a day with no teacher's tasks, any practice counts for the streak, so the practice for an own task counts too. The task then says "Counts toward streak".
+- It is extra: the teacher's tasks stay.
+- **It counts for the streak.** The day counts when any one own task is finished, even if the teacher's tasks are not. An unfinished own task never breaks a day that counts anyway.
+- A finished task that is removed the same day still counts for that day. The practice must be saved on the day itself.
+- Graduate and Master students had own tasks until 29 December 2026. Theirs are kept but not shown, and come back if the student becomes Grandmaster.
 - The number beside "My Day" counts the teacher's tasks and own tasks together. With neither, it says "No tasks today".
 - Only activities that are open in the student's [practice access](../basics/14-practice-access.md) are offered.
 - The switch is `own_tasks` (starts on for everyone).
@@ -55,7 +57,7 @@ These students also see **+ Add my own task** in My Day. They choose a type, an 
 | `my_weekly_tests`, `get_eligible_live_classes_for_student` | Coming up |
 
 ## Good to know
-- With tasks set for today, the streak grows only when **all** of them are done. With no tasks, any practice counts. See [Streaks and to-dos](../basics/09-streaks-todos-shields.md).
+- With tasks set for today, the streak grows only when **all** of them are done, or, for Grandmaster students, when one own task is. With no tasks, any practice counts. See [Streaks and to-dos](../basics/09-streaks-todos-shields.md).
 - Pausing after 7 days without practice happens only while the owner's switch `auto_pause_idle` is on (default in the code: off). Graduate, Master and Grandmaster students are never paused. Staff can also turn it off for one student. A warning to practise shows in the last 3 days, but not to students who are never paused.
 - For developers: a new card with its own database function belongs in `student_home_bundle` and in the list in `js/homeBundle.js`.
 
