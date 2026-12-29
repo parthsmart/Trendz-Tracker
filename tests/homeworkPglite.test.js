@@ -5,7 +5,7 @@
  * Verifies:
  * 1. Staging isolation safety:
  *    - Rejects execution if app.target_environment latch is unset or mismatched.
- *    - Rejects execution if live Mumbai production data (STU101 / Riya) is present.
+ *    - Rejects execution if the staging test account is missing.
  * 2. SQL schema application & idempotency:
  *    - staging_homework_feature.sql and staging_practice_highest_records.sql apply cleanly and idempotently.
  * 3. Database RLS policies under authenticated roles:
@@ -81,6 +81,8 @@ describe('Homework & Highest Records PGlite Integration Suite', () => {
       END $$;
 
       CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
+      INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local'); -- staging proof
       CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID AS $$
         SELECT NULLIF(current_setting('app.current_user_id', true), '')::UUID;
       $$ LANGUAGE sql STABLE;
@@ -380,7 +382,7 @@ describe('Homework & Highest Records PGlite Integration Suite', () => {
     return db;
   };
 
-  it('1. Pre-flight checks: operator latch and production tripwire', async () => {
+  it('1. Pre-flight checks: operator latch and staging proof', async () => {
     const db = await setupBaseStagingDb();
     const hwSql = fs.readFileSync(path.join(ROOT_DIR, 'supabase', 'staging_homework_feature.sql'), 'utf8');
     const hwSqlWithoutLatch = hwSql.replace(/SET app\.target_environment[^;]+;/g, '');
@@ -393,19 +395,16 @@ describe('Homework & Highest Records PGlite Integration Suite', () => {
       `);
     }, /OPERATOR SAFETY HALT/);
 
-    // 1b. Fail when live Mumbai production student is present
+    // 1b. Fail when the staging test account is missing
     await db.exec('ROLLBACK;');
-    await db.exec(`
-      INSERT INTO public.profiles (id, student_code, full_name, role)
-      VALUES ('00000000-0000-0000-0000-000000000101', 'STU101', 'Riya Sen', 'student');
-    `);
+    await db.exec('DELETE FROM auth.users;');
 
     await assert.rejects(async () => {
       await db.exec(`
         SET app.target_environment = 'staging_xhgzbbkvwojwfbexvcmh';
         ${hwSqlWithoutLatch}
       `);
-    }, /SECONDARY SAFEGUARD TRIPWIRE/);
+    }, /NOT A STAGING DATABASE/);
   });
 
   it('2. Clean application and idempotency for homework and records packages', async () => {

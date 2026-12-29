@@ -18,7 +18,7 @@
 -- - verify_homework_completion only approves legitimate pending offline evidence,
 --   respects required_count, and rejects online homework bypasses.
 -- - Multi-source typed private message score linking with server ownership checks.
--- - Idempotent, wrapped in a single transaction with operator latch & tripwire safety.
+-- - Idempotent, wrapped in a single transaction with operator latch & staging proof.
 -- ==============================================================================
 
 -- Operator confirmation latch
@@ -27,7 +27,7 @@ SET app.target_environment = 'staging_xhgzbbkvwojwfbexvcmh';
 BEGIN;
 
 -- -----------------------------------------------------------------------------
--- 0. PRE-FLIGHT CHECKS: OPERATOR LATCH & PRODUCTION DATA TRIPWIRE
+-- 0. PRE-FLIGHT CHECKS: OPERATOR LATCH & STAGING PROOF
 -- -----------------------------------------------------------------------------
 DO $$
 DECLARE
@@ -40,15 +40,14 @@ BEGIN
       USING ERRCODE = '28000';
   END IF;
 
-  -- 0b. Secondary Safeguard: Production Data Tripwire
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'student_code'
-  ) AND EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE student_code IN ('STU101', 'STU-101') AND full_name ILIKE '%Riya%'
-  ) THEN
-    RAISE EXCEPTION 'SECONDARY SAFEGUARD TRIPWIRE: Live Mumbai production student data detected in public.profiles (STU101 / Riya)! Refusing execution on production database (kgzivhavpsvitwrscrrj).'
+  -- 0b. Staging Proof: runs only where the staging test account exists.
+  -- Fails closed: any database without it (production included) is refused.
+  IF to_regclass('auth.users') IS NULL THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: auth.users not found. Nothing was changed.'
+      USING ERRCODE = '55000';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'stg-adm@trendz.local') THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: test account stg-adm@trendz.local not found in auth.users. Nothing was changed. On staging (xhgzbbkvwojwfbexvcmh) only, create it in Authentication > Users. Never create it on production.'
       USING ERRCODE = '55000';
   END IF;
 END $$;

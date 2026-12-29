@@ -1080,3 +1080,10 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Kept**: rows of Graduate and Master students, hidden.
 - **Not chosen**: needing teacher's and own tasks both. More own tasks would then make the streak harder, so nobody would add any.
 - **Known cost**: one easy own task keeps a Grandmaster's streak.
+
+### ADR-057: Staging scripts need proof of staging, not a sign of production
+- **Date**: 2026-12-30
+- **Context**: the staging-only scripts looked for one real student to recognise the live database. When student IDs changed, the check stopped matching and nobody noticed. It also kept a child's name in a public repository.
+- **Choice**: a script runs only if `stg-adm@trendz.local` is in `auth.users`. Anything else is refused, so a forgotten or changed detail stops the script instead of letting it through.
+- **Limit**: PostgreSQL cannot tell which Supabase project it is in, so this relies on never creating that account on production. Still check the project in the dashboard first.
+- **Not chosen**: looking for the new ID format or a centre (the same weakness), or a marker table (one more thing to set up when the test account already exists for staging).

@@ -8,7 +8,7 @@
  *    "column weekly_test_attempts.tries_started does not exist".
  * 2. Pre-flight guardrails:
  *    - Fails if operator latch `app.target_environment` is unset or mismatched.
- *    - Fails if Mumbai production data tripwire (`STU101` / `Riya`) is triggered.
+ *    - Fails if the staging test account is missing.
  * 3. Migration application:
  *    - Applies `supabase/staging_weekly_test_contract_prerequisite.sql` cleanly.
  *    - Idempotency: re-applying the script a second time succeeds with zero errors.
@@ -61,6 +61,8 @@ async function createBaselineStagingDb() {
     DO $$ BEGIN CREATE ROLE service_role; EXCEPTION WHEN duplicate_object THEN END $$;
 
     CREATE SCHEMA IF NOT EXISTS auth;
+    CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
+    INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local'); -- staging proof
     CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
       SELECT NULLIF(current_setting('app.current_user_id', true), '')::UUID;
     $$;
@@ -237,7 +239,7 @@ describe('Staging Weekly Test Contract Prerequisite', () => {
     assert.ok(threw, 'Admin query must fail on baseline staging schema before prerequisite patch');
   });
 
-  it('2. Pre-flight checks: operator latch and production tripwire', async () => {
+  it('2. Pre-flight checks: operator latch and staging proof', async () => {
     const patchSql = fs.readFileSync(PREREQ_PATH, 'utf8');
 
     // 2a. Unset latch fails
@@ -253,20 +255,17 @@ describe('Staging Weekly Test Contract Prerequisite', () => {
     }
     assert.ok(threwLatch, 'Must enforce operator intent latch');
 
-    // 2b. Production data tripwire fails if STU101 / Riya exists
+    // 2b. Fails if the staging test account is missing
     const db2 = await createBaselineStagingDb();
-    await db2.query(`
-      INSERT INTO public.profiles (student_code, full_name, role, level)
-      VALUES ('STU101', 'Riya Sharma', 'student', 'Level 4');
-    `);
-    let threwTripwire = false;
+    await db2.exec('DELETE FROM auth.users;');
+    let threwProof = false;
     try {
       await db2.exec(patchSql);
     } catch (err) {
-      threwTripwire = true;
-      assert.match(err.message, /SECONDARY SAFEGUARD TRIPWIRE.*Mumbai production/i, 'Must abort on Mumbai production data');
+      threwProof = true;
+      assert.match(err.message, /NOT A STAGING DATABASE/, 'Must abort without the staging test account');
     }
-    assert.ok(threwTripwire, 'Must trigger production tripwire');
+    assert.ok(threwProof, 'Must require the staging test account');
   });
 
   it('3. Full application, data preservation, backfill, and idempotency', async () => {
