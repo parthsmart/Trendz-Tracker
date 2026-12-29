@@ -9,6 +9,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-29 (Docs: old test passwords removed)
+
+#### Summary
+- `docs/TESTING.md`, `docs/HANDOVER.md` and `docs/THREAT.md` no longer contain sign-in passwords. This repository is public: name the test account, never its password.
+- `js/auth.js` still has the demo passwords, because Demo Mode checks them. That code runs only on `localhost`, `127.0.0.1` and `run.app` (`isDemoAllowedHost()`).
+- Documents only: no page, database or guide change.
+
 ### Session: 2026-12-29 (My Day: count and streak texts with own tasks)
 
 #### Summary
@@ -830,7 +837,7 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
 - Fixed `TypeError: Failed to fetch` by auto-enabling same-origin `/api/supabase-proxy` in iframe/sandboxed environments.
 - Enforced WHATWG `Response` compliance by setting `body = null` on 204/205/304 status codes and stripping `content-encoding` headers.
 - Protected `getCurrentProfile()` with comprehensive try/catch guards so dead tokens cleanly redirect to login instead of crashing.
-- Verified live end-to-end authentication and database queries for both Admin (`ADMIN01` / `admin123`) and Student (`STU101` / `student123`).
+- Verified live end-to-end authentication and database queries for both Admin (`ADMIN01`) and Student (`STU101`).
 
 #### Done
 - **Self-Healing Auth Token Cleanup** (`js/supabaseClient.js`, `js/auth.js`):
@@ -843,8 +850,8 @@ Before setting `published = true` on any row in `public.jmcwc_papers`, run the f
   - Ensured null-body status codes (204, 205, 304) receive `body = null` in the `new Response()` constructor to prevent browser TypeErrors.
   - Enabled proxy by default for iframe preview environments (`window.self !== window.top`) and Cloud Run hosts.
 - **Live Verification**:
-  - Confirmed `admin01@trendz.local` logs in with `admin123` and loads students list.
-  - Confirmed `stu101@trendz.local` logs in with `student123` and loads rounds/categories with zero errors.
+  - Confirmed `admin01@trendz.local` logs in and loads students list.
+  - Confirmed `stu101@trendz.local` logs in and loads rounds/categories with zero errors.
   - Build and lint passes with 0 errors.
 
 #### In progress
