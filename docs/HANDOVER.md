@@ -9,6 +9,14 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-29 (Live duels: answers register at once)
+
+#### Summary
+- Parth: duels were slow to accept an answer. Cause: the page waited for the database after every answer.
+- `js/liveDuel.js` now shows right or wrong itself (`liveQuestionAnswer()` in `shared/liveDuel.js`) and sends tries to `live_duel_try()` in order in the background (`sendQueue`). The database still keeps the score. Parth approved this exception to rule 8 (see `docs/CONSTRAINTS.md`, ADR-055).
+- The visible one-second wait now starts at the second wrong try on a sum.
+- No migration. Tests: `tests/liveDuelInput.test.js`. Guides: student/live-duel, basics/12.
+
 ### Session: 2026-12-28 (Live duels: answers check themselves)
 
 #### Summary

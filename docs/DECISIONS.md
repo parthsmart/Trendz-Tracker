@@ -1062,3 +1062,12 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Choice**: the database still marks every answer. The page gets only the number of digits and asks when that many are typed. A new function, `live_duel_try()`, keeps the question after a wrong answer and refuses another try for one second. The one-second wait is our own choice, not something seen in Matiks.
 - **Cost**: the next sum appears after one trip to the database instead of at once.
 - **Not chosen**: sending the answers (or a hash of them, which is as easy to guess) to the browser, because a changed browser could then win. Changing `live_duel_answer()`, because the Android app and open pages rely on it moving on.
+
+### ADR-055: Live duel page shows right or wrong itself; the database keeps the score
+- **Date**: 2026-12-29
+- **Context**: Parth found duels slow to take an answer. Since ADR-054 each answer waited for a trip to the database (about 25 ms there, 112 ms for the slowest tenth, plus the phone's own connection) before the next sum opened.
+- **Choice**: the page works out the sum it shows (`liveQuestionAnswer()`) and moves on, or stays, at once. Tries go to `live_duel_try()` one at a time in the background. If the database disagrees, the page goes back to its position. Parth approved this exception to rule 8.
+- **Why it is safe**: the sum was always on the page, so a changed browser could already work it out. The marks that count are still the database's.
+- **Also changed**: the visible one-second wait starts at the second wrong try on a sum. The database still waits a second after every wrong one; the queue takes that up.
+- **Cost**: answers still in the queue are lost if the page is closed, or if they arrive more than 2 seconds after the end.
+- **Not chosen**: opening the next sum at once and jumping back on "wrong", which would let players see past a wrong answer.

@@ -16,10 +16,14 @@ These lines are private. The database decides who may listen to which.
 Two phones never have exactly the same clock. The server says "start at this moment", and each phone first works out how far its own clock is from the server's. So a wrong phone clock gives no advantage.
 
 ## Who decides if an answer is right?
-The database, one answer at a time. The page knows how many digits the answer has, but not the answer. When that many are typed it asks the database. "Right" opens the next sum; "wrong" keeps the same one, and the next try waits a second so that guessing does not pay.
+The database, one answer at a time. Only its marks count for the score, the rating and XP.
+
+The page does not wait for it, though. It works out the sum on the screen itself, so when the last digit is typed the player sees at once: "right" opens the next sum, "wrong" keeps the same one. The try goes to the database in the background. If the two ever disagree, the page goes back to where the database says it is.
+
+After a wrong answer the database takes the next one a second later, so that guessing does not pay. The page keeps answers in a queue meanwhile, and makes the player wait only from the second wrong try on a sum.
 
 ## What if the internet drops?
-The page asks for the whole state now and then, and again when it comes back. It draws the race from the server's times, so a message that got lost does no harm. An answer that got lost is sent again.
+The page asks for the whole state now and then, and again when it comes back. It draws the race from the server's times, so a message that got lost does no harm. Answers wait in the page's queue and are sent again until they arrive, up to 2 seconds after the end.
 
 ## Rating
 Everybody starts at 1000. The system is the one used in chess (Elo):
