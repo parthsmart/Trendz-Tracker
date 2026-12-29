@@ -19,7 +19,7 @@
 --     the hosted project reference in any database catalog (current_database()='postgres',
 --     inet_server_addr() is internal cloud IP). The database owner must independently
 --     verify their selected project in the Supabase Dashboard before running.
---   - PRODUCTION DATA TRIPWIRE: Immediately aborts if Mumbai production student records exist.
+--   - STAGING PROOF: Aborts unless the staging test account (stg-adm@trendz.local) exists.
 --   - PRE-FLIGHT CONFLICT VALIDATION: Pre-checks every existing object for type and signature
 --     conflicts and aborts with a specific error report instead of overwriting silently.
 --   - PRESERVES EXISTING DATA: Never drops or truncates existing profiles, results,
@@ -39,7 +39,7 @@ SET app.target_environment = 'staging_xhgzbbkvwojwfbexvcmh';
 BEGIN;
 
 -- -----------------------------------------------------------------------------
--- 0. PRE-FLIGHT CHECKS: OPERATOR LATCH, SAFETY TRIPWIRE & CONFLICT DETECTION
+-- 0. PRE-FLIGHT CHECKS: OPERATOR LATCH, STAGING PROOF & CONFLICT DETECTION
 -- -----------------------------------------------------------------------------
 DO $$
 DECLARE
@@ -57,14 +57,14 @@ BEGIN
       USING ERRCODE = '28000';
   END IF;
 
-  -- 0b. Secondary Safeguard: Production Data Tripwire
-  -- NOTE: This is a secondary fail-fast tripwire to catch accidental production execution,
-  -- NOT an independent project identity verification.
-  IF EXISTS (
-    SELECT 1 FROM public.profiles 
-    WHERE student_code IN ('STU101', 'STU-101') AND full_name ILIKE '%Riya%'
-  ) THEN
-    RAISE EXCEPTION 'SECONDARY SAFEGUARD TRIPWIRE: Live Mumbai production student data detected in public.profiles (STU101 / Riya)! Refusing execution on production database (kgzivhavpsvitwrscrrj).'
+  -- 0b. Staging Proof: runs only where the staging test account exists.
+  -- Fails closed: any database without it (production included) is refused.
+  IF to_regclass('auth.users') IS NULL THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: auth.users not found. Nothing was changed.'
+      USING ERRCODE = '55000';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'stg-adm@trendz.local') THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: test account stg-adm@trendz.local not found in auth.users. Nothing was changed. On staging (xhgzbbkvwojwfbexvcmh) only, create it in Authentication > Users. Never create it on production.'
       USING ERRCODE = '55000';
   END IF;
 

@@ -50,6 +50,8 @@ describe('Phase 19 Follow-up: Leaderboard Auth & Weekly Sections Shape Check', (
       END $$;
 
       CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
+      INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local'); -- staging proof
       CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID AS $$
         SELECT NULLIF(current_setting('app.current_user_id', true), '')::UUID;
       $$ LANGUAGE sql STABLE;
@@ -949,31 +951,27 @@ describe('Phase 19 Follow-up: Leaderboard Auth & Weekly Sections Shape Check', (
       await db.exec(upgradeSql);
     });
 
-    it('3.2. staging_phase19_followup_fixes.sql enforces operator latch and trips on live Mumbai student data', async () => {
+    it('3.2. staging_phase19_followup_fixes.sql runs only where the staging test account exists', async () => {
       const stagingSql = fs.readFileSync(path.join(ROOT_DIR, 'supabase', 'staging_phase19_followup_fixes.sql'), 'utf8');
 
-      // Test 3.2a: trips on live Mumbai production student data (STU101 / Riya)
-      await db.exec(`
-        INSERT INTO public.profiles (id, role, student_code, full_name, active)
-        VALUES ('99999999-9999-9999-9999-999999999999', 'student', 'STU101', 'Riya Sharma', true)
-        ON CONFLICT (id) DO UPDATE SET student_code = 'STU101', full_name = 'Riya Sharma';
-      `);
+      // Test 3.2a: refused without the staging test account
+      await db.exec('DELETE FROM auth.users;');
 
       await assert.rejects(
         async () => {
           await db.exec(stagingSql);
         },
         (err) => {
-          assert.match(err.message, /SECONDARY SAFEGUARD TRIPWIRE: Live Mumbai production student data detected/);
+          assert.match(err.message, /NOT A STAGING DATABASE/);
           return true;
         }
       );
 
-      // Rollback aborted transaction and cleanup production tripwire row
+      // Rollback aborted transaction and restore the staging test account
       await db.exec('ROLLBACK;');
-      await db.exec(`DELETE FROM public.profiles WHERE id = '99999999-9999-9999-9999-999999999999';`);
+      await db.exec("INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local');");
 
-      // Test 3.2b: runs cleanly on staging baseline once tripwire is absent
+      // Test 3.2b: runs cleanly on staging baseline once the account exists
       await db.exec(stagingSql);
     });
   });
