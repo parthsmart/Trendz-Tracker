@@ -7,10 +7,12 @@ This document contains step-by-step test scenarios to verify security boundaries
 ## Pre-Requisites & Test Accounts
 
 ### In Interactive Demo Mode (Default):
-- **Admin Account**: ID `ADMIN01` / Password `admin123`
-- **Student Account A**: ID `STU101` (Aarav Sharma, Level 3) / Password `student123`
-- **Student Account B**: ID `STU102` (Diya Patel, Level 2) / Password `student123`
-- **Inactive Student Account**: ID `STU104` (Ananya Iyer) / Password `student123`
+- **Admin Account**: ID `ADMIN01`
+- **Student Account A**: ID `STU101` (Aarav Sharma, Level 3)
+- **Student Account B**: ID `STU102` (Diya Patel, Level 2)
+- **Inactive Student Account**: ID `STU104` (Ananya Iyer)
+
+Passwords are never written in this file, because the repository is public. In Demo Mode (local only) the sign-in page's error message shows the demo password. For a live account, ask the owner.
 
 ### In Live Supabase Mode:
 - Admin user created via Supabase Auth (`admin01@trendz.local`) and promoted via SQL.
@@ -25,7 +27,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 - **Steps**:
   1. Open `/index.html` in your browser.
   2. In the **Student ID or Admin ID** field, type: `STU101`.
-  3. In the **Password** field, type: `student123`.
+  3. In the **Password** field, type the password of that test account.
   4. Click **Sign In**.
 - **Expected Result**:
   - The login button displays a brief loading spinner.
@@ -86,7 +88,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 5: Inactive Student Login Blocking
 - **Objective**: Verify that deactivated students cannot log in.
 - **Steps**:
-  1. On `/index.html`, enter ID `STU104` (deactivated student) and password `student123`.
+  1. On `/index.html`, enter ID `STU104` (deactivated student) and its password.
   2. Click **Sign In**.
 - **Expected Result**:
   - Login fails.
@@ -98,7 +100,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 6: Admin Student Creation & Random Password Generation
 - **Objective**: Verify that an administrator can create a new student account.
 - **Steps**:
-  1. Log in as `ADMIN01` / `admin123`.
+  1. Log in as `ADMIN01`.
   2. You will be redirected to `/pages/admin.html`.
   3. Click **+ Add Student**.
   4. In the modal:
@@ -144,7 +146,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 9: Student Round Scores Entry & Category Listing
 - **Objective**: Verify that students can select an active round, view the 24 categories in order, enter numbers, and view the progress indicator.
 - **Steps**:
-  1. Log in as a student (`STU101` / `student123`).
+  1. Log in as a student (`STU101`).
   2. On the student home page, click **Enter Round Scores** (or navigate to `/pages/round-scores.html`).
   3. Verify the round dropdown displays rounds (e.g. `"Round 244 - 3 Oct 2026"`), defaulting to the newest.
   4. Verify all 24 active categories are listed in competition sort order (`ADD`, `SUB`, `MIX`, ..., `Surprise Task`).
@@ -247,7 +249,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 16: Admin Rounds Management & IST Next-Round Proposer
 - **Objective**: Verify admin round creation, editing, and deletion guards.
 - **Steps**:
-  1. Log in as Admin (`ADMIN01` / `admin123`).
+  1. Log in as Admin (`ADMIN01`).
   2. Click **Rounds** in the top navigation bar (`/pages/rounds.html`).
   3. Notice all published rounds listed newest first with total score counts.
   4. Click **⚡ Add Next Round**.
@@ -257,7 +259,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 17: Phase 3 Student Dashboard Top Cards (Greeting, Streak & Milestones, Today's To-Do)
 - **Objective**: Verify that the student portal displays authoritative IST date, current/best streak, shields, milestones, and today's to-do checklist.
 - **Steps**:
-  1. Log in as Student `STU101` / `student123`.
+  1. Log in as Student `STU101`.
   2. Navigate to `/pages/student.html`.
   3. Verify the Indian Standard Time date in the header matches today's IST date (`today_ist()`).
   4. Inspect the **Practice Streak** card:
@@ -339,7 +341,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 ### Test Case 21: Admin Daily To-Do Management & Section Category Filtering
 - **Objective**: Verify teachers can create, edit, reorder, and toggle daily tasks, and that category options dynamically match the chosen section.
 - **Steps**:
-  1. Log in as Admin (`ADMIN01` / `admin123`).
+  1. Log in as Admin (`ADMIN01`).
   2. Click **Daily To-Do** in the top navigation bar (`/pages/todos.html`).
   3. Click **+ Add Task**.
   4. In the modal, change **Section Track** to `basics`:
@@ -678,7 +680,7 @@ This document contains step-by-step test scenarios to verify security boundaries
      - Synthetic 2-block fixture: Block 1 (2 rounds + ignored `Round0` info at `C2`), Block 2 (3 rounds), `"NEW SIMULATOR"` hint at `H1` (not auto-assigned), built-in aliases (`"Calender"` -> `"Calendar"`, `"Time Elapse"` -> `"Time Elapsed"`), unmatched `"Currency"`, dots-only `D9` skipped as empty, plain number time `"75"` at `E5` flagged unreadable, Surprise Task ratio `379/384` included in round sum, Surprise Task text note stored as `note`, stray `"94/231"` at `O10` flagged and excluded from totals, `Time Taken` `"1:08:37"` = `4117s` and `"Without Time"` = `null`, and Block 2 Round 1 `Final Score` mismatch (`Sheet: 250, Computed: 255, Diff: +5`).
      - Edge cases: `"95/90"` unreadable score -> `INCOMPLETE` cross-checks, missing round headers error, out-of-order round dates warning, duplicate dates info, and mixed date formats (`21/8/26` + `8/21/26`) error under Auto.
 - **Part B — Browser Preview UI (`/pages/import.html`)**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and click **Setup ▾ → Import** (`/pages/import.html`).
+  1. Log in as Admin (`ADMIN01`) and click **Setup ▾ → Import** (`/pages/import.html`).
   2. Verify the privacy notice reads: `"The file is read in your browser and is not uploaded."`
   3. Search for a student by name or ID (`STU101`) in Step 1 and select them.
   4. Select a `.csv` file (or click **Load Sample 2-Block CSV** in Demo Mode).
@@ -696,7 +698,7 @@ This document contains step-by-step test scenarios to verify security boundaries
   1. Run `node --test tests/importParser.test.js tests/importResolver.test.js` in the terminal.
   2. **Expected Result**: All unit tests in both files pass (`0 fail`).
 - **Part B — Browser Preview UI (`/pages/import.html`)**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
+  1. Log in as Admin (`ADMIN01`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
   2. Select student **Aarav Sharma (`STU101`)** in Step 1 and click **Load Sample 2-Block CSV** (or select a 2-block `.csv` file).
   3. **Simulator per Block**:
      - Verify Block 1 pre-selects **Old simulator (Suggested)** (because it contains `Currency`), shows `Round Range: Rounds 1–2 (2 rounds)` and `Date Range: 17 Aug 2026 – 21 Aug 2026`, and displays `Suggestion (Unconfirmed): Old simulator`.
@@ -729,7 +731,7 @@ This document contains step-by-step test scenarios to verify security boundaries
      - `validatePayload(payload)` returns structured problems naming `{ roundNumber, field, value, message }` for each broken rule.
      - `chunkRoundsForImport` splits `101` rounds into 2 valid calls (`100` + `1`) and splits `> 3,000` cells into valid calls.
 - **Part B — Browser UI Polish & Import Verification (`/pages/import.html`)**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
+  1. Log in as Admin (`ADMIN01`) and navigate to **Setup ▾ → Import** (`/pages/import.html`).
   2. **Spacing & Unified Student Picker**:
      - Verify there is normal vertical spacing (`24px`) between the top navigation bar and the first card so the card is not cut off.
      - Click the unified **Student** control (`#import-student-picker-trigger`): verify a single searchable dropdown opens with a search input and student rows, and selecting **Aarav Sharma (`STU101`)** clearly displays their name, code badge (`STU101`), and level in the trigger button.
@@ -761,7 +763,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 36: Student Dashboard Leaderboard Card (`/pages/student.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `student123`).
+  1. Log in as a Student (`STU101`).
   2. On `/pages/student.html`, locate the **Leaderboard** card next to the Weekly Tests card.
 - **Expected Result**:
   - The card displays the student's rank and points for **This Week** from the `points` board (e.g. `#1` and `215 points`), or `"Not on the board yet"` if the student has no points this week.
@@ -783,7 +785,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 38: Admin Leaderboard View (`/pages/leaderboard.html`)
 - **Action**:
-  1. Log Out and log in as an Admin (`ADMIN01` / `admin123`).
+  1. Log Out and log in as an Admin (`ADMIN01`).
   2. Click **Leaderboard** in the main admin navigation bar.
   3. Use the **Level** dropdown to switch between `All levels` and a specific level (e.g. `Level 1`, `Level 2`), and switch across boards and periods.
   4. Click any student's display name in the table.
@@ -833,7 +835,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 42: Admin Backup Page & Manual ZIP Download (`/pages/backup.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and navigate to **Setup ▾ → Backup** (`/pages/backup.html`).
+  1. Log in as Admin (`ADMIN01`) and navigate to **Setup ▾ → Backup** (`/pages/backup.html`).
   2. Inspect the **Google Sheet Backup** card, **Cell Capacity** bar, **Per-Table Backup Status (18 Tables)** table, and **Recent Backup & Export Runs** table.
   3. Click **Download all data (ZIP)** (`#btn-download-zip`).
   4. Click **Back up to Google Sheet now** (`#btn-run-google-backup`).
@@ -964,7 +966,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 51: End-to-End Memoriad Competition Practice Flow (`/pages/memoriad.html`, `/pages/memoriad-play.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `student123`) on a laptop or desktop screen ($\ge 1000\text{ px}$ wide) and click **Memoriad** in the top navigation bar (or **Open Memoriad →** on the Student Home **Memoriad Practice** card).
+  1. Log in as a Student (`STU101`) on a laptop or desktop screen ($\ge 1000\text{ px}$ wide) and click **Memoriad** in the top navigation bar (or **Open Memoriad →** on the Student Home **Memoriad Practice** card).
   2. On `/pages/memoriad.html`, verify the 4 module cards: **Mental Calendar Dates** (available), **Mental Additions** (available), **Mental Multiplications** (`Coming soon`, disabled), and **Mental Square Roots** (`Coming soon`, disabled), along with Personal Best and Last 5 Tries (India time).
   3. Click **Start Mental Calendar Dates →** (`/pages/memoriad-play.html?module=calendar`):
      - Change **Day abbreviation style**, **Leftmost day button**, **Day that key `0` stands for** (observe the live `0 → ..., 7 → ...` preview), **Question date format**, **Number of dates** (`25`), and **Concentration countdown** (`3` seconds). Click **Start Competition Stage →**.
@@ -1133,12 +1135,12 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 57: End-to-End Elements Staged Square & Cube Drills, History & To-Do Verification (`/pages/elements.html`, `/pages/element-drill.html`, `/pages/todos.html`)
 - **Action**:
-  1. Log in as a Student (`STU101` / `student123`) and open **Elements** (`/pages/elements.html`).
+  1. Log in as a Student (`STU101`) and open **Elements** (`/pages/elements.html`).
   2. Locate the **Squares and cubes** section and verify the **Squares** and **Cubes** sub-headings.
   3. Confirm the 10 new drills appear with their exact titles, question counts, and time limits (`Square - Stage 1 (1-25)` through `Square - Combined (1-100)` and `Cube - Stage 1 (1-25)` through `Cube - Combined (1-100)`), and confirm the 4 old drills (`Square (11-50)`, `Square (51-100)`, `Cube (11-50)`, `Cube (51-100)`) are no longer in the catalog.
   4. Start **Square - Stage 1 (1-25)** (`/pages/element-drill.html?drill=squares_stage_1`), verify all 25 numbers from `1` to `25` appear once in random order, type answers (e.g. `25 -> 625`), and submit.
   5. Scroll to **Recent Elements History** on `/pages/elements.html`: verify any historical set from a removed drill displays as `"<name> (old drill)"` (e.g. `"Square (11-50) (old drill)"`) while not affecting personal bests of current drills.
-  6. Log in as Admin (`ADMIN01` / `admin123`), open **Setup ▾ → Daily To-Do** (`/pages/todos.html`), click **+ Add Task**, and select **Elements**: verify the activity dropdown lists the 10 new staged drills and none of the 4 old drills, and any old task pointing to a removed key shows `"Activity no longer available"`.
+  6. Log in as Admin (`ADMIN01`), open **Setup ▾ → Daily To-Do** (`/pages/todos.html`), click **+ Add Task**, and select **Elements**: verify the activity dropdown lists the 10 new staged drills and none of the 4 old drills, and any old task pointing to a removed key shows `"Activity no longer available"`.
 
 ---
 
@@ -1157,11 +1159,11 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 59: End-to-End Timed & Unlimited Online Basics Practice, Targets & Chips (`/pages/basics-practice.html`, `/pages/targets.html`, `/pages/basics.html`, `/pages/review.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open **Setup ▾ → Targets** (`/pages/targets.html`).
+  1. Log in as Admin (`ADMIN01`) and open **Setup ▾ → Targets** (`/pages/targets.html`).
   2. Click **+ Add Target Rule** (or **Edit** on an existing rule for `1d4r`):
      - Enter **Minimum Accuracy (%)**: `90`, **Minimum questions per minute**: `40`, **Maximum Time (mm:ss)**: `2:00`, and click **Save Rule**.
      - Verify the rule row displays: `"Accuracy at least 90%, at least 40 questions per minute in timed rounds, time at most 2:00 in fixed sets"`.
-  3. Log in as Student (`STU101` / `student123`) and open **Basics → Practice online** (`/pages/basics-practice.html`).
+  3. Log in as Student (`STU101`) and open **Basics → Practice online** (`/pages/basics-practice.html`).
   4. On the **Setup** card:
      - Verify the 4 time mode buttons appear (`30 seconds`, `1 minute` [default], `2 minutes`, `5 minutes`) and there is no `Unlimited (stopwatch)` button (removed 2026-12-26).
      - Verify the student's target benchmark and personal best for the selected category in timed rounds are displayed.
@@ -1218,7 +1220,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 64: Admin Daily To-Do Required Count & Competition Settings Streak Start Date (`/pages/todos.html`, `/pages/competition.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open **Setup ▾ → Daily To-Do** (`/pages/todos.html`).
+  1. Log in as Admin (`ADMIN01`) and open **Setup ▾ → Daily To-Do** (`/pages/todos.html`).
   2. Click **+ Add Task**:
      - Verify the hint under the modal title reads: *"Changes apply from today. Avoid editing tasks between midnight and 3 AM."*
      - Change **Section Track** across `Round`, `Basics`, `Elements`, `Flash Anzan`, and `Memoriad`: verify the count field label updates dynamically to **"Rounds per day"**, **"Rounds per day"**, **"Sets per day"**, **"Tries per day"**, and **"Rounds per day"**, with the helper text explaining how each saved result or round counts.
@@ -1262,7 +1264,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 68: Admin Daily To-Do Tab & Competition Settings Global Leaderboard Switch (`/pages/leaderboard.html`, `/pages/competition.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open `/pages/leaderboard.html`:
+  1. Log in as Admin (`ADMIN01`) and open `/pages/leaderboard.html`:
      - Verify the **`☑️ Daily To-Do`** tab appears after `Practice days` and works with the Admin **Level** filter dropdown (`All levels`, `Level 1`, etc.) without showing the student scope switch.
   2. Open **Setup ▾ → Competition** (`/pages/competition.html`):
      - Locate card **6. Global leaderboard (all trainees)** (`global_leaderboard`), verify the helper text reads *"Students can see first name, last initial and level of every active trainee who is shown on leaderboards. No scores are shown. You can hide an individual student on the Students page."*, switch it to **Off**, and click **Save Global Switch**.
@@ -1281,7 +1283,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 70: Admin Create/Edit Online & Offline Weekly Tests, Online Results & Section Reset (`/pages/weekly-tests.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open **Tests** (`/pages/weekly-tests.html`).
+  1. Log in as Admin (`ADMIN01`) and open **Tests** (`/pages/weekly-tests.html`).
   2. Click **+ New Weekly Test**:
      - Verify the type radio defaults to **"Offline - the trainer enters the scores"** and switching to **"Online - students take it on the website"** reveals the **Sections (1 to 6)** builder and optional **Opens at** / **Closes at** fields.
      - Verify the **Category** dropdown in each section lists active Basics categories supported online, while unsupported Basics categories are disabled with **"(Not available online)"**, and **Time limit** offers `30 seconds`, `1 minute`, `2 minutes`, and `5 minutes`.
@@ -1339,7 +1341,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 75: Admin Announcements Page, Live Student Preview & Upcoming Tests WhatsApp Share (`/pages/announcements.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open **Setup ▾ → Announcements** (`/pages/announcements.html`).
+  1. Log in as Admin (`ADMIN01`) and open **Setup ▾ → Announcements** (`/pages/announcements.html`).
   2. In the **Post an announcement** form:
      - Type a title (`1..80` chars) and message (`1..500` chars) and watch the live character counter (`0 / 500`) and the **"What students see"** preview card update in real time.
      - Switch **Audience** between **Everyone** and **Specific level** (with level suggestions from existing students).
@@ -1371,7 +1373,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 78: Admin Add & Edit Flash Anzan Daily Task (`/pages/todos.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`) and open **Setup ▾ → Daily To-Do** (`/pages/todos.html`).
+  1. Log in as Admin (`ADMIN01`) and open **Setup ▾ → Daily To-Do** (`/pages/todos.html`).
   2. Click **+ Add Task** and set **Section Track** to **Flash Anzan**:
      - Verify the standard category/activity dropdown is replaced by the **"Flash Anzan settings (optional)"** group with four fields: **Digits** (`Any`, `1` to `5`), **Numbers in the question** (`2` to `1000` or empty for Any), **Speed per number in seconds** (`0.2` to `5.0` in steps of `0.1` or empty for Any), and **Mode** (`Any`, `Add only`, `Add and subtract`).
      - Verify the helper text reads: *"Leave a field on Any to accept every value. A try counts when it matches every field you set."*
@@ -1410,7 +1412,7 @@ This document contains step-by-step test scenarios to verify security boundaries
 
 ### Test Case 81: Admin Settings Hub & Navigation (`/pages/settings.html`)
 - **Action**:
-  1. Log in as Admin (`ADMIN01` / `admin123`).
+  1. Log in as Admin (`ADMIN01`).
   2. Verify the top navigation bar across all admin pages shows: **Overview, Students, Review, Attendance, Weekly Tests, Leaderboard, Settings**, plus the right-hand account menu (**name, Account, Sign out**).
   3. Click **Settings** (`/pages/settings.html`):
      - Verify the left group list shows **All settings, Practice, Competition, Communication, Data**.
@@ -1605,7 +1607,7 @@ Open browser DevTools (`F12`), toggle the Device Toolbar (`Ctrl+Shift+M` / `Cmd+
    - Resize the browser window below `1000 px` and start a Memoriad section: confirm the page shows *"Memoriad uses a full desktop keyboard..."* and **Back to Weekly Test** **before** starting the attempt (so the section remains `"To do"`).
    - At `>= 1000 px` width, start the Memoriad section: confirm the setup screen is skipped, fixed competition defaults are used, and submitting shows *"Saved as part of <test title>"* and **Back to Weekly Test**.
 5. **Admin Online Results & Reset (`/pages/weekly-tests.html`)**:
-   - Sign in as Admin (`ADMIN01` / `admin123`), open `/pages/weekly-tests.html`, and select the online test.
+   - Sign in as Admin (`ADMIN01`), open `/pages/weekly-tests.html`, and select the online test.
    - Confirm completed sections show score, wrong count, and time, while an in-progress Flash section shows *"Started, not finished"* + *"tries n of m"* + **Reset**.
    - Click **Reset** on a student's section and confirm both the attempt and score for that section are cleared so the student can take it again.
 
@@ -1646,7 +1648,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 
 ## Achievement sharing (migration 62)
 - `node --test tests/achievementSharing.test.js`: migration 62 on PGlite (alerts per badge / level-up / award, who sees what, seen and cheer, share info, owner_only start, rollback) plus the share card and alert helpers.
-- Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 / student123 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 / teacher123 for the Achievements card on Home.
+- Demo mode: set `localStorage['tt:demo-feature-flags'] = '{"achievement_sharing":"everyone","achievement_alerts":"everyone"}'`, sign in as STU101 for the share dialog and `/pages/certificate.html?m=award%3Ademo`, and TCH01 for the Achievements card on Home.
 
 ### Fast reads and home bundle (migrations 74 and 75)
 - `tests/fastReads.test.js`: new `streak_calc` against the old one for 80 made-up students on 4 days; awards settle once a day; the rollback restores every replaced function.
@@ -1656,6 +1658,7 @@ Authoritative database contract reference: [`docs/JMCWC_DATABASE_CONTRACT.json`]
 
 - Page speed (2026-12-23): `tests/fastRowRules.test.js` (same rows for admin, teachers and students before and after migration 77; one role check per query), `tests/featureFlagsRefresh.test.js`, `tests/cacheHeaders.test.js`, `tests/rpcCache.test.js`.
 - Daily tasks by level or student, own tasks (2026-12-26): `tests/taskAudienceOwnTasks.test.js` (migration 81 on PGlite with the real plan function, practice API check, rollback), `tests/audiencePicker.test.js`, `tests/ownTasks.test.js`. Demo mode: ADMIN01 on `/pages/todos.html`; for own tasks give a demo student the level Master on the Students page first.
+- Own tasks for Grandmaster and the streak (2026-12-29): `tests/ownTasksStreak.test.js` (migration 84 on PGlite with the real daily log: half done, finished, removed, added late, level change, switch, rollback). For a demo check, use the level Grandmaster instead of Master.
 - Beta switches (2026-12-26): `tests/betaSwitches.test.js` (who is in a beta, who may change it, rollback, live class API refusal, hidden links). By hand: put Live classes on Beta for one student, then sign in as that student and as another.
 - Live duel answers check themselves (2026-12-28): `tests/liveDuel.test.js` (migration 83 on PGlite: wrong keeps the question, one-second wait, mixed with the Android way, rollback) and `tests/liveDuelInput.test.js`. By hand: two students in a live duel; type a wrong answer, then the right one, without Enter.
 - Live duel answers register at once (2026-12-29): `tests/liveDuelInput.test.js` compares the page's own sums with the server's for every mix. By hand: slow the network in the browser's tools; the next sum must still open at once and the result must show the full score.

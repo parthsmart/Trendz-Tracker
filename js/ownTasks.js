@@ -1,12 +1,12 @@
 /**
- * Trendz Tracker - own daily tasks for the top levels (js/ownTasks.js)
+ * Trendz Tracker - own daily tasks for Grandmaster students (js/ownTasks.js)
  *
- * Graduate, Master and Grandmaster students add their own tasks to My Day, next to what
- * their teacher gives. Migration 81: my_own_tasks(), add_own_task(), remove_own_task().
+ * Grandmaster students add their own tasks to My Day, next to what their teacher gives.
+ * Migrations 81 and 84: my_own_tasks(), add_own_task(), remove_own_task().
  * The database counts what is done; any matching practice of the day counts.
  *
- * Own tasks never touch the streak, and their links carry no task ID, so the practice
- * page applies the student's normal practice access.
+ * One finished own task makes the day count for the streak (decided by the database). The
+ * links carry no task ID, so the practice page applies the student's normal practice access.
  */
 
 import { DRILL_CATALOG } from './drillCatalog.js';
@@ -18,7 +18,7 @@ import { isFeatureVisible } from './featureFlags.js';
 import { openModal, closeModal, setupModalListeners } from './modal.js';
 import { showToast } from './toast.js';
 
-export const OWN_TASK_LEVELS = Object.freeze(['Graduate', 'Master', 'Grandmaster']);
+export const OWN_TASK_LEVELS = Object.freeze(['Grandmaster']);
 export const OWN_TASK_LIMIT = 10;
 const DEMO_KEY = 'trendz_demo_own_tasks_v1';
 const MODAL_ID = 'modal-own-task';
@@ -108,7 +108,7 @@ const MODAL_HTML = `
     <div class="modal-header">
       <div>
         <h3 class="modal-title" id="own-task-title">Add my own task</h3>
-        <p class="modal-subtitle">It comes back every day until you remove it. On days with tasks from your teacher, only those count for your streak.</p>
+        <p class="modal-subtitle">It comes back every day until you remove it. Finish any one of your own tasks and the day counts for your streak.</p>
       </div>
       <button type="button" class="modal-close" data-close-modal="${MODAL_ID}" aria-label="Close">&times;</button>
     </div>

@@ -1,5 +1,5 @@
 /**
- * Own daily tasks of the top levels (js/ownTasks.js), pure part.
+ * Own daily tasks of Grandmaster students (js/ownTasks.js), pure part.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -13,10 +13,10 @@ const CATS = [
 ];
 
 describe('own tasks', () => {
-  it('only Graduate, Master and Grandmaster students choose', () => {
-    for (const level of ['Graduate', 'Master', 'Grandmaster']) assert.equal(canChooseOwnTasks({ role: 'student', level }), true, level);
-    assert.equal(canChooseOwnTasks({ role: 'student', level: 'Level 6' }), false);
-    assert.equal(canChooseOwnTasks({ role: 'teacher', level: 'Master' }), false);
+  it('only Grandmaster students choose', () => {
+    assert.equal(canChooseOwnTasks({ role: 'student', level: 'Grandmaster' }), true);
+    for (const level of ['Level 6', 'Graduate', 'Master']) assert.equal(canChooseOwnTasks({ role: 'student', level }), false, level);
+    assert.equal(canChooseOwnTasks({ role: 'teacher', level: 'Grandmaster' }), false);
     assert.equal(canChooseOwnTasks(null), false);
   });
 
@@ -32,13 +32,11 @@ describe('own tasks', () => {
     const open = { done: false };
     const onlyOwn = myDayTexts([], [done]);
     assert.equal(onlyOwn.count, '1 of 1 tasks done today');
-    assert.equal(onlyOwn.ownCounts, true, 'any practice counts on a day without set tasks');
     assert.match(onlyOwn.rule, /any practice counts/);
 
     const both = myDayTexts([done, open], [done]);
     assert.equal(both.count, '2 of 3 tasks done today');
-    assert.equal(both.ownCounts, false);
-    assert.match(both.rule, /your teacher's tasks are done \(1 of 2 done\)/);
+    assert.match(both.rule, /your teacher's tasks are done \(1 of 2 done\), or any one of your own/);
 
     assert.equal(myDayTexts([], []).count, 'No tasks today');
     assert.match(myDayTexts([open], []).rule, /all of today's tasks are done \(0 of 1 done\)/);

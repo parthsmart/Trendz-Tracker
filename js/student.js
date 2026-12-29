@@ -179,7 +179,7 @@ async function initStudentDashboard() {
       });
     };
     paintMyDay();
-    // Graduate, Master and Grandmaster students also have tasks of their own.
+    // Grandmaster students also have tasks of their own.
     (async () => {
       own = await setupOwnTasks({
         profile: loggedInProfile,
