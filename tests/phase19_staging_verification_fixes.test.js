@@ -354,6 +354,8 @@ describe('Phase 19 — Staging Verification Fixes', () => {
 
       -- auth.uid() implementation for PGlite testing
       CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
+      INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local'); -- staging proof
       CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
         SELECT NULLIF(current_setting('app.current_user_id', true), '')::UUID;
       $$;

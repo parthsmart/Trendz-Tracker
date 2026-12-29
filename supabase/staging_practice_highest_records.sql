@@ -14,32 +14,32 @@
 -- - Complete RPC-to-renderer contract (hasRecord / has_record, title, score_display, attempt_url, etc.)
 -- - Active caller enforcement, global_leaderboard on/off scoping, privacy display name policies
 -- - Preserves installed format_leaderboard_name(p_full_name TEXT, p_code TEXT, p_mode TEXT) signature
--- - Idempotent, wrapped in a single transaction with operator latch & tripwire safety
+-- - Idempotent, wrapped in a single transaction with operator latch & staging proof
 -- =============================================================================
 
 BEGIN;
 
 -- -----------------------------------------------------------------------------
--- Safety Latch & Production Tripwire
+-- Safety Latch & Staging Proof
 -- -----------------------------------------------------------------------------
 DO $$
 DECLARE
   v_target_env TEXT := current_setting('app.target_environment', true);
-  v_prod_count INT := 0;
 BEGIN
   IF v_target_env IS NULL OR v_target_env <> 'staging_xhgzbbkvwojwfbexvcmh' THEN
     RAISE EXCEPTION 'SAFETY TRIPPED: Operator confirmation latch missing. Execute "SET app.target_environment = ''staging_xhgzbbkvwojwfbexvcmh'';" before running this script.'
       USING ERRCODE = '55000';
   END IF;
 
-  SELECT COUNT(*) INTO v_prod_count
-  FROM public.profiles
-  WHERE student_code IN ('STU101', 'STU-101')
-    AND full_name ILIKE '%Riya%';
-
-  IF v_prod_count > 0 THEN
-    RAISE EXCEPTION 'CRITICAL ABORT: Production data markers detected in target database! Execution halted.'
-      USING ERRCODE = '55002';
+  -- 0b. Staging Proof: runs only where the staging test account exists.
+  -- Fails closed: any database without it (production included) is refused.
+  IF to_regclass('auth.users') IS NULL THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: auth.users not found. Nothing was changed.'
+      USING ERRCODE = '55000';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'stg-adm@trendz.local') THEN
+    RAISE EXCEPTION 'NOT A STAGING DATABASE: test account stg-adm@trendz.local not found in auth.users. Nothing was changed. On staging (xhgzbbkvwojwfbexvcmh) only, create it in Authentication > Users. Never create it on production.'
+      USING ERRCODE = '55000';
   END IF;
 END $$;
 

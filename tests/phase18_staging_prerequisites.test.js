@@ -4,7 +4,7 @@
  *
  * Verifies:
  * 1. Operator confirmation latch requirement (`SET app.target_environment = 'staging_xhgzbbkvwojwfbexvcmh'`).
- * 2. Production collision tripwire: rejects execution if Mumbai production records (STU101 Riya Sen) exist.
+ * 2. Staging proof: rejects execution if the staging test account is missing.
  * 3. Deliberate incompatible-object conflict checks:
  *    - Aborts if `results_with_target` exists as a BASE TABLE instead of a VIEW.
  *    - Aborts if `profiles.active` exists with incompatible type `text` instead of `boolean`.
@@ -64,6 +64,8 @@ describe('Phase 18 — Staging Prerequisites Package', () => {
       END $$;
 
       CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT);
+      INSERT INTO auth.users (email) VALUES ('stg-adm@trendz.local'); -- staging proof
       CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID AS $$
         SELECT NULLIF(current_setting('app.current_user_id', true), '')::UUID;
       $$ LANGUAGE sql STABLE;
@@ -164,14 +166,10 @@ describe('Phase 18 — Staging Prerequisites Package', () => {
     );
   });
 
-  it('2. Rejects execution if live Mumbai production records (STU101) exist', async () => {
+  it('2. Rejects execution if the staging test account is missing', async () => {
     const db = await createMinimalStagingDb();
 
-    // Insert Mumbai production student marker
-    await db.exec(`
-      INSERT INTO public.profiles (id, role, student_code, full_name, level, active)
-      VALUES ('77777777-7777-7777-7777-777777777777', 'student', 'STU101', 'Riya Sen', 'Senior', true);
-    `);
+    await db.exec('DELETE FROM auth.users;');
 
     const prereqSql = fs.readFileSync(path.join(ROOT_DIR, 'supabase', 'staging_phase18_prerequisites.sql'), 'utf8');
 
@@ -179,7 +177,7 @@ describe('Phase 18 — Staging Prerequisites Package', () => {
       async () => {
         await db.exec(prereqSql);
       },
-      /SECONDARY SAFEGUARD TRIPWIRE: Live Mumbai production student data detected in public.profiles/
+      /NOT A STAGING DATABASE/
     );
   });
 

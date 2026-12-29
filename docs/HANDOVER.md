@@ -9,6 +9,16 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-30 (Safer check in the staging scripts; phone video removed)
+
+#### Summary
+- 11 `supabase/staging_*.sql` scripts were meant to stop on the live database by looking for one student's name and old ID. IDs changed on 2026-12-12, so that check matched nothing. Nine of them also set their own "this is staging" line, so nothing else would have stopped them.
+- They now run only where the staging test account `stg-adm@trendz.local` exists in `auth.users`, and stop everywhere else before changing anything. **Never create that account on production.** ADR-057.
+- If staging lacks the account, create it there under Authentication > Users (`supabase/staging_disposable_fixture.sql` lists the test accounts).
+- Not covered: `staging_flash_simple_mode`, `staging_live_classes_feature`, `staging_simple_practice` and `staging_student_access_*` never had such a check.
+- A phone video under `.aistudio/` is deleted, and `.gitignore` keeps that temporary folder out. It is still in the older Git history.
+- Tests: `tests/stagingScriptGuard.test.js` (all 11 scripts). No migration, page or guide change.
+
 ### Session: 2026-12-29 (Own tasks only for Grandmaster, counted in the streak)
 
 #### Summary

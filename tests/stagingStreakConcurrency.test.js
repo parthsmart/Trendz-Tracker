@@ -130,15 +130,9 @@ describe('Staging Real PostgreSQL Two-Connection Concurrency & Parity Harness', 
     pid2 = res2.rows[0].pid;
     assert.notEqual(pid1, pid2, 'Client 1 and Client 2 must run on separate PostgreSQL backends');
 
-    // 4. Production Tripwire Assertion on Database Content
-    const tripwire = await client1.query(
-      "SELECT 1 FROM public.profiles WHERE student_code = 'STU101' OR full_name = 'Riya'"
-    );
-    assert.equal(
-      tripwire.rows.length,
-      0,
-      'SAFETY TRIPWIRE: Connected database contains production student profiles (STU101/Riya)! Aborting immediately.'
-    );
+    // 4. Staging Proof: the staging test account must exist (production never has it)
+    const proof = await client1.query("SELECT 1 FROM auth.users WHERE email = 'stg-adm@trendz.local'");
+    assert.ok(proof.rows.length > 0, 'NOT A STAGING DATABASE: test account stg-adm@trendz.local not found. Aborting immediately.');
 
     // 5. Preflight Setting Check: todo_streak_start MUST exist and cover tested dates (Never silently modified in tests)
     const streakStartRes = await client1.query(
