@@ -9,6 +9,13 @@
 
 ## Current Status Overview
 
+### Session: 2026-12-29 (Own tasks only for Grandmaster, counted in the streak)
+
+#### Summary
+- Parth: remove own tasks from Graduate and Master, keep them for Grandmaster, and count them for the streak. One finished own task makes the day count, even with teacher's tasks open.
+- Migration `84_own_tasks_grandmaster_streak.sql` (rollback in `supabase/rollbacks/`): `can_choose_own_tasks()`, `daily_todo_log.own_done` with a trigger, `streak_day_counts()`, `streak_calc()`. **Apply before releasing the website.** Old own tasks of Graduate and Master students are kept and hidden.
+- My Day texts changed in `js/studentHome.js`. Tests: `tests/ownTasksStreak.test.js`, `tests/ownTasks.test.js`. Guides: student/student, teacher/todos, basics/09. ADR-056.
+
 ### Session: 2026-12-29 (Docs: old test passwords removed)
 
 #### Summary

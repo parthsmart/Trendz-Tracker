@@ -1071,3 +1071,12 @@ Every meaningful technical and architectural decision made for **Trendz Tracker*
 - **Also changed**: the visible one-second wait starts at the second wrong try on a sum. The database still waits a second after every wrong one; the queue takes that up.
 - **Cost**: answers still in the queue are lost if the page is closed, or if they arrive more than 2 seconds after the end.
 - **Not chosen**: opening the next sum at once and jumping back on "wrong", which would let players see past a wrong answer.
+
+### ADR-056: Own tasks only for Grandmaster, and they count for the streak (migration 84)
+- **Date**: 2026-12-29
+- **Context**: Parth asked to remove own tasks from Graduate and Master, keep them for Grandmaster, and let them count for the streak. This replaces the streak part of ADR-051.
+- **Choice**: a day counts when all the teacher's tasks are done, or when one own task is finished. An unfinished own task never breaks a day.
+- **How**: `daily_todo_log.own_done`, set by a trigger while the day is today. The streak reads the log for past days, so removing a task or changing level cannot rewrite them. `all_done` keeps its meaning (teacher's tasks) for reports and XP.
+- **Kept**: rows of Graduate and Master students, hidden.
+- **Not chosen**: needing teacher's and own tasks both. More own tasks would then make the streak harder, so nobody would add any.
+- **Known cost**: one easy own task keeps a Grandmaster's streak.

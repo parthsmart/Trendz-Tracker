@@ -173,9 +173,9 @@ This catalog outlines every database table in the Trendz Tracker PostgreSQL sche
 
 ---
 
-### 6b. Table: `student_own_tasks` (migration 81)
-- Tasks that Graduate, Master and Grandmaster students choose for themselves: `section`, `category_id` or `activity_key`, Flash settings, `required_count`, `removed_at` (removing only hides).
-- RLS: students read their own rows, owners and directors read all. Written only through `add_own_task()` and `remove_own_task()`; `my_own_tasks()` gives today's counts. Not part of `daily_todo_log` or the streak.
+### 6b. Table: `student_own_tasks` (migrations 81, 84)
+- Tasks that Grandmaster students choose for themselves: `section`, `category_id` or `activity_key`, Flash settings, `required_count`, `removed_at` (removing only hides).
+- RLS: students read their own rows, owners and directors read all. Written only through `add_own_task()` and `remove_own_task()`; `my_own_tasks()` gives today's counts. A finished one sets `daily_todo_log.own_done` for the day (a trigger, today only), and that day counts for the streak.
 
 ---
 
